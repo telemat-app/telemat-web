@@ -267,3 +267,114 @@ Please see LICENSE files in the repository root for full details.
         padding: var(--cpd-space-1x);
     }
 }
+
+/* Scheduled messages: the button by Send, the picker and the room's list above the composer. */
+.mx_TelematScheduleButton {
+    color: var(--cpd-color-icon-secondary);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.mx_TelematScheduleDialog_presets {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    margin-bottom: var(--cpd-space-4x);
+
+    button {
+        display: flex;
+        justify-content: space-between;
+        padding: var(--cpd-space-3x) var(--cpd-space-4x);
+        border: 1px solid var(--cpd-color-border-interactive-secondary);
+        border-radius: var(--cpd-space-2x);
+        background: none;
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-semibold);
+        cursor: pointer;
+
+        &:hover {
+            background: var(--cpd-color-bg-subtle-secondary);
+        }
+    }
+
+    .mx_TelematScheduleDialog_presetTime {
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-regular);
+    }
+}
+
+.mx_TelematScheduled {
+    margin: 0 var(--cpd-space-4x) var(--cpd-space-2x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-2x);
+    font: var(--cpd-font-body-sm-regular);
+
+    .mx_TelematScheduled_header {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        width: 100%;
+        padding: var(--cpd-space-2x) var(--cpd-space-3x);
+        border: none;
+        background: none;
+        color: var(--cpd-color-text-secondary);
+        font: inherit;
+        cursor: pointer;
+        text-align: start;
+
+        span:nth-child(2) {
+            flex: 1;
+        }
+    }
+
+    .mx_TelematScheduled_toggle {
+        color: var(--cpd-color-text-action-accent);
+    }
+
+    .mx_TelematScheduled_list {
+        list-style: none;
+        margin: 0;
+        padding: 0 var(--cpd-space-3x) var(--cpd-space-2x);
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: var(--cpd-space-2x);
+            padding: var(--cpd-space-1x) 0;
+            border-top: 1px solid var(--cpd-color-border-disabled);
+        }
+
+        button {
+            border: none;
+            background: none;
+            color: var(--cpd-color-text-action-accent);
+            font: var(--cpd-font-body-sm-semibold);
+            cursor: pointer;
+        }
+
+        .mx_TelematScheduled_cancel {
+            color: var(--cpd-color-text-critical-primary);
+        }
+    }
+
+    .mx_TelematScheduled_text {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .mx_TelematScheduled_time {
+        color: var(--cpd-color-text-secondary);
+    }
+
+    .mx_TelematScheduled_body {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        color: var(--cpd-color-text-primary);
+    }
+}

@@ -68,6 +68,7 @@ import { attachMentions, attachRelation, attachUrlPreviews } from "../../../util
 import { type RoomUploadViewModel, useRoomUploadViewModel } from "../../../viewmodels/room/RoomUploadViewModel";
 import { type MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import { linksIn } from "../../../utils/UrlUtils";
+import { scheduledMessages } from "../../../telemat/scheduled";
 import { type MessageComposerUrlPreviewSnapshot } from "@element-hq/web-shared-components";
 
 // The prefix used when persisting editor drafts to localstorage.
@@ -353,6 +354,28 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     /*
      * The URL preview VM snapshot before the composer is cleared
      */
+    /**
+     * Has the homeserver send the composed message later, like Telegram's scheduled messages; the composer is cleared
+     * as when sending. Slash commands are sent as text.
+     */
+    public async scheduleMessage(sendAt: number): Promise<void> {
+        const model = this.model;
+        if (model.isEmpty) return;
+        const replyToEvent = this.props.replyToEvent;
+        const content = createMessageContent(this.props.mxClient.getSafeUserId(), model, replyToEvent, this.props.relation);
+        if (!content.body.trim()) return;
+        const threadId =
+            this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id! : null;
+        await scheduledMessages.schedule(this.props.mxClient, this.props.room.roomId, threadId, content, sendAt);
+        model.reset([]);
+        this.editorRef.current?.clearUndoHistory();
+        this.editorRef.current?.focus();
+        this.clearStoredEditorState();
+        if (replyToEvent) {
+            dis.dispatch({ action: "reply_to_event", event: null, context: this.context.timelineRenderingType });
+        }
+    }
+
     public async sendMessage({ urlPreviewSnapshot }: ISendMessageActionProps): Promise<void> {
         const model = this.model;
 

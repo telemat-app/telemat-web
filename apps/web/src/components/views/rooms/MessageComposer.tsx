@@ -18,7 +18,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { Tooltip } from "@vector-im/compound-web";
 import { logger } from "matrix-js-sdk/src/logger";
-import { LockOffIcon, SendSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { LockOffIcon, SendSolidIcon, TimeIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import { _t } from "../../../languageHandler";
@@ -63,6 +63,10 @@ import { MessageComposerUrlPreviewWrapper } from "./MessageComposerUrlPreview";
 import { MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
+import { TelematScheduledBar } from "./TelematScheduledBar";
+import TelematScheduleDialog from "../dialogs/TelematScheduleDialog";
+import Modal from "../../../Modal";
+import ErrorDialog from "../dialogs/ErrorDialog";
 import { ModuleApi } from "../../../modules/Api";
 
 // The prefix used when persisting editor drafts to localstorage.
@@ -400,6 +404,21 @@ export class MessageComposer extends React.Component<IProps, IState> {
         return true;
     };
 
+    private scheduleMessage = async (): Promise<void> => {
+        const { finished } = Modal.createDialog(TelematScheduleDialog, {});
+        const [sendAt] = await finished;
+        if (!sendAt) return;
+        try {
+            await this.messageComposerInput.current?.scheduleMessage(sendAt);
+        } catch (e) {
+            logger.error("Couldn't schedule the message", e);
+            Modal.createDialog(ErrorDialog, {
+                title: "Couldn't schedule the message",
+                description: e instanceof Error ? e.message : String(e),
+            });
+        }
+    };
+
     private sendMessage = async (): Promise<void> => {
         // snapshot need to be captured before the composer is cleared
         // otherwise the send message function will think there are no URLs in
@@ -699,6 +718,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                 <div className="mx_MessageComposer_wrapper">
                     <MessageComposerUrlPreviewWrapper urlPreviewVm={this.props.urlPreviewVm} />
                     <UserIdentityWarning room={this.props.room} key={this.props.room.roomId} />
+                    <TelematScheduledBar roomId={this.props.room.roomId} />
                     <ReplyPreview
                         replyToEvent={this.props.replyToEvent}
                         permalinkCreator={this.props.permalinkCreator}
@@ -728,6 +748,15 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     onComposerModeClick={this.onRichTextToggle}
                                     toggleButtonMenu={this.toggleButtonMenu}
                                 />
+                            )}
+                            {showSendButton && !this.state.haveRecording && !this.state.isWysiwygLabEnabled && (
+                                <AccessibleButton
+                                    className="mx_MessageComposer_button mx_TelematScheduleButton"
+                                    onClick={this.scheduleMessage}
+                                    title="Schedule message"
+                                >
+                                    <TimeIcon />
+                                </AccessibleButton>
                             )}
                             {showSendButton && (
                                 <SendButton
