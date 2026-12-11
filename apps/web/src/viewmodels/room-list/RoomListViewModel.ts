@@ -25,7 +25,8 @@ import { type RoomListSectionsCollapseStateChangedPayload } from "../../dispatch
 import type SpaceStore from "../../stores/spaces/SpaceStore";
 import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stores/room-list-v3/RoomListStoreV3";
-import { FilterEnum } from "../../stores/room-list-v3/skip-list/filters";
+import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
+import { ALL_INBOX, getSelectedInbox, inboxFilterKey, NOT_ARCHIVED_FILTER, setSelectedInbox } from "../../telemat/inboxes";
 import {
     RoomNotificationStateStore,
     UPDATE_STATUS_INDICATOR,
@@ -121,6 +122,19 @@ function getPersistedFilter(): FilterEnum | undefined {
 function persistFilter(filterKey: FilterEnum | undefined): void {
     const filterId = filterKey !== undefined ? (filterKeyToIdMap.get(filterKey) ?? null) : null;
     void SettingsStore.setValue("RoomList.activeFilter", null, SettingLevel.DEVICE, filterId);
+}
+
+/**
+ * The filters of the room list: the primary filter, the inbox (Telemat), and archived chats, which only show when
+ * asked for, like WhatsApp's archive.
+ */
+function filterKeysFor(activeFilter: FilterEnum | undefined, showArchived: boolean): FilterKey[] {
+    const keys: FilterKey[] = [];
+    if (activeFilter !== undefined) keys.push(activeFilter);
+    const inbox = getSelectedInbox();
+    if (inbox !== ALL_INBOX) keys.push(inboxFilterKey(inbox));
+    keys.push(showArchived ? FilterEnum.LowPriorityFilter : NOT_ARCHIVED_FILTER);
+    return keys;
 }
 
 /**
@@ -240,8 +254,7 @@ export class RoomListViewModel
         const activeFilter = getPersistedFilter();
 
         // Get initial rooms
-        const filterKeys = activeFilter !== undefined ? [activeFilter] : undefined;
-        const roomsResult = props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
+        const roomsResult = props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, false));
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
 
         const filterIds = getVisibleFilterIds();
@@ -418,6 +431,29 @@ export class RoomListViewModel
         return props.roomType === RoomType.Space ? undefined : props;
     }
 
+    /** Whether the archived chats are shown instead of the others (Telemat). */
+    public showArchived = false;
+
+    /** Shows the rooms of an inbox: a network, the Matrix rooms or all of them (Telemat). */
+    public setInbox = (inbox: string): void => {
+        setSelectedInbox(inbox);
+        this.refilter();
+    };
+
+    /** Shows the archived chats, or the others again (Telemat). */
+    public setShowArchived = (showArchived: boolean): void => {
+        this.showArchived = showArchived;
+        this.refilter();
+    };
+
+    private refilter(): void {
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(
+            filterKeysFor(this.activeFilter, this.showArchived),
+        );
+        this.updateRoomsMap(this.roomsResult);
+        void this.updateRoomListData();
+    }
+
     public onToggleFilter = (filterId: FilterId): void => {
         // Find the FilterKey by matching the filter ID
         let filterKey: FilterEnum | undefined = undefined;
@@ -436,7 +472,7 @@ export class RoomListViewModel
         persistFilter(newFilter);
 
         // Update rooms result with new filter
-        const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
+        const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
         this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
 
         // Update roomsMap immediately before clearing VMs
@@ -454,7 +490,9 @@ export class RoomListViewModel
         this.activeFilter = undefined;
         persistFilter(undefined);
         this.clearViewModels();
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace();
+        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(
+            filterKeysFor(undefined, this.showArchived),
+        );
         this.updateRoomsMap(this.roomsResult);
         this.snapshot.merge({ filterIds: getVisibleFilterIds() });
         void this.updateRoomListData();
@@ -866,7 +904,7 @@ export class RoomListViewModel
      * indirectly through room list updates.
      */
     private onListsUpdate = (): void => {
-        const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
+        const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
         const oldSpaceId = this.roomsResult.spaceId;
 
         // Refresh room data from store
@@ -1125,7 +1163,7 @@ export class RoomListViewModel
 
     public onSectionCreated = (tag: string): void => {
         // Refresh roomsResult so the new section lands in the same snapshot as the scroll-to.
-        const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
+        const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
         this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, tag);
@@ -1172,7 +1210,7 @@ export class RoomListViewModel
     public changeSectionOrder = async (sourceTag: string, targetTag: string): Promise<void> => {
         await this.props.roomListStore.reorderSection(sourceTag, targetTag);
         // Scroll to the section after it moved
-        const filterKeys = this.activeFilter !== undefined ? [this.activeFilter] : undefined;
+        const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
         this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, sourceTag);

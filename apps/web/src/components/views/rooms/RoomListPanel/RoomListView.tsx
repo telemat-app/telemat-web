@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { useCallback, type JSX, type ReactNode, useContext } from "react";
+import React, { useCallback, type JSX, type ReactNode, useContext, useState } from "react";
 import {
     RoomListView as SharedRoomListView,
     useCreateAutoDisposedViewModel,
@@ -21,6 +21,7 @@ import { KeyBindingAction } from "../../../../accessibility/KeyboardShortcuts";
 import { Landmark, LandmarkNavigation } from "../../../../accessibility/LandmarkNavigation";
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { InboxTabs } from "./InboxTabs";
 
 /**
  * RoomListView component using shared components with proper MVVM pattern.
@@ -60,5 +61,20 @@ export function RoomListView(): JSX.Element {
         }
     }, []);
 
-    return <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />;
+    // Telemat: the inbox tabs and the "Archived chats" row, above the filters.
+    const [showArchived, setShowArchived] = useState(vm.showArchived);
+    const onShowArchived = useCallback(
+        (show: boolean) => {
+            setShowArchived(show);
+            vm.setShowArchived(show);
+        },
+        [vm],
+    );
+
+    return (
+        <>
+            <InboxTabs onSelectInbox={vm.setInbox} showArchived={showArchived} onShowArchived={onShowArchived} />
+            <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
+        </>
+    );
 }
