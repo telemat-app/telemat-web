@@ -9,7 +9,7 @@ import { EventType, type MatrixClient, type Room } from "matrix-js-sdk/src/matri
 
 import type SpaceStore from "../stores/spaces/SpaceStore";
 import { UPDATE_TOP_LEVEL_SPACES } from "../stores/spaces";
-import { type Filter, type FilterKey, type MultiKeyFilter } from "../stores/room-list-v3/skip-list/filters";
+import { type Filter, type FilterKey } from "../stores/room-list-v3/skip-list/filters";
 import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
 
 // The topic of the personal space each mautrix bridge creates for its user, e.g. "Your Telegram bridged chats - name".
@@ -17,17 +17,12 @@ const BRIDGE_SPACE_TOPIC = /^Your (.+?) bridged chats(?: - (.+))?/;
 
 /** The inbox of the rooms that aren't bridged. */
 export const MATRIX_INBOX = "matrix";
-/** Every room: no inbox filter. */
-export const ALL_INBOX = "all";
-
-const INBOX_FILTER_PREFIX = "telemat.inbox:";
-/** The room list filter key of an inbox, a network name or {@link MATRIX_INBOX}. */
-export const inboxFilterKey = (inbox: string): FilterKey => INBOX_FILTER_PREFIX + inbox;
 
 /** Rooms that aren't archived (tagged low priority), which the room list shows unless archived chats are asked for. */
 export const NOT_ARCHIVED_FILTER: FilterKey = "telemat.not_archived";
 
 export const INBOXES_UPDATE_EVENT = "telemat.inboxes_update";
+
 
 /**
  * Splits the rooms by messenger, like Telemat for Android: a bridged room is found from the bridge's personal space,
@@ -101,15 +96,6 @@ export class BridgeInboxes extends EventEmitter {
     };
 }
 
-/** Puts each room in its inbox, for the room list to filter by inbox. */
-export class InboxFilter implements MultiKeyFilter {
-    public constructor(private readonly inboxes: BridgeInboxes) {}
-
-    public keyFor(room: Room): FilterKey | undefined {
-        return inboxFilterKey(this.inboxes.inboxOf(room.roomId));
-    }
-}
-
 /** Archived chats, which the bridges tag low priority, stay out of the room list like in WhatsApp's archive. */
 export class NotArchivedFilter implements Filter {
     public matches(room: Room): boolean {
@@ -118,24 +104,5 @@ export class NotArchivedFilter implements Filter {
 
     public get key(): FilterKey {
         return NOT_ARCHIVED_FILTER;
-    }
-}
-
-const SELECTED_INBOX_KEY = "telemat.selected_inbox";
-
-/** The inbox picked last, kept per browser. */
-export function getSelectedInbox(): string {
-    try {
-        return localStorage.getItem(SELECTED_INBOX_KEY) ?? ALL_INBOX;
-    } catch {
-        return ALL_INBOX;
-    }
-}
-
-export function setSelectedInbox(inbox: string): void {
-    try {
-        localStorage.setItem(SELECTED_INBOX_KEY, inbox);
-    } catch {
-        // Not kept: the room list still shows the inbox for now.
     }
 }

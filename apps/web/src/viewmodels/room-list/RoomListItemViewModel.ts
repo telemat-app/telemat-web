@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { formatRelativeTime } from "../../DateUtils";
 import {
     BaseViewModel,
     RoomNotifState,
@@ -299,7 +300,7 @@ export class RoomListItemViewModel
      */
     private async loadAndSetMessagePreview(): Promise<void> {
         const messagePreview = await this.loadMessagePreview();
-        this.snapshot.merge({ messagePreview });
+        this.snapshot.merge({ messagePreview, timestamp: lastActivityTime(this.props.room) });
     }
 
     /**
@@ -406,6 +407,7 @@ export class RoomListItemViewModel
             name: room.name,
             isBold: notifState.hasAnyNotificationOrActivity,
             messagePreview,
+            timestamp: lastActivityTime(room),
             notification: {
                 hasAnyNotificationOrActivity: notifState.hasAnyNotificationOrActivity || hasParticipantsInCall,
                 isUnsentMessage: notifState.isUnsentMessage,
@@ -577,4 +579,11 @@ export class RoomListItemViewModel
         if (tag === DefaultTagID.LowPriority) return _t("room_list|section|low_priority");
         return customSectionData[tag]?.name || tag;
     }
+}
+
+/** Telemat: when the room was last active, next to its name like in Telemat for Android: a time today, else a date. */
+function lastActivityTime(room: Room): string | undefined {
+    const ts = room.getLastActiveTimestamp();
+    if (!ts || ts === Number.MAX_SAFE_INTEGER || ts <= 0) return undefined;
+    return formatRelativeTime(new Date(ts), SettingsStore.getValue("showTwelveHourTimestamps"));
 }

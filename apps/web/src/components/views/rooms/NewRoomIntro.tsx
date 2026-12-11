@@ -295,7 +295,8 @@ const NewRoomIntro: React.FC = () => {
 
     return (
         <li className="mx_NewRoomIntro">
-            {!hasExpectedEncryptionSettings(cli, room) && (
+            {/* Telemat: a bridged chat can't be end-to-end encrypted, so the warning would always show there. */}
+            {!hasExpectedEncryptionSettings(cli, room) && !sdkContext.roomListStore.inboxes.isBridged(room.roomId) && (
                 <EventTileBubble
                     icon={<ErrorSolidIcon color="var(--cpd-color-icon-critical-primary)" />}
                     className="mx_EventTileBubble mx_cryptoEvent"

@@ -26,7 +26,7 @@ import type SpaceStore from "../../stores/spaces/SpaceStore";
 import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stores/room-list-v3/RoomListStoreV3";
 import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
-import { ALL_INBOX, getSelectedInbox, inboxFilterKey, NOT_ARCHIVED_FILTER, setSelectedInbox } from "../../telemat/inboxes";
+import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import {
     RoomNotificationStateStore,
     UPDATE_STATUS_INDICATOR,
@@ -87,6 +87,8 @@ const filterKeyToIdMap: Map<FilterEnum, FilterId> = new Map([
  * already have their own sections, so these filters are only shown as chips when sectioning
  * is disabled (see {@link getVisibleFilterIds}).
  */
+const TELEMAT_HIDE_FILTERS = true;
+
 const SECTION_ONLY_FILTER_IDS: ReadonlySet<FilterId> = new Set<FilterId>(["favourite", "low_priority", "invites"]);
 
 /**
@@ -95,6 +97,8 @@ const SECTION_ONLY_FILTER_IDS: ReadonlySet<FilterId> = new Set<FilterId>(["favou
  * those rooms are surfaced as dedicated sections instead.
  */
 function getVisibleFilterIds(): FilterId[] {
+    // Telemat: the spaces, one per messenger, take the place of the filter chips.
+    if (TELEMAT_HIDE_FILTERS) return [];
     const areSectionsEnabled = SettingsStore.getValue("RoomList.showSections");
     const filterIds = [...filterKeyToIdMap.values()];
     return areSectionsEnabled ? filterIds.filter((id) => !SECTION_ONLY_FILTER_IDS.has(id)) : filterIds;
@@ -125,14 +129,12 @@ function persistFilter(filterKey: FilterEnum | undefined): void {
 }
 
 /**
- * The filters of the room list: the primary filter, the inbox (Telemat), and archived chats, which only show when
+ * The filters of the room list: the primary filter, and archived chats (Telemat), which only show when
  * asked for, like WhatsApp's archive.
  */
 function filterKeysFor(activeFilter: FilterEnum | undefined, showArchived: boolean): FilterKey[] {
     const keys: FilterKey[] = [];
     if (activeFilter !== undefined) keys.push(activeFilter);
-    const inbox = getSelectedInbox();
-    if (inbox !== ALL_INBOX) keys.push(inboxFilterKey(inbox));
     keys.push(showArchived ? FilterEnum.LowPriorityFilter : NOT_ARCHIVED_FILTER);
     return keys;
 }
@@ -433,12 +435,6 @@ export class RoomListViewModel
 
     /** Whether the archived chats are shown instead of the others (Telemat). */
     public showArchived = false;
-
-    /** Shows the rooms of an inbox: a network, the Matrix rooms or all of them (Telemat). */
-    public setInbox = (inbox: string): void => {
-        setSelectedInbox(inbox);
-        this.refilter();
-    };
 
     /** Shows the archived chats, or the others again (Telemat). */
     public setShowArchived = (showArchived: boolean): void => {

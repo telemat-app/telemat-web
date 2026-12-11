@@ -84,9 +84,20 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                     />
                 )}
 
-                {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
-                <div className={styles.notificationDecoration} aria-hidden={true}>
-                    <NotificationDecoration {...item.notification} />
+                <div className={styles.end} aria-hidden={true}>
+                    {item.timestamp && (
+                        <span
+                            className={classNames(styles.timestamp, {
+                                [styles.timestampUnread]: item.notification.hasUnreadCount && !item.notification.muted,
+                            })}
+                        >
+                            {item.timestamp}
+                        </span>
+                    )}
+                    {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
+                    <div className={styles.notificationDecoration}>
+                        <NotificationDecoration {...item.notification} />
+                    </div>
                 </div>
             </Flex>
         </Flex>

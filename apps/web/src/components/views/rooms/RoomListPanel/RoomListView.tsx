@@ -13,7 +13,6 @@ import {
 } from "@element-hq/web-shared-components";
 import { Room } from "matrix-js-sdk/src/matrix";
 
-import { DecoratedRoomAvatarView } from "../../avatars/DecoratedRoomAvatarView";
 import RoomAvatar from "../../avatars/RoomAvatar";
 import { PreviewRoomAvatarData } from "../../../../viewmodels/room-list/PreviewRoomAvatarData";
 import { getKeyBindingsManager } from "../../../../KeyBindingsManager";
@@ -21,7 +20,7 @@ import { KeyBindingAction } from "../../../../accessibility/KeyboardShortcuts";
 import { Landmark, LandmarkNavigation } from "../../../../accessibility/LandmarkNavigation";
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
-import { InboxTabs } from "./InboxTabs";
+import { ArchivedChats } from "./ArchivedChats";
 
 /**
  * RoomListView component using shared components with proper MVVM pattern.
@@ -42,9 +41,10 @@ export function RoomListView(): JSX.Element {
 
     // Render avatar for each room - memoized to prevent re-renders
     const renderAvatar = useCallback((room: SharedRoom): ReactNode => {
-        if (room instanceof Room) return <DecoratedRoomAvatarView room={room} />;
+        // Telemat: a larger avatar without the presence ring, like Telemat for Android.
+        if (room instanceof Room) return <RoomAvatar size="44px" room={room} />;
         // A preview item has no `Room`, only the data needed for its avatar
-        if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="32px" oobData={room} />;
+        if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
         return null;
     }, []);
 
@@ -61,7 +61,7 @@ export function RoomListView(): JSX.Element {
         }
     }, []);
 
-    // Telemat: the inbox tabs and the "Archived chats" row, above the filters.
+    // Telemat: the "Archived chats" row, above the list.
     const [showArchived, setShowArchived] = useState(vm.showArchived);
     const onShowArchived = useCallback(
         (show: boolean) => {
@@ -73,7 +73,7 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
-            <InboxTabs onSelectInbox={vm.setInbox} showArchived={showArchived} onShowArchived={onShowArchived} />
+            <ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />
             <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
         </>
     );

@@ -6,7 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
  */
 
-import { isCallStartedNotice } from "./telemat/bridgeNotices";
+import { isBridgeChatUpdate, isCallStartedNotice } from "./telemat/bridgeNotices";
+import DMRoomMap from "./utils/DMRoomMap";
 import { type MatrixEvent, EventType, RelationType, M_POLL_END } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 
@@ -71,6 +72,9 @@ export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): bool
         if (typeof body === "string" && isCallStartedNotice(body)) return true;
     }
 
+    // Telemat: a bridge renaming a private chat, or changing its topic or picture, after the messenger.
+    if (ev.isState() && isBridgeChatUpdate(ev.getType(), ev.getSender(), isPrivateChat(ev.getRoomId()))) return true;
+
     // Hide replacement events since they update the original tile (if enabled)
     if (ev.isRelation(RelationType.Replace)) return true;
 
@@ -83,4 +87,8 @@ export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): bool
     }
 
     return false;
+}
+
+function isPrivateChat(roomId: string | undefined): boolean {
+    return !!roomId && !!DMRoomMap.shared()?.getUserIdForRoomId(roomId);
 }

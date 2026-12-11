@@ -30,7 +30,8 @@ export const getMetaSpaceName = (spaceKey: MetaSpace, allRoomsInHome = false): s
         case MetaSpace.Home:
             return allRoomsInHome ? _t("common|all_chats") : _t("common|home");
         case MetaSpace.Orphans:
-            return _t("common|orphan_rooms");
+            // Telemat: the chats that aren't bridged.
+            return "Matrix";
         case MetaSpace.VideoRooms:
             return _t("voip|metaspace_video_rooms|conference_room_section");
     }

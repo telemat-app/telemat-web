@@ -634,10 +634,9 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         // Populate the orphans space if the Home space is enabled as it is a superset of it.
         // Home is effectively a super set of People + Orphans with the addition of having all invites too.
         if (enabledMetaSpaces.has(MetaSpace.Orphans) || enabledMetaSpaces.has(MetaSpace.Home)) {
-            const orphans = visibleRooms.filter((r) => {
-                // filter out DMs and rooms with >0 parents
-                return !this.parentMap.get(r.roomId)?.size && !DMRoomMap.shared().getUserIdForRoomId(r.roomId);
-            });
+            // Telemat: the orphans are the "Matrix" space, every chat outside a space, which the bridges' spaces
+            // leave to the chats that aren't bridged, DMs included.
+            const orphans = visibleRooms.filter((r) => !this.parentMap.get(r.roomId)?.size);
             this.roomIdsBySpace.set(MetaSpace.Orphans, new Set(orphans.map((r) => r.roomId)));
         }
 
@@ -1024,7 +1023,7 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         }
     };
 
-    private onRoomDmChange(room: Room, isDm: boolean): void {
+    private onRoomDmChange(room: Room, _isDm: boolean): void {
         const enabledMetaSpaces = new Set(this.enabledMetaSpaces);
 
         if (!this.allRoomsInHome && enabledMetaSpaces.has(MetaSpace.Home)) {
@@ -1038,12 +1037,6 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
             this.emit(MetaSpace.Home);
         }
 
-        if (enabledMetaSpaces.has(MetaSpace.Orphans) || enabledMetaSpaces.has(MetaSpace.Home)) {
-            if (isDm && this.roomIdsBySpace.get(MetaSpace.Orphans)?.delete(room.roomId)) {
-                this.emit(MetaSpace.Orphans);
-                this.emit(MetaSpace.Home);
-            }
-        }
     }
 
     private onAccountData = (ev: MatrixEvent, prevEv?: MatrixEvent): void => {

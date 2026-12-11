@@ -4,95 +4,88 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-/* Telemat: inbox tabs and the "Archived chats" row above the room list; bridge notices in the timeline. */
-.mx_TelematInboxes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--cpd-space-2x);
-    padding: var(--cpd-space-2x) var(--cpd-space-3x) 0;
-}
-
-.mx_TelematInboxes_tabs {
-    display: flex;
-    gap: var(--cpd-space-1x);
-    overflow-x: auto;
-    scrollbar-width: none;
-}
-
-.mx_TelematInboxes_tab {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--cpd-space-1-5x);
-    flex: none;
-    padding: var(--cpd-space-1x) var(--cpd-space-3x) var(--cpd-space-1x) var(--cpd-space-1x);
-    border: 1px solid var(--cpd-color-border-interactive-secondary);
-    border-radius: 999px;
-    background: none;
-    color: var(--cpd-color-text-primary);
-    font: var(--cpd-font-body-sm-medium);
-    cursor: pointer;
-}
-
-.mx_TelematInboxes_tab:first-child {
-    padding-left: var(--cpd-space-3x);
-}
-
-.mx_TelematInboxes_tab_selected {
-    background: var(--cpd-color-bg-action-primary-rest);
-    border-color: var(--cpd-color-bg-action-primary-rest);
-    color: var(--cpd-color-text-on-solid-primary);
-}
-
-.mx_TelematInboxes_icon {
-    display: inline-grid;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    color: #fff;
-    font: var(--cpd-font-body-xs-semibold);
-}
-
-.mx_TelematInboxes_count {
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: 9px;
-    background: var(--cpd-color-icon-success-primary);
-    color: var(--cpd-color-text-on-solid-primary);
-    font: var(--cpd-font-body-xs-semibold);
-    line-height: 18px;
-    text-align: center;
-}
-
-.mx_TelematInboxes_count_muted {
-    background: var(--cpd-color-icon-tertiary);
-}
-
-.mx_TelematInboxes_archived {
+/* Telemat: the "Archived chats" row above the room list, shaped like a chat in it, as in Telemat for Android. */
+.mx_TelematArchived {
     display: flex;
     align-items: center;
-    gap: var(--cpd-space-2x);
-    padding: var(--cpd-space-1-5x) var(--cpd-space-2x);
+    gap: var(--cpd-space-3x);
+    margin: var(--cpd-space-1x) var(--cpd-space-2x) 0;
+    padding: var(--cpd-space-2x);
     border: none;
-    border-radius: 8px;
+    border-radius: 12px;
     background: none;
     color: var(--cpd-color-text-primary);
-    font: var(--cpd-font-body-md-medium);
     text-align: left;
     cursor: pointer;
 }
 
-.mx_TelematInboxes_archived:hover {
-    background: var(--cpd-color-bg-subtle-secondary);
+.mx_TelematArchived:hover {
+    background: var(--cpd-color-bg-action-tertiary-hovered);
 }
 
-.mx_TelematInboxes_archivedIcon {
-    width: 24px;
+.mx_TelematArchived_icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-icon-secondary);
+}
+
+.mx_TelematArchived_text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mx_TelematArchived_title {
+    font: var(--cpd-font-body-md-medium);
+}
+
+.mx_TelematArchived_preview {
+    overflow: hidden;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+
+    strong {
+        color: var(--cpd-color-text-primary);
+        font-weight: var(--cpd-font-weight-semibold);
+    }
+}
+
+.mx_TelematArchived_count {
+    flex: none;
+    min-width: 20px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: var(--cpd-color-icon-tertiary);
+    color: var(--cpd-color-text-on-solid-primary);
+    font: var(--cpd-font-body-xs-semibold);
+    line-height: 20px;
     text-align: center;
 }
 
-.mx_TelematInboxes_archivedTitle {
-    flex: 1;
+.mx_TelematArchived_back {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    margin: var(--cpd-space-1x) var(--cpd-space-2x) 0;
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
+    border: none;
+    border-radius: 12px;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-lg-semibold);
+    cursor: pointer;
+}
+
+.mx_TelematArchived_back:hover {
+    background: var(--cpd-color-bg-action-tertiary-hovered);
 }
 
 /* Notices, e.g. from a bridge: outlined and grey, so they don't read as something someone wrote. */

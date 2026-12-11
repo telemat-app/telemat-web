@@ -41,7 +41,7 @@ import { CHATS_TAG, createSection, deleteSection, editSection, getOrderedSection
 import { DefaultTagID, type TagID } from "./skip-list/tag";
 import { type SDKContextClass } from "../../contexts/SDKContextClass.ts";
 import { RoomListStoreV3Event } from "./RoomListStoreV3Event";
-import { BridgeInboxes, INBOXES_UPDATE_EVENT, InboxFilter, NotArchivedFilter } from "../../telemat/inboxes";
+import { BridgeInboxes, NotArchivedFilter } from "../../telemat/inboxes";
 
 export { RoomListStoreV3Event };
 
@@ -105,7 +105,6 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
 
     /** Which messenger each room is bridged from, for the inbox tabs (Telemat). */
     public readonly inboxes: BridgeInboxes;
-    private readonly inboxFilter: InboxFilter;
 
     /** References to the settings watchers, released on {@link destroy}. */
     private readonly settingWatcherRefs: string[];
@@ -116,8 +115,6 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
     ) {
         super(dispatcher);
         this.inboxes = new BridgeInboxes(() => this.matrixClient, this.sdkContext.spaceStore);
-        this.inboxFilter = new InboxFilter(this.inboxes);
-        this.inboxes.on(INBOXES_UPDATE_EVENT, this.onInboxesChange);
         this.buildFilters();
 
         this.sdkContext.spaceStore.on(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
@@ -145,16 +142,8 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
         this.sdkContext.spaceStore.off(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.off(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
         this.settingWatcherRefs.forEach((ref) => SettingsStore.unwatchSetting(ref));
-        this.inboxes.off(INBOXES_UPDATE_EVENT, this.onInboxesChange);
         this.inboxes.destroy();
     }
-
-    /** The rooms of the inboxes changed: each room's inbox is worked out again. */
-    private onInboxesChange = (): void => {
-        if (!this.roomSkipList) return;
-        this.roomSkipList.useNewFilters(this.getSkipListFilters());
-        this.scheduleEmit();
-    };
 
     private onSpaceStoreUpdate = (): void => {
         this.onActiveSpaceChanged();
@@ -522,7 +511,7 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
      */
     private getSkipListFilters(): AnyFilter[] {
         if (!this.sectionFilter) this.sectionFilter = new SectionFilter(this.sortedTags);
-        return [...this.filterByFilterKey.values(), this.sectionFilter, this.inboxFilter];
+        return [...this.filterByFilterKey.values(), this.sectionFilter];
     }
 
     /**

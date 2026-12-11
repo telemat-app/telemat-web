@@ -452,7 +452,9 @@ export default function RoomHeader({
     const e2eStatus = useEncryptionStatus(sdkContext.client!, room);
     const askToJoinEnabled = useFeatureEnabled("feature_ask_to_join");
     // Telemat: a group's description, or a bridged private chat's username and phone number, under the name.
-    const subtitle = roomSubtitle(useTopic(room)?.text);
+    const topicSubtitle = roomSubtitle(useTopic(room)?.text);
+    // Not again when it's the name, e.g. a WhatsApp contact saved under its phone number.
+    const subtitle = topicSubtitle !== roomName ? topicSubtitle : undefined;
     const onAvatarClick = (): void => {
         defaultDispatcher.dispatch({
             action: "open_room_settings",

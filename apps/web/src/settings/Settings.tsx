@@ -812,19 +812,19 @@ export const SETTINGS: Settings = {
     "showJoinLeaves": {
         supportedLevels: LEVELS_ROOM_SETTINGS_WITH_ROOM,
         displayName: _td("settings|show_join_leave"),
-        default: true,
+        default: false,
         invertedSettingName: "hideJoinLeaves",
     },
     "showAvatarChanges": {
         supportedLevels: LEVELS_ROOM_SETTINGS_WITH_ROOM,
         displayName: _td("settings|show_avatar_changes"),
-        default: true,
+        default: false,
         invertedSettingName: "hideAvatarChanges",
     },
     "showDisplaynameChanges": {
         supportedLevels: LEVELS_ROOM_SETTINGS_WITH_ROOM,
         displayName: _td("settings|show_displayname_changes"),
-        default: true,
+        default: false,
         invertedSettingName: "hideDisplaynameChanges",
     },
     "showReadReceipts": {
@@ -1248,12 +1248,12 @@ export const SETTINGS: Settings = {
     },
     "RoomList.showMessagePreview": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG,
-        default: false,
+        default: true,
         displayName: _td("settings|show_message_previews"),
     },
     "RoomList.showSections": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
-        default: true,
+        default: false,
         displayName: _td("settings|show_sections"),
         controller: new AnalyticsController("WebRoomListSectionToggle"),
     },
@@ -1326,12 +1326,13 @@ export const SETTINGS: Settings = {
         displayName: _td("settings|all_rooms_home"),
         description: _td("settings|all_rooms_home_description"),
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
-        default: false,
+        default: true,
     },
     "Spaces.enabledMetaSpaces": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
         default: {
             [MetaSpace.Home]: true,
+            [MetaSpace.Orphans]: true,
         },
     },
     "Spaces.showPeopleInSpace": {
