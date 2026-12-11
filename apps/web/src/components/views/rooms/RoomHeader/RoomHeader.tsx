@@ -7,6 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { nativeChatLink, roomSubtitle } from "../../../../telemat/nativeChats";
+import { useTopic } from "../../../../hooks/room/useTopic";
 import React, { type JSX, useCallback, useContext, useState } from "react";
 import { Text, Button, IconButton, Menu, MenuItem, Tooltip } from "@vector-im/compound-web";
 import VideoCallIcon from "@vector-im/compound-design-tokens/assets/web/icons/video-call-solid";
@@ -290,6 +292,24 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
         voiceCallButton = undefined;
     }
 
+    // Telemat: calls can't be bridged, so a bridged chat's call button opens it in its messenger instead.
+    const network = sdkContext.roomListStore.inboxes.isBridged(room.roomId)
+        ? sdkContext.roomListStore.inboxes.inboxOf(room.roomId)
+        : undefined;
+    const topic = useTopic(room)?.text;
+    if (network) {
+        const link = nativeChatLink(network, topic);
+        videoCallButton = undefined;
+        pipButton = undefined;
+        voiceCallButton = link ? (
+            <Tooltip label={`Call in ${network.split(" · ")[0]}`}>
+                <IconButton onClick={() => window.open(link, "_blank", "noopener")}>
+                    <VoiceCallIcon />
+                </IconButton>
+            </Tooltip>
+        ) : undefined;
+    }
+
     const roomContext = useScopedRoomContext("mainSplitContentType");
     const isVideoRoom = calcIsVideoRoom(room);
     const showChatButton =
@@ -431,6 +451,8 @@ export default function RoomHeader({
     const isRoomEncrypted = useIsEncrypted(sdkContext.client!, room);
     const e2eStatus = useEncryptionStatus(sdkContext.client!, room);
     const askToJoinEnabled = useFeatureEnabled("feature_ask_to_join");
+    // Telemat: a group's description, or a bridged private chat's username and phone number, under the name.
+    const subtitle = roomSubtitle(useTopic(room)?.text);
     const onAvatarClick = (): void => {
         defaultDispatcher.dispatch({
             action: "open_room_settings",
@@ -517,6 +539,11 @@ export default function RoomHeader({
 
                             {isRoomEncrypted && historyVisibilityIcon(historyVisibility)}
                         </Text>
+                        {subtitle && (
+                            <Text as="div" size="sm" className="mx_RoomHeader_truncated mx_RoomHeader_telematSubtitle">
+                                {subtitle}
+                            </Text>
+                        )}
                     </Box>
                 </button>
                 {/* If the room is local-only then we don't want to show any additional buttons, as it won't work */}

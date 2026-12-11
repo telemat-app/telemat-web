@@ -45,6 +45,7 @@ import {
     renderMBody,
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
+import { TelematNoticeBody } from "./TelematNoticeBody";
 
 // onMessageAllowed is handled internally
 interface IProps extends Omit<IBodyProps, "onMessageAllowed" | "mediaEventHelper"> {
@@ -69,7 +70,7 @@ export interface IOperableEventTile {
 
 const baseBodyTypes = new Map<string, React.ComponentType<IBodyProps>>([
     [MsgType.Text, TextualBodyFactory],
-    [MsgType.Notice, TextualBodyFactory],
+    [MsgType.Notice, TelematNoticeBody],
     [MsgType.Emote, TextualBodyFactory],
     [MsgType.Image, ImageBodyFactory],
     [MsgType.File, (props: IBodyProps) => renderMBody(props, FileBodyFactory)!],

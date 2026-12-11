@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
  */
 
+import { isCallStartedNotice } from "./telemat/bridgeNotices";
 import { type MatrixEvent, EventType, RelationType, M_POLL_END } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 
@@ -63,6 +64,12 @@ export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): bool
     // Deleted events with a thread are always shown regardless of user preference
     // to make sure that a thread can be accessible even if the root message is deleted
     if (ev.isRedacted() && !isEnabled("showRedactions") && !ev.getThread()) return true;
+
+    // Telemat: a bridge's "Started a call" notice is left out, the call shows once it's over.
+    if (ev.getType() === EventType.RoomMessage && ev.getContent().msgtype === "m.notice") {
+        const body = ev.getContent().body;
+        if (typeof body === "string" && isCallStartedNotice(body)) return true;
+    }
 
     // Hide replacement events since they update the original tile (if enabled)
     if (ev.isRelation(RelationType.Replace)) return true;
