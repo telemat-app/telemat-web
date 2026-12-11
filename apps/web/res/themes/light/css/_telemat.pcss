@@ -1,0 +1,51 @@
+/*
+ * Telemat: black and white in place of Element's green, in the style of Matrix's own branding.
+ * Imported by both the light and dark themes, after their palettes: Compound's gray ramp is themed,
+ * so the same mapping gives near-black on white in light and near-white on black in dark.
+ */
+
+/* Accent: the primary action colour (black in light, white in dark). */
+:root,
+[class*="cpd-theme-"] {
+    --cpd-color-text-action-accent: var(--cpd-color-gray-1400);
+    --cpd-color-bg-accent-rest: var(--cpd-color-gray-1400);
+    --cpd-color-bg-accent-hovered: var(--cpd-color-gray-1200);
+    --cpd-color-bg-accent-pressed: var(--cpd-color-gray-1100);
+    --cpd-color-bg-accent-subtle: var(--cpd-color-gray-300);
+    --cpd-color-bg-badge-accent: var(--cpd-color-gray-400);
+    --cpd-color-text-badge-accent: var(--cpd-color-gray-1400);
+    --cpd-color-border-accent-primary: var(--cpd-color-gray-1400);
+    --cpd-color-border-accent-subtle: var(--cpd-color-gray-700);
+    --cpd-color-icon-accent-primary: var(--cpd-color-gray-1400);
+    --cpd-color-icon-accent-tertiary: var(--cpd-color-gray-1400);
+
+    /* Success (verified, done): neutral too, so nothing is green. */
+    --cpd-color-text-action-success: var(--cpd-color-gray-1400);
+    --cpd-color-text-success-primary: var(--cpd-color-gray-1400);
+    --cpd-color-icon-success-primary: var(--cpd-color-gray-1400);
+    --cpd-color-bg-success-rest: var(--cpd-color-gray-1400);
+    --cpd-color-bg-success-hovered: var(--cpd-color-gray-1200);
+    --cpd-color-bg-success-pressed: var(--cpd-color-gray-1100);
+    --cpd-color-bg-success-subtle: var(--cpd-color-gray-200);
+    --cpd-color-border-success-primary: var(--cpd-color-gray-1400);
+    --cpd-color-border-success-subtle: var(--cpd-color-gray-500);
+
+    /* Anything else that reads the green palette directly (own-message bubbles, gradients) gets the gray step. */
+    --cpd-color-green-100: var(--cpd-color-gray-100);
+    --cpd-color-green-200: var(--cpd-color-gray-200);
+    --cpd-color-green-300: var(--cpd-color-gray-300);
+    --cpd-color-green-400: var(--cpd-color-gray-400);
+    --cpd-color-green-500: var(--cpd-color-gray-500);
+    --cpd-color-green-600: var(--cpd-color-gray-600);
+    --cpd-color-green-700: var(--cpd-color-gray-700);
+    --cpd-color-green-800: var(--cpd-color-gray-800);
+    --cpd-color-green-900: var(--cpd-color-gray-900);
+    --cpd-color-green-1000: var(--cpd-color-gray-1000);
+    --cpd-color-green-1100: var(--cpd-color-gray-1100);
+    --cpd-color-green-1200: var(--cpd-color-gray-1200);
+    --cpd-color-green-1300: var(--cpd-color-gray-1300);
+    --cpd-color-green-1400: var(--cpd-color-gray-1400);
+}
+
+/* Hard-coded greens in the light and dark palettes. */
+$reaction-row-button-selected-bg-color: var(--cpd-color-gray-300);
