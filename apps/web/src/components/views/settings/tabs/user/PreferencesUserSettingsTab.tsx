@@ -36,6 +36,7 @@ import { type BooleanSettingKey } from "../../../../../settings/Settings.tsx";
 import { MediaPreviewAccountSettings } from "./MediaPreviewAccountSettings.tsx";
 import { InviteRulesAccountSetting } from "./InviteRulesAccountSettings.tsx";
 import SettingsDropdown from "../../../elements/SettingsDropdown.tsx";
+import { PhotoGroupDisplaySetting } from "../../TelematPhotoGroupDisplaySetting.tsx";
 
 interface IState {
     timezone: string | undefined;
@@ -283,6 +284,10 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                             level={SettingLevel.ACCOUNT}
                             requires={["RoomList.showSections"]}
                         />
+                    </SettingsSubsection>
+
+                    <SettingsSubsection heading="Photo groups" formWrap>
+                        <PhotoGroupDisplaySetting />
                     </SettingsSubsection>
 
                     <SettingsSubsection heading={_t("common|spaces")} formWrap>

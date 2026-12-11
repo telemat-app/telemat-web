@@ -31,6 +31,8 @@ import { getRedactedBodyViewModelProps } from "../../../viewmodels/room/timeline
 import { VideoBodyViewModel } from "../../../viewmodels/message-body/VideoBodyViewModel";
 import { shouldImageFallbackToFileBody } from "../../../utils/media/imageEvents";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
+import { isCircleVideo } from "../../../telemat/transcripts";
+import { TelematTranscript } from "./TelematTranscript";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
 
 type MBodyComponent = React.ComponentType<IBodyProps>;
@@ -155,10 +157,11 @@ export function VideoBodyFactory({
         timelineRenderingType !== TimelineRenderingType.Pinned &&
         timelineRenderingType !== TimelineRenderingType.Search;
 
-    return (
+    const circle = isCircleVideo(mxEvent);
+    const body = (
         <VideoBodyView
             vm={vm}
-            className="mx_MVideoBody"
+            className={circle ? "mx_MVideoBody mx_TelematCircle" : "mx_MVideoBody"}
             containerClassName="mx_MVideoBody_container"
             videoRef={videoRef}
         >
@@ -171,6 +174,14 @@ export function VideoBodyFactory({
                 />
             ) : null}
         </VideoBodyView>
+    );
+    if (!circle || forExport) return body;
+    // A round video message, with its transcript like a voice message's.
+    return (
+        <>
+            {body}
+            <TelematTranscript mxEvent={mxEvent} mediaEventHelper={mediaEventHelper} />
+        </>
     );
 }
 

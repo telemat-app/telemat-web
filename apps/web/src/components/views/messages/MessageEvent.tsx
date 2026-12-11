@@ -46,6 +46,8 @@ import {
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
 import { TelematNoticeBody } from "./TelematNoticeBody";
+import { TelematAlbum } from "./TelematAlbum";
+import { getAlbum } from "../../../telemat/albums";
 
 // onMessageAllowed is handled internally
 interface IProps extends Omit<IBodyProps, "onMessageAllowed" | "mediaEventHelper"> {
@@ -62,6 +64,9 @@ interface IProps extends Omit<IBodyProps, "onMessageAllowed" | "mediaEventHelper
      * Optional ID for the root element.
      */
     id?: string;
+
+    /** Shows only this event's own media, as one item of the album another event's tile shows. */
+    telematInAlbum?: boolean;
 }
 
 export interface IOperableEventTile {
@@ -266,6 +271,18 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
     }
 
     public render(): React.ReactNode {
+        const album = this.props.telematInAlbum || this.props.forExport ? undefined : getAlbum(this.props.mxEvent);
+        if (album) {
+            return (
+                <TelematAlbum
+                    events={album}
+                    renderItem={(event) => (
+                        <MessageEvent {...this.props} key={event.getId()} mxEvent={event} telematInAlbum={true} />
+                    )}
+                />
+            );
+        }
+
         const content = this.props.mxEvent.getContent();
         const type = this.props.mxEvent.getType();
         const msgtype = content.msgtype;
