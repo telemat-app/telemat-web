@@ -79,7 +79,9 @@
     align-items: center;
     gap: var(--cpd-space-2x);
     min-width: 0;
-    min-height: 20px;
+    /* A fixed height, so the hover menu's buttons or a badge showing don't change the row's height, which would move
+       every chat below it when one is hovered or selected */
+    height: 24px;
 }
 
 .preview {
@@ -107,6 +109,7 @@
 .hoverMenu {
     flex: none;
     margin-left: auto;
+    max-height: 24px;
 }
 
 .timestamp {
