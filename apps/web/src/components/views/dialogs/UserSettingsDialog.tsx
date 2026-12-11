@@ -23,6 +23,7 @@ import LockIcon from "@vector-im/compound-design-tokens/assets/web/icons/lock";
 import LabsIcon from "@vector-im/compound-design-tokens/assets/web/icons/labs";
 import BlockIcon from "@vector-im/compound-design-tokens/assets/web/icons/block";
 import HelpIcon from "@vector-im/compound-design-tokens/assets/web/icons/help";
+import ExtensionsIcon from "@vector-im/compound-design-tokens/assets/web/icons/extensions";
 import { ToastContext, useActiveToast } from "@element-hq/web-shared-components";
 
 import TabbedView, { Tab, useActiveTabWithDefault } from "../../structures/TabbedView";
@@ -42,6 +43,7 @@ import BaseDialog from "./BaseDialog";
 import SidebarUserSettingsTab from "../settings/tabs/user/SidebarUserSettingsTab";
 import KeyboardUserSettingsTab from "../settings/tabs/user/KeyboardUserSettingsTab";
 import SessionManagerTab from "../settings/tabs/user/SessionManagerTab";
+import AccountsUserSettingsTab from "../settings/tabs/user/AccountsUserSettingsTab";
 import { UserTab } from "./UserTab";
 import { ModuleApi } from "../../../modules/Api";
 import { type NonEmptyArray } from "../../../@types/common";
@@ -77,6 +79,8 @@ function titleForTabID(tabId: UserTab): React.ReactNode {
     switch (tabId) {
         case UserTab.Account:
             return _t("settings|account|dialog_title", undefined, subs);
+        case UserTab.Accounts:
+            return "Accounts";
         case UserTab.SessionManager:
             return _t("settings|sessions|dialog_title", undefined, subs);
         case UserTab.Appearance:
@@ -150,6 +154,15 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                 <UserProfileIcon />,
                 <AccountUserSettingsTab closeSettingsFn={props.onFinished} startCustomStatus={startCustomStatus} />,
                 "UserSettingsGeneral",
+            ),
+        );
+        tabs.push(
+            new Tab(
+                UserTab.Accounts,
+                "Accounts" as TranslationKey,
+                <ExtensionsIcon />,
+                <AccountsUserSettingsTab />,
+                undefined,
             ),
         );
         tabs.push(

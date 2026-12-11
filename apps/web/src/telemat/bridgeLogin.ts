@@ -1,0 +1,141 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { MatrixClientPeg } from "../MatrixClientPeg";
+
+/**
+ * The bridges' login API (bridgev2 provisioning v3), reached through the homeserver's bridge_login module
+ * (telemat-server), for connecting accounts without a chat with each bridge's bot.
+ */
+
+/** The messengers Telemat bridges, by the name the homeserver knows each bridge by. */
+export const NETWORKS: { bridge: string; name: string }[] = [
+    { bridge: "telegram", name: "Telegram" },
+    { bridge: "whatsapp", name: "WhatsApp" },
+    { bridge: "instagram", name: "Instagram" },
+    { bridge: "messenger", name: "Messenger" },
+    { bridge: "signal", name: "Signal" },
+];
+
+/** A text of the API: a plain string, or a localisable message with its text. */
+export type Text = string | { text?: string; message?: string } | undefined;
+
+export function text(value: Text): string {
+    if (typeof value === "string") return value;
+    return value?.text ?? value?.message ?? "";
+}
+
+export interface LoginFlow {
+    id: string;
+    name: Text;
+    description: Text;
+}
+
+export interface BridgeLogin {
+    id: string;
+    name: string;
+    state?: { state_event?: string; error?: string; message?: string };
+}
+
+export interface InputField {
+    type: string;
+    id: string;
+    name: Text;
+    description?: Text;
+    default_value?: string;
+    placeholder?: Text;
+    optional?: boolean;
+    options?: { value: string; label: Text }[];
+}
+
+export interface CookieField {
+    id: string;
+    required: boolean;
+    sources: { type: string; name: string; cookie_domain?: string }[];
+}
+
+export interface LoginStep {
+    login_id: string;
+    type: "user_input" | "cookies" | "display_and_wait" | "complete" | string;
+    step_id: string;
+    instructions?: Text;
+    user_input?: { fields: InputField[] };
+    cookies?: { url: string; fields: CookieField[] };
+    display_and_wait?: { type: "qr" | "emoji" | "code" | "nothing"; data?: string; image_url?: string };
+    complete?: { user_login_id: string };
+}
+
+async function call<T>(bridge: string, path: string, body?: object): Promise<T> {
+    const client = MatrixClientPeg.safeGet();
+    const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridge`);
+    url.searchParams.set("bridge", bridge);
+    url.searchParams.set("path", path);
+    const response = await fetch(url, {
+        method: body ? "POST" : "GET",
+        headers: { "Authorization": `Bearer ${client.getAccessToken()}`, "Content-Type": "application/json" },
+        body: body ? JSON.stringify(body) : undefined,
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || `The bridge answered ${response.status}`);
+    return result as T;
+}
+
+export async function getLogins(bridge: string): Promise<BridgeLogin[]> {
+    const whoami = await call<{ logins?: BridgeLogin[] }>(bridge, "/v3/whoami");
+    return whoami.logins ?? [];
+}
+
+export async function getFlows(bridge: string): Promise<LoginFlow[]> {
+    const result = await call<{ flows?: LoginFlow[] }>(bridge, "/v3/login/flows");
+    return result.flows ?? [];
+}
+
+export function startLogin(bridge: string, flowId: string): Promise<LoginStep> {
+    return call(bridge, `/v3/login/start/${encodeURIComponent(flowId)}`, {});
+}
+
+/** Answers a step: the fields of a form or the cookies, or nothing to wait for a step shown on screen. */
+export function submitStep(bridge: string, step: LoginStep, fields: Record<string, string> = {}): Promise<LoginStep> {
+    const path = `/v3/login/step/${encodeURIComponent(step.login_id)}/${encodeURIComponent(step.step_id)}/${step.type}`;
+    return call(bridge, path, fields);
+}
+
+export function cancelLogin(bridge: string, step: LoginStep): Promise<unknown> {
+    return call(bridge, `/v3/login/cancel/${encodeURIComponent(step.login_id)}`, {});
+}
+
+export function logout(bridge: string, loginId: string): Promise<unknown> {
+    return call(bridge, `/v3/logout/${encodeURIComponent(loginId)}`, {});
+}
+
+/**
+ * The cookies a step asks for, from what the user pasted: a cURL command or a request's headers copied from the
+ * browser's devtools, a Cookie header, or a JSON object of cookies.
+ */
+export function cookiesFromPaste(pasted: string, fields: CookieField[]): Record<string, string> {
+    const jar: Record<string, string> = {};
+    const trimmed = pasted.trim();
+    if (trimmed.startsWith("{")) {
+        try {
+            Object.assign(jar, JSON.parse(trimmed));
+        } catch {
+            // Not JSON after all: read it as headers.
+        }
+    }
+    const header = /(?:^|['"\s-])(?:-b\s+|cookie:\s*)['"]?([^'"\n]+)/gi;
+    for (const match of trimmed.matchAll(header)) {
+        for (const pair of match[1].split(";")) {
+            const eq = pair.indexOf("=");
+            if (eq > 0) jar[pair.slice(0, eq).trim()] = pair.slice(eq + 1).trim();
+        }
+    }
+    const result: Record<string, string> = {};
+    for (const field of fields) {
+        const source = field.sources.find((s) => s.type === "cookie" && jar[s.name] !== undefined);
+        if (source) result[field.id] = jar[source.name];
+    }
+    return result;
+}

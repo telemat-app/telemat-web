@@ -90,6 +90,19 @@
     text-overflow: ellipsis;
 }
 
+.pin {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+    color: var(--cpd-color-icon-tertiary);
+}
+
+/* The badges follow the pin when there is one. */
+.pin + .notificationDecoration {
+    margin-left: 0;
+}
+
 .notificationDecoration,
 .hoverMenu {
     flex: none;

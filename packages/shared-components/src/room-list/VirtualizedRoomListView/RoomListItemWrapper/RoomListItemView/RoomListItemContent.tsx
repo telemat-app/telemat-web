@@ -7,6 +7,7 @@
 
 import React, { type JSX, memo, type ReactNode } from "react";
 import { Text, Tooltip } from "@vector-im/compound-web";
+import PinSolidIcon from "@vector-im/compound-design-tokens/assets/web/icons/pin-solid";
 import classNames from "classnames";
 
 import { Flex } from "../../../../core/utils/Flex";
@@ -92,6 +93,8 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                             onMenuOpenChange={onMenuOpenChange}
                         />
                     )}
+                    {/* Telemat: a pinned (favourite) chat shows a pin, like in Telemat for Android */}
+                    {item.isFavourite && <PinSolidIcon className={styles.pin} aria-hidden={true} />}
                     {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
                     <div className={styles.notificationDecoration} aria-hidden={true}>
                         <NotificationDecoration {...item.notification} />

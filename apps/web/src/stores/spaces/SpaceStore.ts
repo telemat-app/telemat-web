@@ -27,6 +27,7 @@ import { type MatrixDispatcher } from "../../dispatcher/dispatcher.ts";
 import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
 import { isBridgeBotRoom } from "../../telemat/bots";
+import { DefaultTagID } from "../room-list-v3/skip-list/tag";
 import { SpaceNotificationState } from "../notifications/SpaceNotificationState";
 import { type RoomNotificationState } from "../notifications/RoomNotificationState";
 import { RoomNotificationStateStore } from "../notifications/RoomNotificationStateStore";
@@ -658,35 +659,25 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         if (!this.matrixClient) return;
         const enabledMetaSpaces = new Set(this.enabledMetaSpaces);
 
-        let dmBadgeSpace: MetaSpace | undefined;
-        // only show badges on home
-        if (enabledMetaSpaces.has(MetaSpace.Home)) {
-            dmBadgeSpace = MetaSpace.Home;
-        }
-
         if (!spaces) {
             spaces = [...this.roomIdsBySpace.keys()];
-            if (enabledMetaSpaces.has(MetaSpace.Home) && !this.allRoomsInHome) {
+            if (enabledMetaSpaces.has(MetaSpace.Home) && !spaces.includes(MetaSpace.Home)) {
                 spaces.push(MetaSpace.Home);
             }
         }
 
         spaces.forEach((s) => {
-            if (this.allRoomsInHome && s === MetaSpace.Home) return; // we'll be using the global notification state, skip
-
             const flattenedRoomsForSpace = this.getSpaceFilteredRoomIds(s, true);
 
-            // Update NotificationStates
+            // Telemat: a space's badge counts its chats like the messenger does: the direct chats too, as most bridged
+            // chats are, and not the archived chats (low priority), which have their own count in the chat list.
             this.getNotificationState(s).setRooms(
-                visibleRooms.filter((room) => {
-                    if (room.isSpaceRoom() || !flattenedRoomsForSpace.has(room.roomId)) return false;
-
-                    if (dmBadgeSpace && DMRoomMap.shared().getUserIdForRoomId(room.roomId)) {
-                        return s === dmBadgeSpace;
-                    }
-
-                    return true;
-                }),
+                visibleRooms.filter(
+                    (room) =>
+                        !room.isSpaceRoom() &&
+                        flattenedRoomsForSpace.has(room.roomId) &&
+                        !room.tags[DefaultTagID.LowPriority],
+                ),
             );
         });
     };
@@ -1023,6 +1014,10 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
     };
 
     private onRoomAccountData = (ev: MatrixEvent, room: Room, lastEv?: MatrixEvent): void => {
+        // Telemat: archiving a chat takes it out of the badges, and unarchiving puts it back.
+        if (ev.getType() === EventType.Tag && this.matrixClient) {
+            this.updateNotificationStates(this.matrixClient.getVisibleRooms());
+        }
         if (room.isSpaceRoom() && ev.getType() === EventType.SpaceOrder) {
             this.spaceOrderLocalEchoMap.delete(room.roomId); // clear any local echo
             const order = ev.getContent()?.order;

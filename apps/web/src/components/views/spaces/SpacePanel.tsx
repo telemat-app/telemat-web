@@ -147,10 +147,9 @@ const MetaSpaceButton: React.FC<IMetaSpaceButtonProps> = ({ selected, isPanelCol
     );
 };
 
+// Telemat: Home's badge leaves the archived chats out too, like the other spaces', so it isn't the global count.
 const getHomeNotificationState = (sdkContext: SDKContextClass): NotificationState => {
-    return sdkContext.spaceStore.allRoomsInHome
-        ? sdkContext.roomNotificationStateStore.globalState
-        : sdkContext.spaceStore.getNotificationState(MetaSpace.Home);
+    return sdkContext.spaceStore.getNotificationState(MetaSpace.Home);
 };
 
 const HomeButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed }) => {

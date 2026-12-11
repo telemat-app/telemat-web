@@ -16,12 +16,13 @@ export class RecencySorter extends BaseRecencySorter implements Sorter {
     }
 
     /**
-     * Telemat: rooms are sorted by recency, with low priority (archived) rooms after the others. Muted rooms keep
-     * their place, like in Telegram and WhatsApp.
+     * Telemat: rooms are sorted by recency, with pinned (favourite) rooms first and low priority (archived) rooms
+     * after the others. Muted rooms keep their place, like in Telegram and WhatsApp.
      *
      * For two rooms A and B: if getScore(A) - getScore(B) > 0, A comes after B; if it's 0, recency decides.
      */
     protected getScore(room: Room): number {
+        if (room.tags[DefaultTagID.Favourite]) return -1;
         return room.tags[DefaultTagID.LowPriority] ? 2 : 0;
     }
 }

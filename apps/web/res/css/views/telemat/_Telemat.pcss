@@ -385,3 +385,123 @@ Please see LICENSE files in the repository root for full details.
         font: var(--cpd-font-body-md-regular);
     }
 }
+
+/* Telemat's Accounts settings tab: the messengers connected through the bridges. */
+.mx_TelematAccount {
+    padding: var(--cpd-space-3x) 0;
+    border-bottom: 1px solid var(--cpd-color-border-interactive-secondary);
+}
+
+.mx_TelematAccount_header,
+.mx_TelematAccount_login {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_TelematAccount_name {
+    font: var(--cpd-font-body-lg-semibold);
+}
+
+.mx_TelematAccount_login {
+    margin-top: var(--cpd-space-1x);
+    font: var(--cpd-font-body-md-regular);
+}
+
+.mx_TelematAccount_state,
+.mx_TelematAccount_flow span,
+.mx_TelematAccount_field small {
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_TelematAccount_error {
+    margin: var(--cpd-space-1x) 0;
+    color: var(--cpd-color-text-critical-primary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_TelematAccount_flow_panel {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--cpd-space-2x);
+    margin-top: var(--cpd-space-3x);
+    padding: var(--cpd-space-4x);
+    border-radius: 12px;
+    background: var(--cpd-color-bg-subtle-secondary);
+
+    form {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--cpd-space-3x);
+        width: 100%;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+.mx_TelematAccount_flows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    width: 100%;
+}
+
+.mx_TelematAccount_flow {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: var(--cpd-space-3x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 10px;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+    text-align: left;
+    cursor: pointer;
+}
+
+.mx_TelematAccount_flow:hover {
+    border-color: var(--cpd-color-border-interactive-hovered);
+}
+
+.mx_TelematAccount_field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+
+    input,
+    select {
+        padding: var(--cpd-space-2x);
+        border: 1px solid var(--cpd-color-border-interactive-primary);
+        border-radius: 8px;
+        background: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-regular);
+    }
+}
+
+.mx_TelematAccount_paste {
+    width: 100%;
+    box-sizing: border-box;
+    font: var(--cpd-font-body-sm-regular);
+    font-family: monospace;
+}
+
+.mx_TelematAccount_display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    width: 100%;
+}
+
+.mx_TelematAccount_code {
+    font: var(--cpd-font-heading-lg-semibold);
+    letter-spacing: 0.15em;
+}

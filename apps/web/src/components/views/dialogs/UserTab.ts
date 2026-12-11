@@ -8,6 +8,8 @@ Please see LICENSE files in the repository root for full details.
 
 export enum UserTab {
     Account = "USER_ACCOUNT_TAB",
+    // Telemat: the messengers connected through the bridges.
+    Accounts = "USER_TELEMAT_ACCOUNTS_TAB",
     Appearance = "USER_APPEARANCE_TAB",
     Notifications = "USER_NOTIFICATIONS_TAB",
     Preferences = "USER_PREFERENCES_TAB",
