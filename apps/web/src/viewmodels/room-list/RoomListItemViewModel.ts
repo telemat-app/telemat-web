@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { formatRelativeTime } from "../../DateUtils";
+import { getLastTimestamp } from "../../stores/room-list-v3/skip-list/sorters/utils/getLastTimestamp";
 import {
     BaseViewModel,
     RoomNotifState,
@@ -583,7 +584,7 @@ export class RoomListItemViewModel
 
 /** Telemat: when the room was last active, next to its name like in Telemat for Android: a time today, else a date. */
 function lastActivityTime(room: Room): string | undefined {
-    const ts = room.getLastActiveTimestamp();
+    const ts = getLastTimestamp(room, room.client.getSafeUserId());
     if (!ts || ts === Number.MAX_SAFE_INTEGER || ts <= 0) return undefined;
     return formatRelativeTime(new Date(ts), SettingsStore.getValue("showTwelveHourTimestamps"));
 }

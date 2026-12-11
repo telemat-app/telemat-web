@@ -55,9 +55,10 @@ export const RoomListItemContent = memo(function RoomListItemContent({
             align="center"
         >
             {renderAvatar(item.room)}
-            <Flex className={styles.content} gap="var(--cpd-space-2x)" align="center" justify="space-between">
-                {/* We truncate the room name when too long. Title here is to show the full name on hover */}
-                <div className={styles.ellipsis}>
+            {/* Telemat: two lines like Telemat for Android, the name and the time, then the preview and the badges,
+                each pinned to the end of its line whatever the length of the text before it */}
+            <div className={styles.content}>
+                <div className={styles.line}>
                     <div className={styles.roomName} title={item.name} data-testid="room-name">
                         {item.name}
                         {item.userStatus && (
@@ -68,38 +69,35 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                             </Tooltip>
                         )}
                     </div>
-
-                    {item.messagePreview && (
-                        <Text as="div" size="sm" className={styles.ellipsis} title={item.messagePreview}>
-                            {item.messagePreview}
-                        </Text>
-                    )}
-                </div>
-                {!isDragging && showHoverMenu && (item.showMoreOptionsMenu || item.showNotificationMenu) && (
-                    <RoomListItemHoverMenu
-                        showMoreOptionsMenu={item.showMoreOptionsMenu}
-                        showNotificationMenu={item.showNotificationMenu}
-                        vm={vm}
-                        onMenuOpenChange={onMenuOpenChange}
-                    />
-                )}
-
-                <div className={styles.end} aria-hidden={true}>
                     {item.timestamp && (
                         <span
                             className={classNames(styles.timestamp, {
                                 [styles.timestampUnread]: item.notification.hasUnreadCount && !item.notification.muted,
                             })}
+                            aria-hidden={true}
                         >
                             {item.timestamp}
                         </span>
                     )}
+                </div>
+                <div className={styles.line}>
+                    <Text as="div" size="sm" className={styles.preview} title={item.messagePreview}>
+                        {item.messagePreview}
+                    </Text>
+                    {!isDragging && showHoverMenu && (item.showMoreOptionsMenu || item.showNotificationMenu) && (
+                        <RoomListItemHoverMenu
+                            showMoreOptionsMenu={item.showMoreOptionsMenu}
+                            showNotificationMenu={item.showNotificationMenu}
+                            vm={vm}
+                            onMenuOpenChange={onMenuOpenChange}
+                        />
+                    )}
                     {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
-                    <div className={styles.notificationDecoration}>
+                    <div className={styles.notificationDecoration} aria-hidden={true}>
                         <NotificationDecoration {...item.notification} />
                     </div>
                 </div>
-            </Flex>
+            </div>
         </Flex>
     );
 });

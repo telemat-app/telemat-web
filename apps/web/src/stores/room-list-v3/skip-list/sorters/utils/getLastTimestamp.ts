@@ -5,25 +5,35 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { EventTimeline, EventType, type MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
+import {
+    EventTimeline,
+    EventType,
+    M_POLL_START,
+    type MatrixEvent,
+    RelationType,
+    type Room,
+} from "matrix-js-sdk/src/matrix";
 
 import { EffectiveMembership, getEffectiveMembership } from "../../../../../utils/membership";
-import * as Unread from "../../../../../Unread";
+import shouldHideEvent from "../../../../../shouldHideEvent";
 
-function shouldCauseReorder(event: MatrixEvent): boolean {
-    const type = event.getType();
-    const content = event.getContent();
-    const prevContent = event.getPrevContent();
+/** Telemat: the events that move a chat up, like Telegram: messages, not reactions, edits or membership changes. */
+const MESSAGE_TYPES = new Set<string>([
+    EventType.RoomMessage,
+    EventType.RoomMessageEncrypted,
+    EventType.Sticker,
+    EventType.CallInvite,
+    M_POLL_START.name,
+    M_POLL_START.altName,
+]);
 
-    // Never ignore membership changes
-    if (type === EventType.RoomMember && prevContent.membership !== content.membership) return true;
-
-    // Ignore display name changes
-    if (type === EventType.RoomMember && prevContent.displayname !== content.displayname) return false;
-    // Ignore avatar changes
-    if (type === EventType.RoomMember && prevContent.avatar_url !== content.avatar_url) return false;
-
-    return true;
+function isChatMessage(event: MatrixEvent): boolean {
+    return (
+        MESSAGE_TYPES.has(event.getType()) &&
+        !event.isRelation(RelationType.Replace) &&
+        !event.isRedacted() &&
+        !shouldHideEvent(event)
+    );
 }
 
 /**
@@ -35,13 +45,6 @@ function shouldCauseReorder(event: MatrixEvent): boolean {
 export const getLastTimestamp = (r: Room, userId: string): number => {
     const mainTimelineLastTs = ((): number => {
         const timeline = r.getLiveTimeline().getEvents();
-
-        // MSC4186: Simplified Sliding Sync sets this.
-        // If it's present, sort by it.
-        const bumpStamp = r.getBumpStamp();
-        if (bumpStamp) {
-            return bumpStamp;
-        }
 
         // If the room hasn't been joined yet, it probably won't have a timeline to
         // parse. We'll still fall back to the timeline if this fails, but chances
@@ -61,13 +64,12 @@ export const getLastTimestamp = (r: Room, userId: string): number => {
             const ev = timeline[i];
             if (!ev.getTs()) continue; // skip events that don't have timestamps (tests only?)
 
-            if (
-                (ev.getSender() === userId && shouldCauseReorder(ev)) ||
-                Unread.eventTriggersUnreadCount(r.client, ev)
-            ) {
-                return ev.getTs();
-            }
+            if (isChatMessage(ev)) return ev.getTs();
         }
+
+        // Telemat: no message in what's loaded, as for a new chat: when the server last bumped it (MSC4186).
+        const bumpStamp = r.getBumpStamp();
+        if (bumpStamp) return bumpStamp;
 
         // we might only have events that don't trigger the unread indicator,
         // in which case use the oldest event even if normally it wouldn't count.

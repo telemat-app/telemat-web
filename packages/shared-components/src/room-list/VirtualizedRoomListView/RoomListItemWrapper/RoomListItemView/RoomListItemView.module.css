@@ -73,18 +73,32 @@
     min-width: 0;
 }
 
-/* Telemat: the time of the last message above the unread count, at the end of the row */
-.end {
+/* Telemat: a line of the two, its text taking the room left by what's pinned to its end */
+.line {
     display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    min-width: 0;
+    min-height: 20px;
+}
+
+.preview {
+    flex: 1;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.notificationDecoration,
+.hoverMenu {
     flex: none;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--cpd-space-1x);
-    align-self: stretch;
-    justify-content: center;
+    margin-left: auto;
 }
 
 .timestamp {
+    flex: none;
+    margin-left: auto;
     font: var(--cpd-font-body-xs-regular);
     color: var(--cpd-color-text-secondary);
 }
@@ -104,7 +118,10 @@
 }
 
 .content {
+    display: flex;
     flex: 1;
+    flex-direction: column;
+    gap: 2px;
     min-width: 0;
 }
 
@@ -120,6 +137,7 @@
 }
 
 .roomName {
+    flex: 1;
     font: var(--cpd-font-body-md-medium);
     /* Allow the room name to shrink and truncate when displayed next to the user status emoji */
     min-width: 0;
