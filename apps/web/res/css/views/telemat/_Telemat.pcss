@@ -658,3 +658,137 @@ Please see LICENSE files in the repository root for full details.
     color: var(--cpd-color-text-critical-primary);
     font: var(--cpd-font-body-sm-regular);
 }
+
+/* The home's "New chat" card: the messenger, then the person, found as the user types. */
+.mx_TelematHome .mx_TelematHome_newChat {
+    gap: var(--cpd-space-3x);
+    margin: 0 0 var(--cpd-space-4x);
+    padding: var(--cpd-space-4x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    background: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_TelematHome_cardTitle {
+    font: var(--cpd-font-body-lg-semibold);
+    color: var(--cpd-color-text-primary);
+}
+
+.mx_TelematHome_networks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_TelematHome_network {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1x) var(--cpd-space-3x) var(--cpd-space-1x) var(--cpd-space-1x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 999px;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-md-medium);
+    cursor: pointer;
+
+    img {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+    }
+}
+
+.mx_TelematHome_network_selected {
+    border-color: var(--cpd-color-text-primary);
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_TelematHome_networkMark {
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    font: var(--cpd-font-body-xs-semibold);
+}
+
+.mx_TelematHome_picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+
+    input {
+        padding: var(--cpd-space-2x) var(--cpd-space-3x);
+        border: 1px solid var(--cpd-color-border-interactive-primary);
+        border-radius: 10px;
+        background: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-regular);
+    }
+}
+
+.mx_TelematHome_people {
+    display: flex;
+    flex-direction: column;
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.mx_TelematHome_person {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    padding: var(--cpd-space-2x);
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    text-align: left;
+    cursor: pointer;
+
+    img,
+    .mx_TelematHome_personInitial {
+        flex: none;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+    }
+}
+
+.mx_TelematHome_person:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_TelematHome_personInitial {
+    display: grid;
+    place-items: center;
+    background: var(--cpd-color-bg-subtle-primary);
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_TelematHome_personText {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.mx_TelematHome_personName {
+    font: var(--cpd-font-body-md-medium);
+}
+
+.mx_TelematHome_personDetail {
+    overflow: hidden;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mx_TelematHome .mx_TelematHome_actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+
+    .mx_TelematHome_action {
+        flex: 1 1 140px;
+    }
+}

@@ -149,3 +149,25 @@ export async function createDm(bridge: string, identifier: string): Promise<stri
     );
     return result.dm_room_mxid;
 }
+
+/** Someone on a messenger the user can chat with, as the bridge knows them. */
+export interface Contact {
+    id: string;
+    name?: string;
+    avatar_url?: string;
+    identifiers?: string[];
+    /** The chat with them, when there is one already. */
+    dm_room_mxid?: string;
+}
+
+/** The user's contacts on a messenger, for those the bridge can list. */
+export async function getContacts(bridge: string): Promise<Contact[]> {
+    const result = await call<{ contacts?: Contact[] }>(bridge, "/v3/contacts");
+    return result.contacts ?? [];
+}
+
+/** People on a messenger matching a name or username, for those the bridge can search. */
+export async function searchUsers(bridge: string, query: string): Promise<Contact[]> {
+    const result = await call<{ results?: Contact[] }>(bridge, "/v3/search_users", { query });
+    return result.results ?? [];
+}
