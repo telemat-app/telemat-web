@@ -58,11 +58,12 @@ export class MessageEventPreview implements Preview {
         }
 
         // Telemat: a bridge's notices, as a messenger would show them in its chat list.
-        if (msgtype === MsgType.Notice && !hasHtml) {
-            body = bridgedCallPreview(body) ?? bridgedMediaFailurePreview(body) ?? body;
-        } else if (msgtype === MsgType.Text && !hasHtml) {
-            const transcript = autoTranscriptText(body);
-            body = bridgedCallPreview(body) ?? (transcript !== undefined ? `🎤 ${transcript}` : body);
+        if (msgtype === MsgType.Notice || msgtype === MsgType.Text) {
+            const transcript = autoTranscriptText(eventContent);
+            body =
+                bridgedCallPreview(eventContent) ??
+                bridgedMediaFailurePreview(eventContent) ??
+                (transcript !== undefined ? `🎤 ${transcript}` : body);
         }
 
         body = sanitizeForTranslation(body);

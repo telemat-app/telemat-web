@@ -12,9 +12,8 @@ import {
     type BridgedCall,
     type BridgedMediaFailure,
     autoTranscriptText,
-    parseBridgedCall,
-    parseBridgedMediaFailure,
-    parseRingingCall,
+    bridgedCall,
+    bridgedMediaFailure,
 } from "../../../telemat/bridgeNotices";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 
@@ -24,28 +23,24 @@ import { MatrixClientPeg } from "../../../MatrixClientPeg";
  * don't read as something someone wrote.
  */
 export function TelematNoticeBody(props: Readonly<IBodyProps>): JSX.Element {
-    const body = props.mxEvent.getContent().body;
-    if (typeof body === "string") {
-        const call = parseBridgedCall(body);
-        if (call) {
-            const isOutgoing = props.mxEvent.getSender() === MatrixClientPeg.safeGet().getUserId();
-            return <BridgedCallView call={call} isOutgoing={isOutgoing} />;
-        }
-        const failure = parseBridgedMediaFailure(body);
-        if (failure) return <NotBridgedView failure={failure} />;
+    const content = props.mxEvent.getContent();
+    const call = bridgedCall(content);
+    if (call) {
+        const isOutgoing = props.mxEvent.getSender() === MatrixClientPeg.safeGet().getUserId();
+        return <BridgedCallView call={call} isOutgoing={isOutgoing} />;
     }
+    const failure = bridgedMediaFailure(content);
+    if (failure) return <NotBridgedView failure={failure} />;
     return <TextualBodyFactory {...props} />;
 }
 
 /** Text messages: a ringing WhatsApp call is shown as a call, an auto-transcription folded under a label. */
 export function TelematTextBody(props: Readonly<IBodyProps>): JSX.Element {
     const content = props.mxEvent.getContent();
-    if (typeof content.body === "string" && !content.formatted_body) {
-        const ringing = parseRingingCall(content.body);
-        if (ringing) return <BridgedCallView call={ringing} isOutgoing={false} />;
-        const transcript = autoTranscriptText(content.body);
-        if (transcript !== undefined) return <AutoTranscriptView text={transcript} />;
-    }
+    const call = bridgedCall(content);
+    if (call) return <BridgedCallView call={call} isOutgoing={false} />;
+    const transcript = autoTranscriptText(content);
+    if (transcript !== undefined) return <AutoTranscriptView text={transcript} />;
     return <TextualBodyFactory {...props} />;
 }
 

@@ -16,6 +16,7 @@ import {
     SearchIcon,
     PreferencesIcon,
     UserAddIcon,
+    MarkAsReadIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { type IProps as IContextMenuProps } from "../../structures/ContextMenu";
@@ -41,6 +42,9 @@ import { shouldShowComponent } from "../../../customisations/helpers/UIComponent
 import { UIComponent } from "../../../settings/UIFeature";
 import PosthogTrackers from "../../../PosthogTrackers";
 import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
+import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { clearRoomNotification } from "../../../utils/notifications";
+import { RoomNotificationStateStore } from "../../../stores/notifications/RoomNotificationStateStore";
 
 interface IProps extends IContextMenuProps {
     space?: Room;
@@ -52,6 +56,7 @@ const SpaceContextMenu: React.FC<IProps> = ({ space, hideHeader, onFinished, ...
     const userId = cli.getSafeUserId();
     const videoRoomsEnabled = useFeatureEnabled("feature_video_rooms");
     const elementCallVideoRoomsEnabled = useFeatureEnabled("feature_element_call_video_rooms");
+    const sdkContext = useContext(SDKContext);
 
     if (!space) return null;
 
@@ -233,6 +238,19 @@ const SpaceContextMenu: React.FC<IProps> = ({ space, hideHeader, onFinished, ...
         openSpace(ev);
     };
 
+    // Telemat: like Telegram's "Mark all as read" on a folder, for the chats of one messenger.
+    const onMarkAllReadClick = (ev: ButtonEvent): void => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        for (const roomId of sdkContext.spaceStore.getSpaceFilteredRoomIds(space.roomId)) {
+            const room = cli.getRoom(roomId);
+            if (!room) continue;
+            const state = RoomNotificationStateStore.instance.getRoomState(room);
+            if (state.hasUnreadCount || state.isUnread) void clearRoomNotification(room, cli);
+        }
+        onFinished();
+    };
+
     const onHomeClick = (ev: ButtonEvent): void => {
         PosthogTrackers.trackInteraction("WebSpaceContextMenuHomeItem", ev);
         openSpace(ev);
@@ -246,6 +264,11 @@ const SpaceContextMenu: React.FC<IProps> = ({ space, hideHeader, onFinished, ...
                     icon={<HomeSolidIcon />}
                     label={_t("space|context_menu|home")}
                     onClick={onHomeClick}
+                />
+                <IconizedContextMenuOption
+                    icon={<MarkAsReadIcon />}
+                    label="Mark all as read"
+                    onClick={onMarkAllReadClick}
                 />
                 {inviteOption}
                 <IconizedContextMenuOption

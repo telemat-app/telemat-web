@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { EventType, type MatrixEvent, MsgType } from "matrix-js-sdk/src/matrix";
 
+import { getTelematSettings, setTelematSetting } from "./settings";
 import { isCircleVideo } from "./transcripts";
 
 /** Which photos and videos make one album: sent this close to each other, up to this many. */
@@ -56,18 +57,19 @@ const DISPLAY_KEY = "telemat.photo_group_display";
 export const COLLAPSE_ABOVE = 10;
 
 export function getPhotoGroupDisplay(): PhotoGroupDisplay {
-    try {
-        const value = localStorage.getItem(DISPLAY_KEY);
-        return value === "gallery" || value === "collapsed" ? value : "auto";
-    } catch {
-        return "auto";
-    }
+    const value = getTelematSettings().photo_groups ?? readLocalDisplay();
+    return value === "gallery" || value === "collapsed" ? value : "auto";
 }
 
 export function setPhotoGroupDisplay(display: PhotoGroupDisplay): void {
+    void setTelematSetting("photo_groups", display);
+}
+
+/** Where the setting was kept before it moved to the account, read until it's changed once. */
+function readLocalDisplay(): string | null {
     try {
-        localStorage.setItem(DISPLAY_KEY, display);
+        return localStorage.getItem(DISPLAY_KEY);
     } catch {
-        // Not kept: albums stay as they are shown now.
+        return null;
     }
 }
