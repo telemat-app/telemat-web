@@ -37,6 +37,9 @@ export interface LoginFlow {
 export interface BridgeLogin {
     id: string;
     name: string;
+    /** The account's personal space, which holds its chats. */
+    space_room?: string;
+    profile?: { username?: string; phone?: string; name?: string };
     state?: { state_event?: string; error?: string; message?: string };
 }
 
@@ -171,4 +174,10 @@ export async function getContacts(bridge: string): Promise<Contact[]> {
 export async function searchUsers(bridge: string, query: string): Promise<Contact[]> {
     const result = await call<{ results?: Contact[] }>(bridge, "/v3/search_users", { query });
     return result.results ?? [];
+}
+
+/** How an account is told apart from another one on the same messenger: its @username, else its phone. */
+export function loginHandle(login: BridgeLogin): string | undefined {
+    if (login.profile?.username) return `@${login.profile.username}`;
+    return login.profile?.phone || undefined;
 }

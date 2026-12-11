@@ -21,6 +21,7 @@ import { Landmark, LandmarkNavigation } from "../../../../accessibility/Landmark
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats } from "./ArchivedChats";
+import { AccountChips } from "./AccountChips";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { MetaSpace, UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 import { mediaFromMxc } from "../../../../customisations/Media";
@@ -43,10 +44,13 @@ export function RoomListView(): JSX.Element {
     );
 
     // Telemat: under Home, every chat, each bridged chat's avatar has its messenger's logo, like in Telemat for Android.
+    // and in a messenger with several accounts, the badge has the account's number, as the same person can be there twice.
     const showNetworkBadges = useEventEmitterState(
         sdkContext.spaceStore,
         UPDATE_SELECTED_SPACE,
-        () => sdkContext.spaceStore.activeSpace === MetaSpace.Home,
+        () =>
+            sdkContext.spaceStore.activeSpace === MetaSpace.Home ||
+            !!sdkContext.spaceStore.telematGroupOf(sdkContext.spaceStore.activeSpace),
     );
 
     // Render avatar for each room - memoized to prevent re-renders
@@ -54,17 +58,19 @@ export function RoomListView(): JSX.Element {
         // Telemat: a larger avatar without the presence ring, like Telemat for Android.
         if (room instanceof Room) {
             const logo = showNetworkBadges ? networkLogo(room) : null;
+            const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
             return (
                 <span className="mx_TelematAvatar">
                     <RoomAvatar size="44px" room={room} />
                     {logo && <img className="mx_TelematAvatar_network" src={logo} alt="" />}
+                    {account && <span className="mx_TelematAvatar_account">{account}</span>}
                 </span>
             );
         }
         // A preview item has no `Room`, only the data needed for its avatar
         if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
         return null;
-    }, [showNetworkBadges]);
+    }, [showNetworkBadges, sdkContext.spaceStore]);
 
     // Handle keyboard navigation for landmarks
     const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
@@ -91,6 +97,7 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
+            <AccountChips />
             <ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />
             <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
         </>

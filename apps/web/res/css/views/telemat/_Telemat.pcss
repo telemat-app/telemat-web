@@ -792,3 +792,57 @@ Please see LICENSE files in the repository root for full details.
         flex: 1 1 140px;
     }
 }
+
+/* A messenger's accounts above the room list, when it has several, like in Telemat for Android. */
+.mx_TelematAccountChips {
+    display: flex;
+    gap: var(--cpd-space-1-5x);
+    padding: var(--cpd-space-2x) var(--cpd-space-3x) 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.mx_TelematAccountChips_chip {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--cpd-space-1-5x);
+    padding: var(--cpd-space-1x) var(--cpd-space-3x);
+    border: none;
+    border-radius: 999px;
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-sm-medium);
+    cursor: pointer;
+}
+
+.mx_TelematAccountChips_chip_selected {
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_TelematAccountChips_number,
+.mx_TelematAvatar_account {
+    display: inline-grid;
+    place-items: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 8px;
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+    font: var(--cpd-font-body-xs-semibold);
+    box-sizing: border-box;
+}
+
+.mx_TelematAccountChips_chip_selected .mx_TelematAccountChips_number {
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+}
+
+.mx_TelematAvatar_account {
+    position: absolute;
+    right: 12px;
+    bottom: -4px;
+    border: 2px solid var(--cpd-color-bg-canvas-default);
+}

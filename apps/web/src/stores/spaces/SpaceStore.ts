@@ -27,6 +27,7 @@ import { type MatrixDispatcher } from "../../dispatcher/dispatcher.ts";
 import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
 import { isBridgeBotRoom } from "../../telemat/bots";
+import { accountGroups } from "../../telemat/accounts";
 import { DefaultTagID } from "../room-list-v3/skip-list/tag";
 import { SpaceNotificationState } from "../notifications/SpaceNotificationState";
 import { type RoomNotificationState } from "../notifications/RoomNotificationState";
@@ -221,6 +222,8 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
      * should not be done when the space switch is done implicitly due to another event like switching room.
      */
     public setActiveSpace(space: SpaceKey, contextSwitch = true): void {
+        // Telemat: picking a space in the space bar shows all of a messenger's accounts again.
+        if (!this.telematPicking) this.telematShowsOwnAccount = false;
         if (!space || !this.matrixClient || space === this.activeSpace) return;
 
         let cliSpace: Room | null = null;
@@ -460,7 +463,53 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
     // get all rooms in a space
     // including descendant spaces
+    /** The accounts' spaces of each messenger with several, first the one the space bar shows (Telemat). */
+    public telematAccountGroups = new Map<string, string[]>();
+    private telematGroupRooms = new Map<string, Set<string>>();
+    /** Whether the space bar's space of a messenger shows only its own account's chats, not every account's. */
+    public telematShowsOwnAccount = false;
+    private telematPicking = false;
+
+    /** Shows one account of a messenger with several, or all of them with its space bar's space (Telemat). */
+    public telematPickAccount(space: SpaceKey, ownAccountOnly: boolean): void {
+        this.telematPicking = true;
+        this.telematShowsOwnAccount = ownAccountOnly;
+        if (this.activeSpace === space) this.emit(UPDATE_SELECTED_SPACE, space);
+        else this.setActiveSpace(space);
+        this.telematPicking = false;
+    }
+
+    /** The accounts' spaces of the messenger a space is one of, when it has several (Telemat). */
+    public telematGroupOf(space: SpaceKey): string[] | undefined {
+        for (const spaces of this.telematAccountGroups.values()) {
+            if (spaces.includes(space)) return spaces;
+        }
+        return undefined;
+    }
+
+    /** Which of its messenger's accounts a room is of, from 1, when the messenger has several (Telemat). */
+    public telematAccountNumber(roomId: string): number | undefined {
+        for (const spaces of this.telematAccountGroups.values()) {
+            const index = spaces.findIndex((space) => this.getOwnSpaceFilteredRoomIds(space).has(roomId));
+            if (index >= 0) return index + 1;
+        }
+        return undefined;
+    }
+
     public getSpaceFilteredRoomIds = (
+        space: SpaceKey,
+        includeDescendantSpaces = true,
+        useCache = true,
+    ): Set<string> => {
+        // Telemat: the space bar's space of a messenger with several accounts has every account's chats.
+        if (includeDescendantSpaces && !(this.telematShowsOwnAccount && space === this.activeSpace)) {
+            const groupRooms = this.telematGroupRooms.get(space);
+            if (groupRooms) return groupRooms;
+        }
+        return this.getOwnSpaceFilteredRoomIds(space, includeDescendantSpaces, useCache);
+    };
+
+    private getOwnSpaceFilteredRoomIds = (
         space: SpaceKey,
         includeDescendantSpaces = true,
         useCache = true,
@@ -797,6 +846,16 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
             traverseSpace(s.roomId, new Set());
         });
+
+        // Telemat: a messenger with several accounts, e.g. two Instagram profiles, is one space in the space bar, its
+        // first account's, with every account's chats; each account's own space is picked above the room list.
+        this.telematAccountGroups = accountGroups(this.matrixClient);
+        this.telematGroupRooms = new Map(
+            [...this.telematAccountGroups.values()].map((spaces) => [
+                spaces[0],
+                new Set(spaces.flatMap((space) => [...this.getOwnSpaceFilteredRoomIds(space)])),
+            ]),
+        );
 
         const roomDiff = mapDiff(prevRoomsBySpace, this.roomIdsBySpace);
         const userDiff = mapDiff(prevUsersBySpace, this.userIdsBySpace);

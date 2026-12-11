@@ -303,6 +303,13 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
         const sdkContext = useContext(SDKContext);
         const [invites, metaSpaces, actualSpaces, activeSpace] = useSpaces();
         const activeSpaces = activeSpace ? [activeSpace] : [];
+        // Telemat: one space per messenger, also with several accounts, lit while any of its accounts is picked.
+        const leader = activeSpace ? sdkContext.spaceStore.telematGroupOf(activeSpace)?.[0] : undefined;
+        if (leader) activeSpaces.push(leader);
+        const shownSpaces = actualSpaces.filter((s) => {
+            const group = sdkContext.spaceStore.telematGroupOf(s.roomId);
+            return !group || group[0] === s.roomId;
+        });
 
         const moduleSpaceItems = useModuleSpacePanelItems(ModuleApi.instance.extras);
 
@@ -339,7 +346,7 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
                         onExpand={() => setPanelCollapsed(false)}
                     />
                 ))}
-                {actualSpaces.map((s, i) => (
+                {shownSpaces.map((s, i) => (
                     <Draggable key={s.roomId} draggableId={s.roomId} index={i}>
                         {(provided, snapshot) => (
                             <SpaceItem
