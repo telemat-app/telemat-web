@@ -29,6 +29,7 @@ import {
     VideoCallSolidIcon,
     PlusIcon,
     ChevronRightIcon,
+    ExtensionsSolidIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { useCreateAutoDisposedViewModel, UserMenu } from "@element-hq/web-shared-components";
 
@@ -187,6 +188,21 @@ const MatrixIcon: React.FC = () => (
     </svg>
 );
 
+const BotsButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed }) => {
+    const sdkContext = useContext(SDKContext);
+    return (
+        <MetaSpaceButton
+            spaceKey={MetaSpace.Bots}
+            selected={selected}
+            isPanelCollapsed={isPanelCollapsed}
+            label={getMetaSpaceName(MetaSpace.Bots)}
+            notificationState={sdkContext.spaceStore.getNotificationState(MetaSpace.Bots)}
+            size="32px"
+            icon={<ExtensionsSolidIcon />}
+        />
+    );
+};
+
 const OrphansButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed }) => {
     const sdkContext = useContext(SDKContext);
     return (
@@ -270,6 +286,7 @@ const CreateSpaceButton: React.FC<Pick<IInnerSpacePanelProps, "isPanelCollapsed"
 const metaSpaceComponentMap: Record<MetaSpace, typeof HomeButton> = {
     [MetaSpace.Home]: HomeButton,
     [MetaSpace.Orphans]: OrphansButton,
+    [MetaSpace.Bots]: BotsButton,
     [MetaSpace.VideoRooms]: VideoRoomsButton,
 };
 

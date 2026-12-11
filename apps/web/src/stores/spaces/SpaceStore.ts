@@ -26,6 +26,7 @@ import { AsyncStoreWithClient } from "../AsyncStoreWithClient";
 import { type MatrixDispatcher } from "../../dispatcher/dispatcher.ts";
 import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { isBridgeBotRoom } from "../../telemat/bots";
 import { SpaceNotificationState } from "../notifications/SpaceNotificationState";
 import { type RoomNotificationState } from "../notifications/RoomNotificationState";
 import { RoomNotificationStateStore } from "../notifications/RoomNotificationStateStore";
@@ -64,7 +65,7 @@ import { ModuleApi } from "../../modules/Api.ts";
 
 const ACTIVE_SPACE_LS_KEY = "mx_active_space";
 
-const metaSpaceOrder: MetaSpace[] = [MetaSpace.Home, MetaSpace.Orphans, MetaSpace.VideoRooms];
+const metaSpaceOrder: MetaSpace[] = [MetaSpace.Home, MetaSpace.Orphans, MetaSpace.Bots, MetaSpace.VideoRooms];
 
 const MAX_SUGGESTED_ROOMS = 20;
 
@@ -636,8 +637,16 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         if (enabledMetaSpaces.has(MetaSpace.Orphans) || enabledMetaSpaces.has(MetaSpace.Home)) {
             // Telemat: the orphans are the "Matrix" space, every chat outside a space, which the bridges' spaces
             // leave to the chats that aren't bridged, DMs included.
-            const orphans = visibleRooms.filter((r) => !this.parentMap.get(r.roomId)?.size);
+            const orphans = visibleRooms.filter((r) => !this.parentMap.get(r.roomId)?.size && !isBridgeBotRoom(r));
             this.roomIdsBySpace.set(MetaSpace.Orphans, new Set(orphans.map((r) => r.roomId)));
+        }
+
+        // Telemat: the chats with the bridges' bots have a space of their own, and leave the messengers' spaces.
+        if (enabledMetaSpaces.has(MetaSpace.Bots)) {
+            this.roomIdsBySpace.set(
+                MetaSpace.Bots,
+                new Set(visibleRooms.filter((r) => isBridgeBotRoom(r)).map((r) => r.roomId)),
+            );
         }
 
         if (isMetaSpace(this.activeSpace)) {
@@ -760,7 +769,8 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
                 this.childSpacesBySpace.set(spaceId, new Set(childSpaces.map((space) => space.roomId)));
 
-                const roomIds = new Set(childRooms.map((r) => r.roomId));
+                // Telemat: the chats with the bridges' bots are in the Bots space instead.
+                const roomIds = new Set(childRooms.filter((r) => !isBridgeBotRoom(r)).map((r) => r.roomId));
 
                 const space = this.matrixClient?.getRoom(spaceId);
                 const userIds = new Set(

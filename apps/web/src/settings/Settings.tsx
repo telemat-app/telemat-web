@@ -1333,6 +1333,7 @@ export const SETTINGS: Settings = {
         default: {
             [MetaSpace.Home]: true,
             [MetaSpace.Orphans]: true,
+            [MetaSpace.Bots]: true,
         },
     },
     "Spaces.showPeopleInSpace": {

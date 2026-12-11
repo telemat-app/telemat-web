@@ -23,6 +23,8 @@ export enum MetaSpace {
     Home = "home-space",
     Orphans = "orphans-space",
     VideoRooms = "video-rooms-space",
+    // Telemat: the chats with the bridges' bots.
+    Bots = "bots-space",
 }
 
 export const getMetaSpaceName = (spaceKey: MetaSpace, allRoomsInHome = false): string => {
@@ -34,6 +36,8 @@ export const getMetaSpaceName = (spaceKey: MetaSpace, allRoomsInHome = false): s
             return "Matrix";
         case MetaSpace.VideoRooms:
             return _t("voip|metaspace_video_rooms|conference_room_section");
+        case MetaSpace.Bots:
+            return "Bots";
     }
 };
 
@@ -52,5 +56,10 @@ export interface ISuggestedRoom extends HierarchyRoom {
 }
 
 export function isMetaSpace(spaceKey?: SpaceKey): spaceKey is MetaSpace {
-    return spaceKey === MetaSpace.Home || spaceKey === MetaSpace.Orphans || spaceKey === MetaSpace.VideoRooms;
+    return (
+        spaceKey === MetaSpace.Home ||
+        spaceKey === MetaSpace.Orphans ||
+        spaceKey === MetaSpace.VideoRooms ||
+        spaceKey === MetaSpace.Bots
+    );
 }
