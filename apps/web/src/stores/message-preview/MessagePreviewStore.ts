@@ -27,7 +27,6 @@ import { LegacyCallInviteEventPreview } from "./previews/LegacyCallInviteEventPr
 import { LegacyCallAnswerEventPreview } from "./previews/LegacyCallAnswerEventPreview";
 import { LegacyCallHangupEvent } from "./previews/LegacyCallHangupEvent";
 import { StickerEventPreview } from "./previews/StickerEventPreview";
-import { ReactionEventPreview } from "./previews/ReactionEventPreview";
 import { UPDATE_EVENT } from "../AsyncStore";
 import { type Preview } from "./previews";
 import shouldHideEvent from "../../shouldHideEvent";
@@ -110,9 +109,8 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
             "m.call.answer": { isState: false, previewer: new LegacyCallAnswerEventPreview() },
             "m.call.hangup": { isState: false, previewer: new LegacyCallHangupEvent() },
             "m.sticker": { isState: false, previewer: new StickerEventPreview() },
-            // ReactionEventPreview needs the message preview store, so the previewers are constructed here (passing `this`) rather than at
-            // module scope, where the store singleton would not exist yet (circular dependency).
-            "m.reaction": { isState: false, previewer: new ReactionEventPreview(this) },
+            // Telemat: no "reacted to" previews; a chat shows its last message, like in Telegram, and is sorted and timed
+            // by it too.
             [M_POLL_START.name]: { isState: false, previewer: new PollStartEventPreview() },
             [M_POLL_START.altName]: { isState: false, previewer: new PollStartEventPreview() },
             [EventType.RTCNotification]: { isState: false, previewer: new RTCNotificationEventPreview() },
