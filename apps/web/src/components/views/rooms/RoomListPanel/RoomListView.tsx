@@ -21,6 +21,9 @@ import { Landmark, LandmarkNavigation } from "../../../../accessibility/Landmark
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats } from "./ArchivedChats";
+import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { MetaSpace, UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
+import { mediaFromMxc } from "../../../../customisations/Media";
 
 /**
  * RoomListView component using shared components with proper MVVM pattern.
@@ -39,14 +42,29 @@ export function RoomListView(): JSX.Element {
             }),
     );
 
+    // Telemat: under Home, every chat, each bridged chat's avatar has its messenger's logo, like in Telemat for Android.
+    const showNetworkBadges = useEventEmitterState(
+        sdkContext.spaceStore,
+        UPDATE_SELECTED_SPACE,
+        () => sdkContext.spaceStore.activeSpace === MetaSpace.Home,
+    );
+
     // Render avatar for each room - memoized to prevent re-renders
     const renderAvatar = useCallback((room: SharedRoom): ReactNode => {
         // Telemat: a larger avatar without the presence ring, like Telemat for Android.
-        if (room instanceof Room) return <RoomAvatar size="44px" room={room} />;
+        if (room instanceof Room) {
+            const logo = showNetworkBadges ? networkLogo(room) : null;
+            return (
+                <span className="mx_TelematAvatar">
+                    <RoomAvatar size="44px" room={room} />
+                    {logo && <img className="mx_TelematAvatar_network" src={logo} alt="" />}
+                </span>
+            );
+        }
         // A preview item has no `Room`, only the data needed for its avatar
         if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
         return null;
-    }, []);
+    }, [showNetworkBadges]);
 
     // Handle keyboard navigation for landmarks
     const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
@@ -77,4 +95,11 @@ export function RoomListView(): JSX.Element {
             <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
         </>
     );
+}
+
+/** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
+function networkLogo(room: Room): string | null {
+    const bridge = room.currentState.getStateEvents("m.bridge")[0] ?? room.currentState.getStateEvents("uk.half-shot.bridge")[0];
+    const avatarUrl = bridge?.getContent()?.protocol?.avatar_url;
+    return typeof avatarUrl === "string" ? mediaFromMxc(avatarUrl).getSquareThumbnailHttp(32) : null;
 }
