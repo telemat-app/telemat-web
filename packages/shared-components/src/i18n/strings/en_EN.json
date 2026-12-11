@@ -233,9 +233,9 @@
         "expand_all_sections": "Expand all sections",
         "expand_filters": "Expand filter list",
         "filters": {
-            "favourite": "Favourites",
+            "favourite": "Pinned",
             "invites": "Invites",
-            "low_priority": "Low priority",
+            "low_priority": "Archived",
             "mentions": "Mentions",
             "people": "People",
             "rooms": "Rooms",
@@ -244,9 +244,9 @@
         "list_title": "Room list",
         "more_options": {
             "copy_link": "Copy link",
-            "favourited": "Favourited",
+            "favourited": "Pinned",
             "leave_room": "Leave room",
-            "low_priority": "Low priority",
+            "low_priority": "Archived",
             "mark_read": "Mark as read",
             "mark_unread": "Mark as unread",
             "move_to_section": "Move to",

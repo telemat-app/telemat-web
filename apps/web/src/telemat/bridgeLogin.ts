@@ -139,3 +139,13 @@ export function cookiesFromPaste(pasted: string, fields: CookieField[]): Record<
     }
     return result;
 }
+
+/** Starts a chat on a messenger with someone, by phone number or username: the room of the chat. */
+export async function createDm(bridge: string, identifier: string): Promise<string | undefined> {
+    const result = await call<{ dm_room_mxid?: string }>(
+        bridge,
+        `/v3/create_dm/${encodeURIComponent(identifier.trim())}`,
+        {},
+    );
+    return result.dm_room_mxid;
+}

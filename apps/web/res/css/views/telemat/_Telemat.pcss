@@ -524,3 +524,137 @@ Please see LICENSE files in the repository root for full details.
     background: var(--cpd-color-bg-canvas-default);
     object-fit: cover;
 }
+
+/* Telemat's home, when no chat is open: black and white, like its [t] mark. */
+.mx_TelematHome .mx_TelematHome_wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 520px;
+    margin: 0 auto;
+    padding: 64px 24px;
+    text-align: center;
+
+    h1 {
+        margin: 8px 0 4px;
+        font: var(--cpd-font-heading-lg-semibold);
+        color: var(--cpd-color-text-primary);
+    }
+}
+
+.mx_TelematHome_logo {
+    width: 72px;
+    height: 72px;
+}
+
+.cpd-theme-dark .mx_TelematHome_logo,
+.cpd-theme-dark .mx_TelematAccount_logo {
+    filter: invert(1);
+}
+
+.mx_TelematHome_tagline {
+    margin: 0 0 32px;
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_TelematHome_actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    width: 100%;
+}
+
+.mx_TelematHome_action {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-4x);
+    padding: var(--cpd-space-3x) var(--cpd-space-4x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 12px;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+    text-align: left;
+}
+
+.mx_TelematHome_action:hover {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_TelematHome_actionIcon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--cpd-color-bg-subtle-primary);
+    color: var(--cpd-color-icon-primary);
+
+    svg {
+        width: 20px;
+        height: 20px;
+    }
+}
+
+.mx_TelematHome_actionText {
+    display: flex;
+    flex-direction: column;
+}
+
+.mx_TelematHome_actionTitle {
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_TelematHome_actionSubtitle {
+    font: var(--cpd-font-body-sm-regular);
+    color: var(--cpd-color-text-secondary);
+}
+
+.mx_TelematHome_newChat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    width: 100%;
+    margin-top: var(--cpd-space-4x);
+    padding: var(--cpd-space-4x);
+    border-radius: 12px;
+    background: var(--cpd-color-bg-subtle-secondary);
+    text-align: left;
+
+    input {
+        padding: var(--cpd-space-2x) var(--cpd-space-3x);
+        border: 1px solid var(--cpd-color-border-interactive-primary);
+        border-radius: 8px;
+        background: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-regular);
+    }
+}
+
+.mx_TelematHome_newChatButtons {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_TelematHome_button {
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    border: 1px solid var(--cpd-color-border-interactive-primary);
+    border-radius: 999px;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_TelematHome_button_primary {
+    border-color: var(--cpd-color-text-primary);
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_TelematHome_button[aria-disabled="true"] {
+    opacity: 0.5;
+}
+
+.mx_TelematHome_error {
+    color: var(--cpd-color-text-critical-primary);
+    font: var(--cpd-font-body-sm-regular);
+}

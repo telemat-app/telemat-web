@@ -1975,15 +1975,15 @@
         "banned_from_room_by": "You were banned from %(roomName)s by %(memberName)s",
         "context_menu": {
             "copy_link": "Copy link",
-            "favourite": "Favourite",
+            "favourite": "Pin",
             "forget": "Forget Room",
-            "low_priority": "Low Priority",
+            "low_priority": "Archive",
             "mark_read": "Mark as read",
             "mark_unread": "Mark as unread",
             "notifications_default": "Match default setting",
             "notifications_mute": "Mute room",
             "title": "Room options",
-            "unfavourite": "Favourited"
+            "unfavourite": "Pinned"
         },
         "creating_room_text": "We're creating a room with %(names)s",
         "dm_invite_action": "Start chatting",
@@ -2111,7 +2111,7 @@
         "rejecting": "Rejecting invite…",
         "rejoin_button": "Re-join",
         "room_content": "Room content",
-        "room_is_low_priority": "This is a low priority room",
+        "room_is_low_priority": "This chat is archived",
         "search": {
             "all_rooms_button": "Search all rooms",
             "placeholder": "Search messages…",
@@ -2155,9 +2155,9 @@
         "notification_options": "Notification options",
         "section": {
             "chats": "Chats",
-            "favourites": "Favourites",
+            "favourites": "Pinned",
             "invites": "Invites",
-            "low_priority": "Low Priority"
+            "low_priority": "Archive"
         },
         "show_less": "Show less"
     },

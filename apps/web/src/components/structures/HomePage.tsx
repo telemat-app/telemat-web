@@ -26,6 +26,7 @@ import MatrixClientContext, { useMatrixClientContext } from "../../contexts/Matr
 import MiniAvatarUploader, { AVATAR_SIZE } from "../views/elements/MiniAvatarUploader";
 import PosthogTrackers from "../../PosthogTrackers";
 import EmbeddedPage from "./EmbeddedPage";
+import TelematHome from "./TelematHome";
 
 const onClickSendDm = (ev: ButtonEvent): void => {
     PosthogTrackers.trackInteraction("WebHomeCreateChatButton", ev);
@@ -112,6 +113,9 @@ const HomePage: React.FC<IProps> = ({ justRegistered = false }) => {
             </React.Fragment>
         );
     }
+
+    // Telemat: its own home, with what can be done from here (new chats on each messenger, accounts).
+    if (!justRegistered) return <TelematHome />;
 
     return (
         <AutoHideScrollbar className="mx_AutoHideScrollbar mx_HomePage mx_HomePage_default" as="main">

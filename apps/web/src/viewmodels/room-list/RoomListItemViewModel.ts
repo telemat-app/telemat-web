@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
 import { formatRelativeTime } from "../../DateUtils";
 import { getLastTimestamp } from "../../stores/room-list-v3/skip-list/sorters/utils/getLastTimestamp";
 import {
@@ -438,6 +439,11 @@ export class RoomListItemViewModel
     }
 
     public onOpenRoom = (): void => {
+        // Telemat: clicking the open chat again closes it, back to the home page, like Esc in Telegram.
+        if (SDKContextClass.instance.roomViewStore.getRoomId() === this.props.room.roomId) {
+            dispatcher.dispatch({ action: Action.ViewHomePage });
+            return;
+        }
         dispatcher.dispatch<ViewRoomPayload>({
             action: Action.ViewRoom,
             room_id: this.props.room.roomId,
