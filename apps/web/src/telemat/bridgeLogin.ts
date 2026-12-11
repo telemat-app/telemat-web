@@ -48,7 +48,8 @@ export interface InputField {
     default_value?: string;
     placeholder?: Text;
     optional?: boolean;
-    options?: { value: string; label: Text }[];
+    /** The choices of a select field: each with its value and label, or a bare string. */
+    options?: ({ value: string; label: Text } | string)[];
 }
 
 export interface CookieField {

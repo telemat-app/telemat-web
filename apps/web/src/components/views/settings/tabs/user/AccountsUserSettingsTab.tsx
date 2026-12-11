@@ -291,11 +291,18 @@ function StepView({
                             value={values[field.id] ?? field.default_value ?? ""}
                             onChange={(e) => setValues({ ...values, [field.id]: e.target.value })}
                         >
-                            {field.options.map((o) => (
-                                <option key={o.value} value={o.value}>
-                                    {text(o.label) || o.value}
-                                </option>
-                            ))}
+                            <option value="" disabled>
+                                Choose…
+                            </option>
+                            {field.options.map((o) => {
+                                const value = typeof o === "string" ? o : o.value;
+                                const label = typeof o === "string" ? o : text(o.label) || o.value;
+                                return (
+                                    <option key={value} value={value}>
+                                        {label}
+                                    </option>
+                                );
+                            })}
                         </select>
                     ) : (
                         <input
