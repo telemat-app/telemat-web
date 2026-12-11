@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { bridgedCallPreview, bridgedMediaFailurePreview } from "../../../telemat/bridgeNotices";
+import { autoTranscriptText, bridgedCallPreview, bridgedMediaFailurePreview } from "../../../telemat/bridgeNotices";
 import { type MatrixEvent, MsgType, RelationType } from "matrix-js-sdk/src/matrix";
 
 import { type Preview } from "./Preview";
@@ -60,6 +60,9 @@ export class MessageEventPreview implements Preview {
         // Telemat: a bridge's notices, as a messenger would show them in its chat list.
         if (msgtype === MsgType.Notice && !hasHtml) {
             body = bridgedCallPreview(body) ?? bridgedMediaFailurePreview(body) ?? body;
+        } else if (msgtype === MsgType.Text && !hasHtml) {
+            const transcript = autoTranscriptText(body);
+            body = bridgedCallPreview(body) ?? (transcript !== undefined ? `🎤 ${transcript}` : body);
         }
 
         body = sanitizeForTranslation(body);

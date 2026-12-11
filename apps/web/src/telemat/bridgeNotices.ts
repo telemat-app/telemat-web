@@ -10,14 +10,22 @@ Please see LICENSE files in the repository root for full details.
  */
 export interface BridgedCall {
     isVideo: boolean;
-    outcome: "ended" | "missed" | "declined";
+    /** "ringing": a WhatsApp call the bridge posted while it rang, which hasn't been logged as ended. */
+    outcome: "ended" | "missed" | "declined" | "ringing";
     /** How long the call lasted, as "m:ss", when it connected. */
     duration?: string;
 }
 
 const CALL_NOTICE = /^(Video call|Call) (ended|missed|rejected|disconnected)(?: \((.+)\))?$/;
 const CALL_STARTED_NOTICE = /^Started a (video )?call$/;
+const WHATSAPP_RINGING = /^Incoming (video )?call\. Use the WhatsApp app to answer\.$/;
 const DURATION_PART = /(\d+) (hour|minute|second)/g;
+
+/** WhatsApp's "Incoming call. Use the WhatsApp app to answer.", which the bridge edits into how it ended. */
+export function parseRingingCall(body: string): BridgedCall | undefined {
+    const match = WHATSAPP_RINGING.exec(body.trim());
+    return match ? { isVideo: !!match[1], outcome: "ringing" } : undefined;
+}
 
 export function parseBridgedCall(body: string): BridgedCall | undefined {
     const match = CALL_NOTICE.exec(body.trim());
@@ -32,8 +40,9 @@ export function parseBridgedCall(body: string): BridgedCall | undefined {
 
 /** A short line for the room list, e.g. "📞 Missed call" or "📹 Video call · 2:05". */
 export function bridgedCallPreview(body: string): string | undefined {
-    const call = parseBridgedCall(body);
+    const call = parseBridgedCall(body) ?? parseRingingCall(body);
     if (!call) return undefined;
+    if (call.outcome === "ringing") return `${call.isVideo ? "📹" : "📞"} Incoming ${call.isVideo ? "video call" : "call"}`;
     const kind = call.isVideo ? "video call" : "call";
     const title =
         call.outcome === "missed" ? `Missed ${kind}` : call.outcome === "declined" ? `Declined ${kind}` : kind[0].toUpperCase() + kind.slice(1);
@@ -104,4 +113,12 @@ export function bridgedMediaFailurePreview(body: string): string | undefined {
     return [failure.kind, failure.isPending ? "requested from the phone" : "not bridged", failure.caption?.replace(/\n/g, " ")]
         .filter(Boolean)
         .join(" · ");
+}
+
+/** What a voice message's text sent along with it starts with (the app's "Send voice messages with text"). */
+export const AUTO_TRANSCRIPT_PREFIX = "Auto-transcription:";
+
+/** The text of an auto-transcription message, without its prefix, or undefined for any other message. */
+export function autoTranscriptText(body: string): string | undefined {
+    return body.startsWith(AUTO_TRANSCRIPT_PREFIX) ? body.slice(AUTO_TRANSCRIPT_PREFIX.length).trim() : undefined;
 }

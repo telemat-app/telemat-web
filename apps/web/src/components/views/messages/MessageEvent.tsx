@@ -45,7 +45,7 @@ import {
     renderMBody,
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
-import { TelematNoticeBody } from "./TelematNoticeBody";
+import { TelematNoticeBody, TelematTextBody } from "./TelematNoticeBody";
 import { TelematAlbum } from "./TelematAlbum";
 import { getAlbum } from "../../../telemat/albums";
 
@@ -74,7 +74,7 @@ export interface IOperableEventTile {
 }
 
 const baseBodyTypes = new Map<string, React.ComponentType<IBodyProps>>([
-    [MsgType.Text, TextualBodyFactory],
+    [MsgType.Text, TelematTextBody],
     [MsgType.Notice, TelematNoticeBody],
     [MsgType.Emote, TextualBodyFactory],
     [MsgType.Image, ImageBodyFactory],
