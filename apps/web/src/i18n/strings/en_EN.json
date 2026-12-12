@@ -3368,7 +3368,7 @@
         "creation_summary_room": "%(creator)s created and configured the room.",
         "decryption_failure": {
             "sender_identity_previously_verified": "Sender's verified digital identity was reset",
-            "unable_to_decrypt": "Unable to decrypt message"
+            "unable_to_decrypt": "Encrypted message: this device doesn't have its key"
         },
         "disambiguated_profile": "%(displayName)s (%(matrixId)s)",
         "download_action_downloading": "Downloading",
