@@ -13,7 +13,9 @@ import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../views/dialogs/UserTab";
 import AccessibleButton from "../views/elements/AccessibleButton";
 import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload";
-import { type Contact, createDm, getContacts, getLogins, NETWORKS, searchUsers } from "../../telemat/bridgeLogin";
+import { type Contact, createDm, getContacts, getLogins, NETWORKS, roomBridge, searchUsers } from "../../telemat/bridgeLogin";
+import { type Room, KnownMembership } from "matrix-js-sdk/src/matrix";
+import { getLastTimestamp } from "../../stores/room-list-v3/skip-list/sorters/utils/getLastTimestamp";
 import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { mediaFromMxc } from "../../customisations/Media";
 import { DirectoryMember, startDmOnFirstMessage } from "../../utils/direct-messages";
@@ -21,6 +23,43 @@ import DMRoomMap from "../../utils/DMRoomMap";
 
 type Network = { bridge: string; name: string };
 const MATRIX: Network = { bridge: "matrix", name: "Matrix" };
+// Every messenger at once: the frequent people and the existing chats, wherever they are.
+const ALL: Network = { bridge: "all", name: "All" };
+const FREQUENT_COUNT = 12;
+
+/** Lowercase and without accents, to match names like a messenger's search. */
+function searchable(text: string): string {
+    return text.normalize("NFD").replace(/\p{Mn}+/gu, "").toLowerCase();
+}
+
+/** Whether every typed word is in the name, also inside a word, whatever the case and the accents. */
+export function matchesQuery(name: string, query: string): boolean {
+    const target = searchable(name);
+    return searchable(query)
+        .split(/\s+/)
+        .filter(Boolean)
+        .every((word) => target.includes(word));
+}
+
+/** The messenger of a chat, from its m.bridge state; Matrix for one that isn't bridged. */
+function chatNetwork(room: Room): Network {
+    const protocol = room.currentState.getStateEvents("m.bridge")[0]?.getContent()?.protocol;
+    return roomBridge(protocol) ?? MATRIX;
+}
+
+/** The user's chats, most recent first, with their messenger: private ones only when [privateOnly]. */
+function useChats(privateOnly: boolean): { room: Room; network: Network }[] {
+    const client = useMatrixClientContext();
+    return useMemo(() => {
+        const userId = client.getSafeUserId();
+        return client
+            .getVisibleRooms()
+            .filter((room) => !room.isSpaceRoom() && room.getMyMembership() === KnownMembership.Join)
+            .filter((room) => !privateOnly || !!DMRoomMap.shared().getUserIdForRoomId(room.roomId) || room.getJoinedMemberCount() <= 3)
+            .sort((a, b) => getLastTimestamp(b, userId) - getLastTimestamp(a, userId))
+            .map((room) => ({ room, network: chatNetwork(room) }));
+    }, [client, privateOnly]);
+}
 
 // The protocol each bridge names itself with in its rooms' m.bridge state, for its logo.
 const PROTOCOL_BY_BRIDGE: Record<string, string> = {
@@ -75,12 +114,8 @@ function useNetworkLogos(): Record<string, string> {
 export default function TelematHome(): JSX.Element {
     const connected = useConnectedNetworks();
     const logos = useNetworkLogos();
-    const networks = useMemo(() => [...(connected ?? []), MATRIX], [connected]);
-    const [selected, setSelected] = useState<Network>(MATRIX);
-    // The first connected messenger is picked once they're known.
-    useEffect(() => {
-        if (connected?.length) setSelected(connected[0]);
-    }, [connected]);
+    const networks = useMemo(() => [ALL, ...(connected ?? []), MATRIX], [connected]);
+    const [selected, setSelected] = useState<Network>(ALL);
 
     return (
         <AutoHideScrollbar className="mx_AutoHideScrollbar mx_HomePage mx_TelematHome" as="main">
@@ -103,7 +138,7 @@ export default function TelematHome(): JSX.Element {
                                 }
                                 onClick={() => setSelected(network)}
                             >
-                                {logos[PROTOCOL_BY_BRIDGE[network.bridge]] ? (
+                                {network.bridge === ALL.bridge ? null : logos[PROTOCOL_BY_BRIDGE[network.bridge]] ? (
                                     <img src={logos[PROTOCOL_BY_BRIDGE[network.bridge]]} alt="" />
                                 ) : (
                                     <span className="mx_TelematHome_networkMark">[m]</span>
@@ -161,11 +196,23 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
     const [found, setFound] = useState<Person[]>([]);
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const isAll = network.bridge === ALL.bridge;
     const isMatrix = network.bridge === MATRIX.bridge;
+    const isBridged = !isAll && !isMatrix;
+    const privateChats = useChats(true);
+    const allChats = useChats(false);
+    const inNetwork = (chat: { network: Network }): boolean => isAll || chat.network.bridge === network.bridge;
+    const fromChat = ({ room, network: chatNetwork }: { room: Room; network: Network }): Person => ({
+        key: room.roomId,
+        name: room.name,
+        detail: isAll ? chatNetwork.name : undefined,
+        avatarUrl: room.getAvatarUrl(client.getHomeserverUrl(), 64, 64, "crop") ?? undefined,
+        open: async () => room.roomId,
+    });
 
     useEffect(() => {
-        if (!isMatrix) getContacts(network.bridge).then(setContacts, () => setContacts([]));
-    }, [network.bridge, isMatrix]);
+        if (isBridged) getContacts(network.bridge).then(setContacts, () => setContacts([]));
+    }, [network.bridge, isBridged]);
 
     const fromContact = (contact: Contact): Person => ({
         key: contact.id,
@@ -184,7 +231,7 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
         }
         let cancelled = false;
         const timer = setTimeout(() => {
-            const search = isMatrix
+            const search = !isBridged
                 ? client.searchUserDirectory({ term, limit: 10 }).then((r) =>
                       r.results.map(
                           (user): Person => ({
@@ -214,20 +261,20 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
     }, [query, network.bridge, isMatrix, client]);
 
     const people = useMemo(() => {
-        const term = query.trim().toLowerCase();
+        const term = query.trim();
+        // Before anything is typed: the frequent people, i.e. the recent private chats, on this messenger or all.
+        if (!term) return privateChats.filter(inNetwork).slice(0, FREQUENT_COUNT).map(fromChat);
+        const chats = allChats.filter((chat) => inNetwork(chat) && matchesQuery(chat.room.name, term)).slice(0, 20).map(fromChat);
+        const known = new Set(chats.map((p) => p.key));
         const matching = contacts
-            .filter(
-                (c) =>
-                    !term ||
-                    (c.name ?? "").toLowerCase().includes(term) ||
-                    (c.identifiers ?? []).some((i) => i.toLowerCase().includes(term)),
-            )
-            .slice(0, term ? 20 : 8)
-            .map(fromContact);
-        const seen = new Set(matching.map((p) => p.key));
-        return [...matching, ...found.filter((p) => !seen.has(p.key))];
+            .filter((c) => matchesQuery(c.name ?? "", term) || (c.identifiers ?? []).some((i) => matchesQuery(i, term)))
+            .slice(0, 20)
+            .map(fromContact)
+            .filter((p) => !known.has(p.key));
+        const seen = new Set([...known, ...matching.map((p) => p.key)]);
+        return [...chats, ...matching, ...found.filter((p) => !seen.has(p.key))];
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [contacts, found, query]);
+    }, [contacts, found, query, privateChats, allChats, network.bridge]);
 
     const open = (person: Person): void => {
         setBusy(true);
@@ -246,7 +293,9 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
     };
 
     const typed = query.trim();
-    const placeholder = isMatrix
+    const placeholder = isAll
+        ? "Name, @username or phone number"
+        : isMatrix
         ? "Name or @user:server"
         : network.bridge === "telegram"
           ? "Name, @username or phone number"
@@ -264,6 +313,7 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
                 disabled={busy}
             />
             {error && <span className="mx_TelematHome_error">{error}</span>}
+            {!typed && people.length > 0 && <span className="mx_TelematHome_cardTitle">Frequent</span>}
             <div className="mx_TelematHome_people">
                 {people.map((person) => (
                     <button key={person.key} className="mx_TelematHome_person" disabled={busy} onClick={() => open(person)}>
@@ -278,7 +328,7 @@ function PeoplePicker({ network }: { network: Network }): JSX.Element {
                         </span>
                     </button>
                 ))}
-                {typed && !isMatrix && (
+                {typed && isBridged && (
                     <button
                         className="mx_TelematHome_person"
                         disabled={busy}
