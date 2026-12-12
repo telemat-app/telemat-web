@@ -13,6 +13,7 @@ import {
     HomeIcon,
     LockIcon,
     SettingsIcon,
+    LinkIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import classNames from "classnames";
 
@@ -68,6 +69,8 @@ export interface UserMenuViewSnapshot {
         createAccount: boolean;
         signIn: boolean;
         openHomePage: boolean;
+        /** Telemat: the messengers connected through the bridges. */
+        openAccounts?: boolean;
         linkNewDevice: boolean;
         openSecurity: boolean;
         openFeedback: boolean;
@@ -92,6 +95,10 @@ export declare interface UserMenuViewActions {
      * Called to change the view to the configured home page.
      */
     openHomePage: () => void;
+    /**
+     * Called to open Telemat's Accounts: the messengers connected through the bridges.
+     */
+    openAccounts?: () => void;
     /**
      * Called to open the link new device flow.
      */
@@ -217,6 +224,9 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                 <section className={styles.actions}>
                     {actions.openHomePage && (
                         <MenuItem Icon={HomeIcon} label={_t("user_menu|open_home")} onSelect={vm.openHomePage} />
+                    )}
+                    {actions.openAccounts && vm.openAccounts && (
+                        <MenuItem Icon={LinkIcon} label="Accounts" onSelect={vm.openAccounts} />
                     )}
                     {actions.linkNewDevice && (
                         <MenuItem

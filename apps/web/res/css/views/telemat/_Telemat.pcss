@@ -846,3 +846,21 @@ Please see LICENSE files in the repository root for full details.
     bottom: -4px;
     border: 2px solid var(--cpd-color-bg-canvas-default);
 }
+
+/* The start of a bridged chat: its older history being loaded from the messenger, or that the chat is whole. */
+.mx_TelematOlderHistory {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--cpd-space-2x);
+    margin: var(--cpd-space-2x) 0 var(--cpd-space-4x);
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    border-radius: 999px;
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+
+    .mx_Spinner {
+        flex: none;
+    }
+}

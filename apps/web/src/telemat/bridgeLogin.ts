@@ -181,3 +181,41 @@ export function loginHandle(login: BridgeLogin): string | undefined {
     if (login.profile?.username) return `@${login.profile.username}`;
     return login.profile?.phone || undefined;
 }
+
+/** The bridge of each messenger, by the protocol its rooms' m.bridge state names. */
+const BRIDGE_BY_PROTOCOL: Record<string, string> = {
+    telegram: "telegram",
+    whatsapp: "whatsapp",
+    instagramgo: "instagram",
+    facebookgo: "messenger",
+    signal: "signal",
+};
+
+/** The bridge and messenger name of a bridged room, from its m.bridge state. */
+export function roomBridge(
+    protocol: { id?: string; displayname?: string } | undefined,
+): { bridge: string; name: string } | undefined {
+    const bridge = protocol?.id ? BRIDGE_BY_PROTOCOL[protocol.id] : undefined;
+    return bridge ? { bridge, name: (protocol?.displayname ?? bridge).replace(/^Facebook /, "") } : undefined;
+}
+
+/**
+ * Asks the bridge for an older part of a chat's history, put before what's there: "more" when it brought some, "done"
+ * when there's nothing older to bring (the whole chat is there), "unsupported" for a bridge that can't.
+ */
+export async function loadOlderHistory(bridge: string, roomId: string): Promise<"more" | "done" | "unsupported"> {
+    const client = MatrixClientPeg.safeGet();
+    const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridge`);
+    url.searchParams.set("bridge", bridge);
+    url.searchParams.set("path", `/v3/backfill/${roomId}`);
+    const response = await fetch(url, {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${client.getAccessToken()}`, "Content-Type": "application/json" },
+        body: "{}",
+    });
+    if (response.status === 204) return "done";
+    if (response.ok) return "more";
+    const result = await response.json().catch(() => ({}));
+    if (result.errcode === "M_UNRECOGNIZED") return "unsupported";
+    throw new Error(result.error || `The bridge answered ${response.status}`);
+}

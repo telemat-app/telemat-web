@@ -67,6 +67,7 @@ export class UserMenuViewModel
                 openHomePage: hasHomePage,
                 linkNewDevice: isAuthenticated,
                 openSecurity: isAuthenticated,
+                openAccounts: isAuthenticated,
                 openFeedback: shouldShowFeedback(),
                 openSettings: true,
             },
@@ -131,6 +132,15 @@ export class UserMenuViewModel
             action: Action.ViewUserSettings,
             initialTabId: UserTab.SessionManager,
             props: { showMsc4108QrCode: true },
+        });
+    };
+
+    /** Telemat: Accounts, the messengers connected through the bridges. */
+    public readonly openAccounts = (): void => {
+        this.setOpen(false);
+        this.dispatcher.dispatch({
+            action: Action.ViewUserSettings,
+            initialTabId: UserTab.Accounts,
         });
     };
 

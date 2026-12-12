@@ -31,6 +31,7 @@ import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
 import { useTopic } from "../../../hooks/room/useTopic";
 import { topicToHtml } from "../../../HtmlUtils";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import TelematOlderHistory from "./TelematOlderHistory";
 
 function hasExpectedEncryptionSettings(matrixClient: MatrixClient, room: Room): boolean {
     const isEncrypted: boolean = matrixClient.isRoomEncrypted(room.roomId);
@@ -295,6 +296,8 @@ const NewRoomIntro: React.FC = () => {
 
     return (
         <li className="mx_NewRoomIntro">
+            {/* Telemat: a bridged chat's older history, from the messenger, at its start. */}
+            <TelematOlderHistory room={room} />
             {/* Telemat: a bridged chat can't be end-to-end encrypted, so the warning would always show there. */}
             {!hasExpectedEncryptionSettings(cli, room) && !sdkContext.roomListStore.inboxes.isBridged(room.roomId) && (
                 <EventTileBubble
