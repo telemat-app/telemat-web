@@ -32,10 +32,10 @@ export interface Handover {
 }
 
 type Message =
-    | { type: "need-session"; from: string }
+    | { type: "need-session"; from: string; userId?: string }
     | ({ type: "session"; to: string } & Handover)
     | { type: "logged-out"; userId: string }
-    | { type: "need-room-keys"; from: string }
+    | { type: "need-room-keys"; from: string; userId: string }
     | { type: "room-keys"; to: string; keys: string };
 
 let channel: BroadcastChannel | undefined;
@@ -63,7 +63,7 @@ export function serveTabs(getClient: () => MatrixClient | null, logout: () => vo
             if (getClient()?.getUserId() === message.userId) logout();
         } else if (message?.type === "need-room-keys") {
             // The history's keys, for servers or accounts without key backup: a new device has none.
-            if (answered.has("keys:" + message.from)) return;
+            if (answered.has("keys:" + message.from) || getClient()?.getUserId() !== message.userId) return;
             answered.add("keys:" + message.from);
             void getClient()
                 ?.getCrypto()
@@ -75,6 +75,8 @@ export function serveTabs(getClient: () => MatrixClient | null, logout: () => vo
         } else if (message?.type === "need-session") {
             const client = getClient();
             if (!client || client.isGuest() || !client.getUserId()) return;
+            // Several accounts run in the tabs: the new tab's is the one to answer for.
+            if (message.userId && client.getUserId() !== message.userId) return;
             // The first tab answers at once, the others only if it doesn't.
             const delay = tabNamespace() ? 300 + Math.random() * 300 : 0;
             window.setTimeout(() => {
@@ -107,8 +109,13 @@ async function handOver(client: MatrixClient): Promise<Handover> {
     };
 }
 
-/** Asks the running tabs to sign this new tab in; undefined if none could, e.g. when the server doesn't allow it. */
-export function requestSession(timeoutMs = 8000): Promise<Handover | undefined> {
+/**
+ * Asks the running tabs of an account to sign this new tab in; undefined if none could, e.g. when the server doesn't
+ * allow it.
+ *
+ * @param userId the account, or "" for any
+ */
+export function requestSession(userId: string, timeoutMs = 8000): Promise<Handover | undefined> {
     const ch = getChannel();
     if (!ch) return Promise.resolve(undefined);
     const from = tabNamespace();
@@ -125,7 +132,7 @@ export function requestSession(timeoutMs = 8000): Promise<Handover | undefined> 
             resolve(message && { ...message });
         };
         ch.addEventListener("message", onMessage);
-        ch.postMessage({ type: "need-session", from });
+        ch.postMessage({ type: "need-session", from, userId });
     });
 }
 
@@ -145,7 +152,7 @@ export function requestRoomKeys(client: MatrixClient, timeoutMs = 60000): void {
     };
     ch.addEventListener("message", onMessage);
     window.setTimeout(() => ch.removeEventListener("message", onMessage), timeoutMs);
-    ch.postMessage({ type: "need-room-keys", from });
+    ch.postMessage({ type: "need-room-keys", from, userId: client.getSafeUserId() });
 }
 
 /** Signs the account out in the other tabs too: each is a device of it. */

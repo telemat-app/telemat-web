@@ -16,7 +16,7 @@ export const NETWORKS: { bridge: string; name: string }[] = [
     { bridge: "telegram", name: "Telegram" },
     { bridge: "whatsapp", name: "WhatsApp" },
     { bridge: "instagram", name: "Instagram" },
-    { bridge: "messenger", name: "Messenger" },
+    { bridge: "messenger", name: "FB Messenger" },
     { bridge: "signal", name: "Signal" },
 ];
 

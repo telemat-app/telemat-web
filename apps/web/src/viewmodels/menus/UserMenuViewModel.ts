@@ -22,7 +22,7 @@ import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import { clearAllUserStatus } from "../../utils/userStatus";
 import { type SetStatusViewModel, UserMenuSetStatusViewModel } from "../status/SetStatusViewModel";
 import SettingsStore from "../../settings/SettingsStore";
-import { addAccountUrl, openAccount, otherAccounts, rememberAccount } from "../../utils/TelematAccounts";
+import { addAccount, otherAccounts, rememberAccount, switchToAccount } from "../../utils/TabStorage";
 
 // Matches maximum size of an avatar in the UserMenu
 const AVATAR_PX = 88;
@@ -55,8 +55,7 @@ export class UserMenuViewModel
         if (isAuthenticated) rememberAccount(userId, displayName);
         return {
             open: false,
-            otherAccounts: otherAccounts(),
-            addAccountUrl: addAccountUrl(),
+            otherAccounts: isAuthenticated ? otherAccounts() : [],
             userId,
             displayName,
             avatarUrl,
@@ -103,17 +102,23 @@ export class UserMenuViewModel
         if (!this.client.isGuest()) rememberAccount(this.snapshot.current.userId, displayName);
     };
 
-    /** Telemat: switches to another account, in its own tab, where it keeps running. */
-    public readonly openAccount = (url: string): void => {
+    /** Telemat: shows another account in this tab. It starts from its own cache, so it's there at once. */
+    public readonly switchAccount = (userId: string): void => {
         this.setOpen(false);
-        openAccount(url);
+        switchToAccount(userId);
+    };
+
+    /** Telemat: signs in to one more account, in this tab. The others stay signed in. */
+    public readonly addAccount = (): void => {
+        this.setOpen(false);
+        addAccount();
     };
 
     public readonly setOpen = (isOpen: boolean): void => {
         if (isOpen) {
-            // Accounts signed in or out at the other addresses since.
+            // Accounts signed in or out in the other tabs since.
             if (!this.client.isGuest()) rememberAccount(this.snapshot.current.userId, this.snapshot.current.displayName);
-            this.snapshot.merge({ open: isOpen, otherAccounts: otherAccounts(), addAccountUrl: addAccountUrl() });
+            this.snapshot.merge({ open: isOpen, otherAccounts: this.client.isGuest() ? [] : otherAccounts() });
             return;
         }
         this.snapshot.merge({ open: isOpen });

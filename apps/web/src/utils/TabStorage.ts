@@ -6,10 +6,13 @@ Please see LICENSE files in the repository root for full details.
 */
 
 /**
- * Telemat: the same account in several tabs at once. The encryption state can't be shared by two running clients, so
- * each extra tab is a device of its own (signed in by a running tab, see TabHandover.ts), with storage of its own:
- * its localStorage keys under `ns:<id>:`, its databases under names ending in `:<id>`. The first tab keeps the
- * usual names, so nothing changes for a single tab.
+ * Telemat: several accounts, and the same account in several tabs at once, all at one address. The encryption state
+ * can't be shared by two running clients, so each account, and each extra tab of an account, has storage of its own:
+ * its localStorage keys under `ns:<id>:`, its databases under names ending in `:<id>`. The first account keeps the
+ * usual names, so nothing changes for a single tab of a single account.
+ *
+ * An extra tab of an account is a device of its own, signed in by a running tab (see TabHandover.ts) and signed out
+ * when the tab is closed. An account's own storage stays, so switching back to it is quick: it starts from its cache.
  *
  * Imported first, before anything reads the storage: it puts the tab's own view in place of `window.localStorage`.
  */
@@ -20,6 +23,10 @@ const PREFIX = "ns:";
 /** The extra tabs' devices, so the ones of closed tabs get signed out and their storage deleted. */
 const TABS_KEY = PREFIX + "-tabs";
 const NOTIFIED_PREFIX = PREFIX + "-notified:";
+/** The accounts' own storages: "" for the first account's. */
+const ACCOUNTS_KEY = PREFIX + "-accounts";
+/** The account last looked at: a new tab opens with it. */
+const CURRENT_KEY = PREFIX + "-current";
 
 /** Session keys of an account: not copied to a new tab, which signs in as its own device. */
 const SESSION_KEYS = [
@@ -52,6 +59,22 @@ interface TabEntry {
     closing?: number;
     hsUrl?: string;
     accessToken?: string;
+    /** The account it's a device of. */
+    userId?: string;
+}
+
+/** An account's own storage. */
+interface AccountEntry {
+    /** Unset while it's being signed in to. */
+    userId?: string;
+    displayName?: string;
+    added: number;
+}
+
+/** A Matrix account of this browser, other than the one of the tab. */
+export interface TelematAccount {
+    userId: string;
+    displayName: string;
 }
 
 const realStorage: Storage = window.localStorage;
@@ -72,9 +95,11 @@ export function tabCryptoPrefix(): string | undefined {
     return tab ? `matrix-js-sdk:${tab}` : undefined;
 }
 
-/** Whether this tab is a new extra one, with no account of its own yet: a running tab is to sign it in. */
-export function needsHandover(): boolean {
-    return tab !== "" && !window.localStorage.getItem("mx_user_id");
+/** The account a new extra tab is to be signed in to by a running tab, if it's one; it has no session yet. */
+export function needsHandover(): string | undefined {
+    if (tab === "" || window.localStorage.getItem("mx_user_id")) return undefined;
+    const entry = read()[tab];
+    return entry ? (entry.userId ?? "") : undefined;
 }
 
 /** Gives up on a device of its own, e.g. when no tab could sign this one in: it becomes a first tab again. */
@@ -99,8 +124,74 @@ export function keepTabAcross(clear: () => void): void {
 export function rememberTabDevice(hsUrl: string, accessToken: string): void {
     if (!tab) return;
     update((tabs) => {
-        tabs[tab] = { seen: Date.now(), hsUrl, accessToken };
+        tabs[tab] = { ...tabs[tab], seen: Date.now(), hsUrl, accessToken };
     });
+}
+
+/** Notes the account of this tab, so the other tabs can switch to it, and so new tabs open with it. */
+export function rememberAccount(userId: string, displayName: string): void {
+    realStorage.setItem(CURRENT_KEY, userId);
+    const accounts = readAccounts();
+    const home = read()[tab] ? undefined : tab;
+    if (home !== undefined) {
+        const entry = accounts[home];
+        if (entry?.userId === userId && entry.displayName === displayName) return;
+        accounts[home] = { added: entry?.added ?? Date.now(), userId, displayName };
+    } else {
+        // An extra tab of the account: its name, for the account's own storage.
+        for (const entry of Object.values(accounts)) if (entry.userId === userId) entry.displayName = displayName;
+    }
+    writeAccounts(accounts);
+}
+
+/** Forgets the account of this tab when it's signed out; the account to go on with, if another is signed in. */
+export function forgetAccount(): string | undefined {
+    const accounts = readAccounts();
+    const userId = window.localStorage.getItem("mx_user_id");
+    for (const [id, entry] of Object.entries(accounts)) if (entry.userId === userId) delete accounts[id];
+    writeAccounts(accounts);
+    if (realStorage.getItem(CURRENT_KEY) === userId) realStorage.removeItem(CURRENT_KEY);
+    return Object.values(accounts).find((entry) => entry.userId)?.userId;
+}
+
+/** The other accounts signed in in this browser. */
+export function otherAccounts(): TelematAccount[] {
+    const userId = window.localStorage.getItem("mx_user_id");
+    const seen = new Set<string>([userId ?? ""]);
+    const others: TelematAccount[] = [];
+    for (const entry of Object.values(readAccounts())) {
+        if (!entry.userId || seen.has(entry.userId)) continue;
+        seen.add(entry.userId);
+        others.push({ userId: entry.userId, displayName: entry.displayName || entry.userId });
+    }
+    return others;
+}
+
+/** Shows another account in this tab: its own storage when no other tab runs it, else a new device of it. */
+export function switchToAccount(userId: string): void {
+    realStorage.setItem(CURRENT_KEY, userId);
+    moveTo(pickNamespace(userId));
+}
+
+/** Opens the sign-in to one more account in this tab, in a storage of its own. */
+export function addAccount(): void {
+    const id = newNamespace();
+    const accounts = readAccounts();
+    accounts[id] = { added: Date.now() };
+    writeAccounts(accounts);
+    moveTo(id, "#/login");
+}
+
+function moveTo(id: string, hash = ""): void {
+    // An extra tab's device isn't needed any more: it's signed out like a closed tab's.
+    if (read()[tab]) {
+        update((tabs) => {
+            tabs[tab] = { ...tabs[tab], closing: Date.now() - 20000 };
+        });
+    }
+    window.sessionStorage.setItem(TAB_KEY, id);
+    if (hash) window.location.hash = hash;
+    window.location.reload();
 }
 
 /**
@@ -129,6 +220,18 @@ function update(change: (tabs: Record<string, TabEntry>) => void): void {
     realStorage.setItem(TABS_KEY, JSON.stringify(tabs));
 }
 
+function readAccounts(): Record<string, AccountEntry> {
+    try {
+        return JSON.parse(realStorage.getItem(ACCOUNTS_KEY) ?? "{}") ?? {};
+    } catch {
+        return {};
+    }
+}
+
+function writeAccounts(accounts: Record<string, AccountEntry>): void {
+    realStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+}
+
 function forget(id: string): void {
     update((tabs) => {
         delete tabs[id];
@@ -139,25 +242,57 @@ function isSessionKey(key: string): boolean {
     return SESSION_KEYS.includes(key) || SESSION_PREFIXES.some((p) => key.startsWith(p));
 }
 
-/** Picks the tab's storage: its own on a reload; the first tab's when it's free; else a new one, to be signed in. */
+function prefixOf(id: string): string {
+    return id ? `${PREFIX}${id}:` : "";
+}
+
+/** Whether no tab runs the storage: a running tab pings its lock (SessionLock.ts). */
+function isFree(id: string): boolean {
+    const ping = parseInt(realStorage.getItem(prefixOf(id) + LOCK_PING) ?? "0");
+    return Date.now() - ping >= LOCK_EXPIRY_MS;
+}
+
+/** A new storage, with the first account's settings (theme, language...), not with its session. */
+function newNamespace(): string {
+    const id = window.crypto.randomUUID().slice(0, 8);
+    for (let i = 0; i < realStorage.length; i++) {
+        const key = realStorage.key(i)!;
+        if (!key.startsWith(PREFIX) && !isSessionKey(key)) realStorage.setItem(prefixOf(id) + key, realStorage.getItem(key)!);
+    }
+    return id;
+}
+
+/** The storage to show an account in: its own when it's free, else a new device of it, signed in by a running tab. */
+function pickNamespace(userId: string | undefined): string {
+    // The first account's own storage, as before there were several.
+    const rootUser = realStorage.getItem("mx_user_id");
+    if (rootUser) {
+        const accounts = readAccounts();
+        if (accounts[""]?.userId !== rootUser) {
+            accounts[""] = { added: Date.now(), userId: rootUser, displayName: accounts[""]?.displayName };
+            writeAccounts(accounts);
+        }
+    }
+    userId ??= rootUser ?? Object.values(readAccounts()).find((entry) => entry.userId)?.userId;
+    const home = Object.entries(readAccounts()).find(([, entry]) => userId && entry.userId === userId)?.[0];
+    if (home === undefined && !isFree("")) {
+        // E.g. the sign-in page is open in another tab: this one takes it over.
+        return "";
+    }
+    if (home === undefined) return "";
+    if (isFree(home) || !("BroadcastChannel" in window)) return home;
+    const id = newNamespace();
+    update((tabs) => {
+        tabs[id] = { seen: Date.now(), userId };
+    });
+    return id;
+}
+
+/** Picks the tab's storage: its own on a reload; else the one of the account last looked at. */
 function chooseNamespace(): string {
     const kept = window.sessionStorage.getItem(TAB_KEY);
-    if (kept !== null && (kept === "" || read()[kept])) return kept;
-    const ping = parseInt(realStorage.getItem(LOCK_PING) ?? "0");
-    const firstTabInUse = !!realStorage.getItem("mx_user_id") && Date.now() - ping < LOCK_EXPIRY_MS;
-    const id = firstTabInUse && "BroadcastChannel" in window ? window.crypto.randomUUID().slice(0, 8) : "";
-    if (id) {
-        // The new tab starts with the first tab's settings (theme, language...), not with its session.
-        for (let i = 0; i < realStorage.length; i++) {
-            const key = realStorage.key(i)!;
-            if (!key.startsWith(PREFIX) && !isSessionKey(key)) {
-                realStorage.setItem(`${PREFIX}${id}:${key}`, realStorage.getItem(key)!);
-            }
-        }
-        update((tabs) => {
-            tabs[id] = { seen: Date.now() };
-        });
-    }
+    if (kept !== null && (kept === "" || read()[kept] || readAccounts()[kept])) return kept;
+    const id = pickNamespace(realStorage.getItem(CURRENT_KEY) ?? undefined);
     window.sessionStorage.setItem(TAB_KEY, id);
     return id;
 }
@@ -289,23 +424,24 @@ function collectClosedTabs(): void {
                 keepalive: true,
             }).catch(() => {});
         }
-        const prefix = `${PREFIX}${id}:`;
-        const keys: string[] = [];
-        for (let i = 0; i < realStorage.length; i++) {
-            const key = realStorage.key(i)!;
-            if (key.startsWith(prefix)) keys.push(key);
-        }
-        keys.forEach((key) => realStorage.removeItem(key));
-        for (const name of [
-            `matrix-react-sdk:${id}`,
-            `matrix-js-sdk:riot-web-sync:${id}`,
-            `matrix-js-sdk:${id}::matrix-sdk-crypto`,
-            `matrix-js-sdk:${id}::matrix-sdk-crypto-meta`,
-        ]) {
-            window.indexedDB?.deleteDatabase(name);
-        }
+        deleteNamespace(id);
         forget(id);
     }
+    // Sign-ins to one more account that were left, and the storages of accounts signed out.
+    const accounts = readAccounts();
+    for (const [id, entry] of Object.entries(accounts)) {
+        if (id && id !== tab && !entry.userId && now - entry.added > 15 * 60000 && isFree(id)) {
+            delete accounts[id];
+            writeAccounts(accounts);
+        }
+    }
+    const known = new Set([...Object.keys(read()), ...Object.keys(accounts), tab]);
+    const orphans = new Set<string>();
+    for (let i = 0; i < realStorage.length; i++) {
+        const match = /^ns:([0-9a-f]{8}):/.exec(realStorage.key(i)!);
+        if (match && !known.has(match[1]) && isFree(match[1])) orphans.add(match[1]);
+    }
+    orphans.forEach(deleteNamespace);
     // Notifications already shown, after an hour.
     for (let i = realStorage.length - 1; i >= 0; i--) {
         const key = realStorage.key(i);
@@ -315,10 +451,30 @@ function collectClosedTabs(): void {
     }
 }
 
+function deleteNamespace(id: string): void {
+    const prefix = prefixOf(id);
+    const keys: string[] = [];
+    for (let i = 0; i < realStorage.length; i++) {
+        const key = realStorage.key(i)!;
+        if (key.startsWith(prefix)) keys.push(key);
+    }
+    keys.forEach((key) => realStorage.removeItem(key));
+    for (const name of [
+        `matrix-react-sdk:${id}`,
+        `matrix-js-sdk:riot-web-sync:${id}`,
+        `matrix-js-sdk:${id}::matrix-sdk-crypto`,
+        `matrix-js-sdk:${id}::matrix-sdk-crypto-meta`,
+    ]) {
+        window.indexedDB?.deleteDatabase(name);
+    }
+}
+
 /** An extra tab's device stays while the tab is there: a closed tab's is signed out by the next tab to look. */
 function keepTabAlive(): void {
+    // The storage of an account of its own: no device to sign out.
+    const isDevice = !!read()[tab];
     const beat = (): void => {
-        if (!tab) return;
+        if (!isDevice) return;
         if (!read()[tab]) {
             // Taken for closed (e.g. the browser froze the tab for long): start again as a new device.
             window.sessionStorage.removeItem(TAB_KEY);
@@ -334,6 +490,13 @@ function keepTabAlive(): void {
         beat();
         collectClosedTabs();
     }, 30000);
+    // A new tab opens with the account last looked at.
+    const looked = (): void => {
+        const userId = realStorage.getItem(prefixOf(tab) + "mx_user_id");
+        if (userId && document.visibilityState === "visible") realStorage.setItem(CURRENT_KEY, userId);
+    };
+    window.addEventListener("focus", looked);
+    document.addEventListener("visibilitychange", looked);
     window.addEventListener("pagehide", () => {
         if (!tab || !read()[tab]) return;
         update((tabs) => {

@@ -65,13 +65,9 @@ export interface UserMenuViewSnapshot {
      */
     setStatusViewModel: SetStatusViewModel;
     /**
-     * Telemat: the user's other accounts, each running at its own address.
+     * Telemat: the user's other Matrix accounts, signed in in this browser.
      */
-    otherAccounts?: { userId: string; displayName: string; url: string }[];
-    /**
-     * Telemat: where to sign in to one more account, if there's room for one.
-     */
-    addAccountUrl?: string;
+    otherAccounts?: { userId: string; displayName: string }[];
     /**
      * A set of actions that the user can perform from the menu.
      */
@@ -110,9 +106,13 @@ export declare interface UserMenuViewActions {
      */
     openAccounts?: () => void;
     /**
-     * Telemat: called to switch to another account, given its address.
+     * Telemat: called to show another account in this tab.
      */
-    openAccount?: (url: string) => void;
+    switchAccount?: (userId: string) => void;
+    /**
+     * Telemat: called to sign in to one more account.
+     */
+    addAccount?: () => void;
     /**
      * Called to open the link new device flow.
      */
@@ -156,7 +156,6 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
         setStatusViewModel,
         showUserStatus = true,
         otherAccounts = [],
-        addAccountUrl,
     } = useViewModel(vm);
     const { translate: _t } = useI18n();
     const trigger = (
@@ -236,7 +235,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                         </Text>
                     )}
                 </section>
-                {vm.openAccount && (otherAccounts.length > 0 || addAccountUrl) && (
+                {vm.switchAccount && vm.addAccount && (
                     <>
                         <Separator />
                         <section className={styles.actions}>
@@ -245,7 +244,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                                     key={account.userId}
                                     Icon={UserProfileIcon}
                                     label={account.displayName}
-                                    onSelect={() => vm.openAccount!(account.url)}
+                                    onSelect={() => vm.switchAccount!(account.userId)}
                                     hideChevron
                                 >
                                     <Text size="sm" as="span" className={styles.constrainedText}>
@@ -253,14 +252,12 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                                     </Text>
                                 </MenuItem>
                             ))}
-                            {addAccountUrl && (
-                                <MenuItem
-                                    Icon={PlusIcon}
-                                    label="Add Matrix account"
-                                    onSelect={() => vm.openAccount!(addAccountUrl)}
-                                    hideChevron
-                                />
-                            )}
+                            <MenuItem
+                                Icon={PlusIcon}
+                                label="Add Matrix account"
+                                onSelect={vm.addAccount}
+                                hideChevron
+                            />
                         </section>
                     </>
                 )}

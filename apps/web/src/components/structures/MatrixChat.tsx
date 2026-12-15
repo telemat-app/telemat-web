@@ -341,8 +341,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
 
         // Telemat: a new tab, while the account runs in another, is signed in by it as a device of its own.
-        if (needsHandover()) {
-            if (await this.signInFromAnotherTab()) return;
+        const handoverUserId = needsHandover();
+        if (handoverUserId !== undefined) {
+            if (await this.signInFromAnotherTab(handoverUserId)) return;
             // No tab could, e.g. the server doesn't allow it: the tab takes the account over instead.
             leaveTabNamespace();
             window.location.reload();
@@ -401,8 +402,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     /** Signs this tab in through a running one (TabHandover.ts): its account, as a new verified device. */
-    private async signInFromAnotherTab(): Promise<boolean> {
-        const handover = await requestSession();
+    private async signInFromAnotherTab(userId: string): Promise<boolean> {
+        const handover = await requestSession(userId);
         if (!handover) return false;
         localStorage.setItem(SSO_HOMESERVER_URL_KEY, handover.hsUrl);
         if (handover.isUrl) localStorage.setItem(SSO_ID_SERVER_URL_KEY, handover.isUrl);

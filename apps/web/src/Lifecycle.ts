@@ -12,8 +12,7 @@ Please see LICENSE files in the repository root for full details.
 import { type ReactNode } from "react";
 import { type MatrixClient, createClient, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
-import { forgetAccount } from "./utils/TelematAccounts";
-import { keepTabAcross, tabCryptoPrefix } from "./utils/TabStorage";
+import { forgetAccount, keepTabAcross, switchToAccount, tabCryptoPrefix } from "./utils/TabStorage";
 import { announceLogout } from "./utils/TabHandover";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -1159,10 +1158,15 @@ export async function onLoggedOut(): Promise<void> {
     // that React components unmount first. This avoids React soft crashes
     // that can occur when components try to use a null client.
     dis.fire(Action.OnLoggedOut, true);
-    forgetAccount();
+    // Telemat: with another account signed in, the tab goes on with it rather than to the sign-in.
+    const nextAccount = forgetAccount();
     stopMatrixClient();
     loggedOutStorageCleared = clearLoggedOutStorage();
     await loggedOutStorageCleared;
+    if (nextAccount) {
+        switchToAccount(nextAccount);
+        return;
+    }
 
     // Do this last, so we can make sure all storage has been cleared and all
     // customisations got the memo.
