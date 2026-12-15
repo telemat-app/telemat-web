@@ -405,15 +405,28 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     private async signInFromAnotherTab(userId: string): Promise<boolean> {
         const handover = await requestSession(userId);
         if (!handover) return false;
-        localStorage.setItem(SSO_HOMESERVER_URL_KEY, handover.hsUrl);
-        if (handover.isUrl) localStorage.setItem(SSO_ID_SERVER_URL_KEY, handover.isUrl);
-        const loggedIn = await Lifecycle.attemptTokenLogin(
-            { loginToken: handover.loginToken },
-            `${this.props.defaultDeviceDisplayName ?? SdkConfig.get().brand} (tab)`,
-        );
-        if (!loggedIn) return false;
+        const deviceName = `${this.props.defaultDeviceDisplayName ?? SdkConfig.get().brand} (tab)`;
+        if (handover.device) {
+            // Signed in already, by the server (MAS has no login tokens).
+            await Lifecycle.setLoggedIn({
+                homeserverUrl: handover.hsUrl,
+                identityServerUrl: handover.isUrl,
+                userId: handover.userId,
+                deviceId: handover.device.deviceId,
+                accessToken: handover.device.accessToken,
+                guest: false,
+            });
+            void MatrixClientPeg.safeGet()
+                .setDeviceDetails(handover.device.deviceId, { display_name: deviceName })
+                .catch(() => {});
+        } else {
+            localStorage.setItem(SSO_HOMESERVER_URL_KEY, handover.hsUrl);
+            if (handover.isUrl) localStorage.setItem(SSO_ID_SERVER_URL_KEY, handover.isUrl);
+            const loggedIn = await Lifecycle.attemptTokenLogin({ loginToken: handover.loginToken }, deviceName);
+            if (!loggedIn) return false;
+            await Lifecycle.restoreSessionFromStorage({ ignoreGuest: true });
+        }
         this.tokenLogin = true;
-        await Lifecycle.restoreSessionFromStorage({ ignoreGuest: true });
         const client = MatrixClientPeg.safeGet();
         rememberTabDevice(client.getHomeserverUrl(), client.getAccessToken() ?? "");
         requestRoomKeys(client);

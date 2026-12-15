@@ -418,11 +418,15 @@ function collectClosedTabs(): void {
         const closed = entry.closing ? now - entry.closing > 20000 : now - entry.seen > 15 * 60000;
         if (!closed) continue;
         if (entry.hsUrl && entry.accessToken) {
-            void fetch(`${entry.hsUrl.replace(/\/$/, "")}/_matrix/client/v3/logout`, {
-                method: "POST",
-                headers: { Authorization: `Bearer ${entry.accessToken}` },
-                keepalive: true,
-            }).catch(() => {});
+            // A device from a login token signs out the usual way; one the server made (where the sign-in is MAS)
+            // through the server's tab_logout.
+            for (const path of ["/_matrix/client/v3/logout", "/_synapse/client/telemat/tab_logout"]) {
+                void fetch(entry.hsUrl.replace(/\/$/, "") + path, {
+                    method: "POST",
+                    headers: { Authorization: `Bearer ${entry.accessToken}` },
+                    keepalive: true,
+                }).catch(() => {});
+            }
         }
         deleteNamespace(id);
         forget(id);

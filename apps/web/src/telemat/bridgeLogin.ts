@@ -5,6 +5,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { MatrixClientPeg } from "../MatrixClientPeg";
+import { authedFetch } from "./authedFetch";
 
 /**
  * The bridges' login API (bridgev2 provisioning v3), reached through the homeserver's bridge_login module
@@ -77,9 +78,9 @@ async function call<T>(bridge: string, path: string, body?: object): Promise<T> 
     const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridge`);
     url.searchParams.set("bridge", bridge);
     url.searchParams.set("path", path);
-    const response = await fetch(url, {
+    const response = await authedFetch(client, url, {
         method: body ? "POST" : "GET",
-        headers: { "Authorization": `Bearer ${client.getAccessToken()}`, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: body ? JSON.stringify(body) : undefined,
     });
     const result = await response.json().catch(() => ({}));
@@ -208,9 +209,9 @@ export async function loadOlderHistory(bridge: string, roomId: string): Promise<
     const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridge`);
     url.searchParams.set("bridge", bridge);
     url.searchParams.set("path", `/v3/backfill/${roomId}`);
-    const response = await fetch(url, {
+    const response = await authedFetch(client, url, {
         method: "POST",
-        headers: { "Authorization": `Bearer ${client.getAccessToken()}`, "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
         body: "{}",
     });
     if (response.status === 204) return "done";

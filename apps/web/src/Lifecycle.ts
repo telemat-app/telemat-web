@@ -10,9 +10,9 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { type ReactNode } from "react";
-import { type MatrixClient, createClient, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, createClient, Method, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
-import { forgetAccount, keepTabAcross, switchToAccount, tabCryptoPrefix } from "./utils/TabStorage";
+import { forgetAccount, keepTabAcross, switchToAccount, tabCryptoPrefix, tabNamespace } from "./utils/TabStorage";
 import { announceLogout } from "./utils/TabHandover";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -1032,6 +1032,12 @@ export async function logout(): Promise<void> {
     announceLogout(client.getSafeUserId());
     void PlatformPeg.get()?.destroyPickleKey(client.getSafeUserId(), client.getDeviceId() ?? "");
 
+    if (tabNamespace()) {
+        // Telemat: a tab's device the server made (its sign-in being MAS) is signed out by the server's tab_logout.
+        await client.http
+            .authedRequest(Method.Post, "/tab_logout", undefined, {}, { prefix: "/_synapse/client/telemat" })
+            .catch(() => {});
+    }
     try {
         await client.logout(true);
     } catch (err) {

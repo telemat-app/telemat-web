@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 import { type MatrixClient, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { type MediaEventHelper } from "../utils/MediaEventHelper";
+import { authedFetch } from "./authedFetch";
 
 /** The content key Telemat marks round video messages with (Telegram's video notes). */
 export const CIRCLE_KEY = "org.interferolog.circle";
@@ -46,16 +47,16 @@ async function fetchTranscript(
     mediaHelper: MediaEventHelper | undefined,
 ): Promise<string | null> {
     const base = client.getHomeserverUrl().replace(/\/$/, "");
-    const auth = { Authorization: `Bearer ${client.getAccessToken()}` };
-    const cached = await fetch(`${base}/_synapse/client/stt/transcript?event_id=${encodeURIComponent(eventId)}`, {
-        headers: auth,
-    });
+    const cached = await authedFetch(
+        client,
+        `${base}/_synapse/client/stt/transcript?event_id=${encodeURIComponent(eventId)}`,
+    );
     if (cached.ok) return textOf(await cached.json());
     if (!mediaHelper) return null;
     const blob = await mediaHelper.sourceBlob.value;
-    const response = await fetch(`${base}/_synapse/client/stt/transcribe`, {
+    const response = await authedFetch(client, `${base}/_synapse/client/stt/transcribe`, {
         method: "POST",
-        headers: { ...auth, "X-Event-Id": eventId, "Content-Type": blob.type || "application/octet-stream" },
+        headers: { "X-Event-Id": eventId, "Content-Type": blob.type || "application/octet-stream" },
         body: blob,
     });
     return response.ok ? textOf(await response.json()) : null;

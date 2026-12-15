@@ -6,14 +6,15 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { logger } from "matrix-js-sdk/src/logger";
+import { Method, type MatrixClient } from "matrix-js-sdk/src/matrix";
 
-import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import type { CryptoApi } from "matrix-js-sdk/src/crypto-api";
 import { tabNamespace } from "./TabStorage";
 
 /**
  * Telemat: a running tab signs a new tab in, as a device of its own (see TabStorage.ts), with no password: it asks
- * the server for a one-time login token and hands it over with the account's secrets (cross-signing and backup keys),
+ * the server for a one-time login token, or, where the sign-in is MAS (which has none), for the new device itself
+ * (telemat-server's tab_login module). It hands it over with the account's secrets (cross-signing and backup keys),
  * so the new device is verified and reads the history right away. Tabs talk over a BroadcastChannel, which only
  * tabs of the same site can use.
  */
@@ -27,8 +28,18 @@ export interface Handover {
     hsUrl: string;
     isUrl?: string;
     userId: string;
-    loginToken: string;
+    /** A one-time login token, for the new tab to sign in with... */
+    loginToken?: string;
+    /** ...or the new tab's device, signed in already. */
+    device?: { deviceId: string; accessToken: string };
     secrets?: SecretsBundle;
+}
+
+/** The device telemat-server's tab_login module signs in. */
+interface TabLogin {
+    user_id: string;
+    device_id: string;
+    access_token: string;
 }
 
 type Message =
@@ -92,7 +103,17 @@ export function serveTabs(getClient: () => MatrixClient | null, logout: () => vo
 }
 
 async function handOver(client: MatrixClient): Promise<Handover> {
-    const { login_token: loginToken } = await client.requestLoginToken();
+    let loginToken: string | undefined;
+    let device: Handover["device"];
+    try {
+        ({ login_token: loginToken } = await client.requestLoginToken());
+    } catch (e) {
+        // E.g. the server's sign-in is MAS: the device comes from the server's tab_login.
+        const login = await client.http.authedRequest<TabLogin>(Method.Post, "/tab_login", undefined, {}, {
+            prefix: "/_synapse/client/telemat",
+        });
+        device = { deviceId: login.device_id, accessToken: login.access_token };
+    }
     let secrets: SecretsBundle | undefined;
     try {
         secrets = await client.getCrypto()?.exportSecretsBundle?.();
@@ -105,6 +126,7 @@ async function handOver(client: MatrixClient): Promise<Handover> {
         isUrl: client.getIdentityServerUrl(),
         userId: client.getSafeUserId(),
         loginToken,
+        device,
         secrets,
     };
 }
