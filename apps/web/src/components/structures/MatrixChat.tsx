@@ -143,7 +143,7 @@ import {
     rememberTabDevice,
     tabNamespace,
 } from "../../utils/TabStorage";
-import { requestSession, serveTabs } from "../../utils/TabHandover";
+import { requestRoomKeys, requestSession, serveTabs } from "../../utils/TabHandover";
 import { SSO_HOMESERVER_URL_KEY, SSO_ID_SERVER_URL_KEY } from "../../BasePlatform";
 import { LoginSplashView } from "./auth/LoginSplashView";
 import { LegacyCryptoStoreError } from "../../utils/LegacyCryptoStoreError.ts";
@@ -415,13 +415,17 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         await Lifecycle.restoreSessionFromStorage({ ignoreGuest: true });
         const client = MatrixClientPeg.safeGet();
         rememberTabDevice(client.getHomeserverUrl(), client.getAccessToken() ?? "");
-        if (handover.secrets) {
-            try {
-                // Imports the cross-signing and backup keys and cross-signs this device in one go.
-                await client.getCrypto()?.importSecretsBundle?.(handover.secrets);
-            } catch (e) {
-                logger.warn("Telemat: couldn't import the secrets of the other tab", e);
+        requestRoomKeys(client);
+        try {
+            if (handover.secrets && client.getCrypto()?.importSecretsBundle) {
+                // Imports the cross-signing and backup keys and cross-signs this device in one go: as after a QR
+                // login, there's nothing to verify.
+                await client.getCrypto()!.importSecretsBundle!(handover.secrets);
+                this.onShowPostLoginScreen();
+                return true;
             }
+        } catch (e) {
+            logger.warn("Telemat: couldn't import the secrets of the other tab", e);
         }
         await this.postLoginSetup();
         return true;

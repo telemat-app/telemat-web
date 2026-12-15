@@ -27,14 +27,14 @@ import {
 } from "../../../../../telemat/bridgeLogin";
 
 /**
- * Telemat's Accounts: the messengers connected to the user's Matrix account through the bridges, connected and
+ * Telemat's Messengers: the messengers connected to the user's Matrix account through the bridges, connected and
  * disconnected here instead of in a chat with each bridge's bot.
  */
 export default function AccountsUserSettingsTab(): JSX.Element {
     return (
         <SettingsTab>
             <SettingsSection
-                heading="Accounts"
+                heading="Messengers"
                 subHeading="Your chats on other messengers, brought into your Matrix account by Telemat's bridges."
             >
                 {NETWORKS.map((network) => (
@@ -66,7 +66,7 @@ function NetworkRow({ bridge, name }: { bridge: string; name: string }): JSX.Ele
                 <span className="mx_TelematAccount_name">{name}</span>
                 {!connecting && (
                     <Button kind="secondary" size="md" onClick={() => setConnecting(true)}>
-                        {logins?.length ? "Add account" : "Connect"}
+                        {logins?.length ? "Connect another" : "Connect"}
                     </Button>
                 )}
             </div>

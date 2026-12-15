@@ -80,7 +80,7 @@ function titleForTabID(tabId: UserTab): React.ReactNode {
         case UserTab.Account:
             return _t("settings|account|dialog_title", undefined, subs);
         case UserTab.Accounts:
-            return "Accounts";
+            return "Messengers";
         case UserTab.SessionManager:
             return _t("settings|sessions|dialog_title", undefined, subs);
         case UserTab.Appearance:
@@ -159,7 +159,7 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
         tabs.push(
             new Tab(
                 UserTab.Accounts,
-                "Accounts" as TranslationKey,
+                "Messengers" as TranslationKey,
                 <ExtensionsIcon />,
                 <AccountsUserSettingsTab />,
                 undefined,

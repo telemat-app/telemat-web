@@ -154,7 +154,7 @@ export default function TelematHome(): JSX.Element {
                     <HomeAction icon={<GroupIcon />} title="New group" onClick={() => dis.dispatch({ action: Action.CreateRoom })} />
                     <HomeAction
                         icon={<LinkIcon />}
-                        title={connected?.length ? "Accounts" : "Connect your accounts"}
+                        title={connected?.length ? "Messengers" : "Connect your messengers"}
                         onClick={() => dis.dispatch({ action: Action.ViewUserSettings, initialTabId: UserTab.Accounts })}
                     />
                     <HomeAction

@@ -34,7 +34,9 @@ export interface Handover {
 type Message =
     | { type: "need-session"; from: string }
     | ({ type: "session"; to: string } & Handover)
-    | { type: "logged-out"; userId: string };
+    | { type: "logged-out"; userId: string }
+    | { type: "need-room-keys"; from: string }
+    | { type: "room-keys"; to: string; keys: string };
 
 let channel: BroadcastChannel | undefined;
 function getChannel(): BroadcastChannel | undefined {
@@ -59,6 +61,17 @@ export function serveTabs(getClient: () => MatrixClient | null, logout: () => vo
             answered.add(message.to);
         } else if (message?.type === "logged-out") {
             if (getClient()?.getUserId() === message.userId) logout();
+        } else if (message?.type === "need-room-keys") {
+            // The history's keys, for servers or accounts without key backup: a new device has none.
+            if (answered.has("keys:" + message.from)) return;
+            answered.add("keys:" + message.from);
+            void getClient()
+                ?.getCrypto()
+                ?.exportRoomKeysAsJson()
+                .then((keys) => ch.postMessage({ type: "room-keys", to: message.from, keys }))
+                .catch((e) => logger.warn("Telemat: couldn't export the room keys for a new tab", e));
+        } else if (message?.type === "room-keys") {
+            answered.add("keys:" + message.to);
         } else if (message?.type === "need-session") {
             const client = getClient();
             if (!client || client.isGuest() || !client.getUserId()) return;
@@ -114,6 +127,25 @@ export function requestSession(timeoutMs = 8000): Promise<Handover | undefined> 
         ch.addEventListener("message", onMessage);
         ch.postMessage({ type: "need-session", from });
     });
+}
+
+/** Gets the history's keys from a running tab of the account into this new one, in the background. */
+export function requestRoomKeys(client: MatrixClient, timeoutMs = 60000): void {
+    const ch = getChannel();
+    if (!ch) return;
+    const from = tabNamespace();
+    const onMessage = (event: MessageEvent<Message>): void => {
+        const message = event.data;
+        if (message?.type !== "room-keys" || message.to !== from) return;
+        ch.removeEventListener("message", onMessage);
+        client
+            .getCrypto()
+            ?.importRoomKeysAsJson(message.keys)
+            .catch((e) => logger.warn("Telemat: couldn't import the room keys of the other tab", e));
+    };
+    ch.addEventListener("message", onMessage);
+    window.setTimeout(() => ch.removeEventListener("message", onMessage), timeoutMs);
+    ch.postMessage({ type: "need-room-keys", from });
 }
 
 /** Signs the account out in the other tabs too: each is a device of it. */

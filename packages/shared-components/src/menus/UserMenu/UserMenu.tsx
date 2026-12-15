@@ -106,7 +106,7 @@ export declare interface UserMenuViewActions {
      */
     openHomePage: () => void;
     /**
-     * Called to open Telemat's Accounts: the messengers connected through the bridges.
+     * Called to open Telemat's Messengers: the ones connected through the bridges.
      */
     openAccounts?: () => void;
     /**
@@ -256,7 +256,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                             {addAccountUrl && (
                                 <MenuItem
                                     Icon={PlusIcon}
-                                    label="Add account"
+                                    label="Add Matrix account"
                                     onSelect={() => vm.openAccount!(addAccountUrl)}
                                     hideChevron
                                 />
@@ -270,7 +270,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                         <MenuItem Icon={HomeIcon} label={_t("user_menu|open_home")} onSelect={vm.openHomePage} />
                     )}
                     {actions.openAccounts && vm.openAccounts && (
-                        <MenuItem Icon={LinkIcon} label="Accounts" onSelect={vm.openAccounts} />
+                        <MenuItem Icon={LinkIcon} label="Messengers" onSelect={vm.openAccounts} />
                     )}
                     {actions.linkNewDevice && (
                         <MenuItem

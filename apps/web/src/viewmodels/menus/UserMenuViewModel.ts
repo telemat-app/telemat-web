@@ -152,7 +152,7 @@ export class UserMenuViewModel
         });
     };
 
-    /** Telemat: Accounts, the messengers connected through the bridges. */
+    /** Telemat: Messengers, the ones connected through the bridges (not the Matrix accounts, above them in the menu). */
     public readonly openAccounts = (): void => {
         this.setOpen(false);
         this.dispatcher.dispatch({
