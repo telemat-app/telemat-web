@@ -12,6 +12,7 @@ Please see LICENSE files in the repository root for full details.
 import { type ReactNode } from "react";
 import { type MatrixClient, createClient, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
+import { forgetAccount } from "./utils/TelematAccounts";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { MatrixClientPeg, type MatrixClientPegAssignOpts } from "./MatrixClientPeg";
@@ -1154,6 +1155,7 @@ export async function onLoggedOut(): Promise<void> {
     // that React components unmount first. This avoids React soft crashes
     // that can occur when components try to use a null client.
     dis.fire(Action.OnLoggedOut, true);
+    forgetAccount();
     stopMatrixClient();
     loggedOutStorageCleared = clearLoggedOutStorage();
     await loggedOutStorageCleared;

@@ -11,9 +11,10 @@ import React, { type JSX } from "react";
 import SplashPage from "../SplashPage";
 import { _t } from "../../../languageHandler";
 import SdkConfig from "../../../SdkConfig";
+import AccessibleButton from "../../views/elements/AccessibleButton";
 
 /**
- * Component shown by {@link MatrixChat} when another session is started in the same browser.
+ * Component shown by {@link MatrixChat} when another tab runs the account: this one is paused until it's looked at again.
  */
 export function SessionLockStolenView(): JSX.Element {
     const brand = SdkConfig.get().brand;
@@ -22,6 +23,9 @@ export function SessionLockStolenView(): JSX.Element {
         <SplashPage className="mx_SessionLockStolenView">
             <h1>{_t("error_app_open_in_another_tab_title", { brand })}</h1>
             <h2>{_t("error_app_open_in_another_tab", { brand })}</h2>
+            <AccessibleButton kind="primary" onClick={() => window.location.reload()}>
+                {_t("action|continue")}
+            </AccessibleButton>
         </SplashPage>
     );
 }

@@ -22,6 +22,7 @@ import type { MatrixClient } from "matrix-js-sdk/src/matrix";
 import { clearAllUserStatus } from "../../utils/userStatus";
 import { type SetStatusViewModel, UserMenuSetStatusViewModel } from "../status/SetStatusViewModel";
 import SettingsStore from "../../settings/SettingsStore";
+import { addAccountUrl, openAccount, otherAccounts, rememberAccount } from "../../utils/TelematAccounts";
 
 // Matches maximum size of an avatar in the UserMenu
 const AVATAR_PX = 88;
@@ -51,8 +52,11 @@ export class UserMenuViewModel
             ownProfileStore,
         });
 
+        if (isAuthenticated) rememberAccount(userId, displayName);
         return {
             open: false,
+            otherAccounts: otherAccounts(),
+            addAccountUrl: addAccountUrl(),
             userId,
             displayName,
             avatarUrl,
@@ -96,9 +100,22 @@ export class UserMenuViewModel
         const avatarUrl = this.props.ownProfileStore.getHttpAvatarUrl(AVATAR_PX) ?? undefined;
         const userStatus = this.props.ownProfileStore.userStatus;
         this.snapshot.merge({ displayName, avatarUrl, userStatus });
+        if (!this.client.isGuest()) rememberAccount(this.snapshot.current.userId, displayName);
+    };
+
+    /** Telemat: switches to another account, in its own tab, where it keeps running. */
+    public readonly openAccount = (url: string): void => {
+        this.setOpen(false);
+        openAccount(url);
     };
 
     public readonly setOpen = (isOpen: boolean): void => {
+        if (isOpen) {
+            // Accounts signed in or out at the other addresses since.
+            if (!this.client.isGuest()) rememberAccount(this.snapshot.current.userId, this.snapshot.current.displayName);
+            this.snapshot.merge({ open: isOpen, otherAccounts: otherAccounts(), addAccountUrl: addAccountUrl() });
+            return;
+        }
         this.snapshot.merge({ open: isOpen });
     };
 

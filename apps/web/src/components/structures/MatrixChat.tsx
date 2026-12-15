@@ -135,6 +135,7 @@ import { shouldSkipSetupEncryption } from "../../utils/crypto/shouldSkipSetupEnc
 import { Filter } from "../views/dialogs/spotlight/Filter";
 import { SessionLockStolenView } from "./auth/SessionLockStolenView";
 import { ConfirmSessionLockTheftView } from "./auth/ConfirmSessionLockTheftView";
+import { SESSION_LOCK_CONSTANTS } from "../../utils/SessionLock";
 import { LoginSplashView } from "./auth/LoginSplashView";
 import { LegacyCryptoStoreError } from "../../utils/LegacyCryptoStoreError.ts";
 import { cleanUpDraftsIfRequired } from "../../DraftCleaner";
@@ -503,14 +504,41 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         if (!this.sessionLoadStarted) {
             this.sessionLoadStarted = true;
             const platform = PlatformPeg.get();
-            if (platform && !platform.checkSessionLockFree()) {
-                // another instance holds the lock; confirm its theft before proceeding
-                setTimeout(() => this.setState({ view: Views.CONFIRM_LOCK_THEFT }), 0);
+            if (platform && !platform.checkSessionLockFree() && document.visibilityState !== "visible") {
+                // Another tab runs the account and this one was opened in the background: wait until it's looked at.
+                setTimeout(() => this.setState({ view: Views.LOCK_STOLEN }), 0);
             } else {
+                // The tab being looked at takes the account over from any other tab.
                 this.startInitSession();
             }
         }
+        document.addEventListener("visibilitychange", this.resumeIfPaused);
+        window.addEventListener("focus", this.resumeIfPaused);
+        window.addEventListener("storage", this.onLockReleased);
     }
+
+    /**
+     * A paused tab, whose account another tab runs, takes it back when it's looked at again: by reloading, which
+     * restarts the client where it was, on the same room.
+     */
+    private resumeIfPaused = (): void => {
+        if (this.state.view === Views.LOCK_STOLEN && document.visibilityState === "visible") {
+            window.location.reload();
+        }
+    };
+
+    /** When the tab running the account is closed, a paused one takes over, so the account keeps syncing and notifying. */
+    private onLockReleased = (event: StorageEvent): void => {
+        if (
+            this.state.view === Views.LOCK_STOLEN &&
+            // The owner let go without another tab claiming the account, as a hand-over to a newer tab would.
+            event.key === SESSION_LOCK_CONSTANTS.STORAGE_ITEM_OWNER &&
+            event.newValue === null &&
+            event.oldValue === window.localStorage.getItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_CLAIMANT)
+        ) {
+            window.location.reload();
+        }
+    };
 
     public componentDidUpdate(prevProps: IProps, prevState: IState): void {
         if (this.shouldTrackPageChange(prevState, this.state)) {
@@ -528,6 +556,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     public componentWillUnmount(): void {
+        document.removeEventListener("visibilitychange", this.resumeIfPaused);
+        window.removeEventListener("focus", this.resumeIfPaused);
+        window.removeEventListener("storage", this.onLockReleased);
         Lifecycle.stopMatrixClient();
         dis.unregister(this.dispatcherRef);
         this.themeWatcher?.off(ThemeWatcherEvent.Change, setTheme);

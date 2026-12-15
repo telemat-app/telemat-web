@@ -14,6 +14,8 @@ import {
     LockIcon,
     SettingsIcon,
     LinkIcon,
+    PlusIcon,
+    UserProfileIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import classNames from "classnames";
 
@@ -63,6 +65,14 @@ export interface UserMenuViewSnapshot {
      */
     setStatusViewModel: SetStatusViewModel;
     /**
+     * Telemat: the user's other accounts, each running at its own address.
+     */
+    otherAccounts?: { userId: string; displayName: string; url: string }[];
+    /**
+     * Telemat: where to sign in to one more account, if there's room for one.
+     */
+    addAccountUrl?: string;
+    /**
      * A set of actions that the user can perform from the menu.
      */
     actions: Partial<{
@@ -99,6 +109,10 @@ export declare interface UserMenuViewActions {
      * Called to open Telemat's Accounts: the messengers connected through the bridges.
      */
     openAccounts?: () => void;
+    /**
+     * Telemat: called to switch to another account, given its address.
+     */
+    openAccount?: (url: string) => void;
     /**
      * Called to open the link new device flow.
      */
@@ -141,6 +155,8 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
         userStatus,
         setStatusViewModel,
         showUserStatus = true,
+        otherAccounts = [],
+        addAccountUrl,
     } = useViewModel(vm);
     const { translate: _t } = useI18n();
     const trigger = (
@@ -220,6 +236,34 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                         </Text>
                     )}
                 </section>
+                {vm.openAccount && (otherAccounts.length > 0 || addAccountUrl) && (
+                    <>
+                        <Separator />
+                        <section className={styles.actions}>
+                            {otherAccounts.map((account) => (
+                                <MenuItem
+                                    key={account.userId}
+                                    Icon={UserProfileIcon}
+                                    label={account.displayName}
+                                    onSelect={() => vm.openAccount!(account.url)}
+                                    hideChevron
+                                >
+                                    <Text size="sm" as="span" className={styles.constrainedText}>
+                                        {account.userId}
+                                    </Text>
+                                </MenuItem>
+                            ))}
+                            {addAccountUrl && (
+                                <MenuItem
+                                    Icon={PlusIcon}
+                                    label="Add account"
+                                    onSelect={() => vm.openAccount!(addAccountUrl)}
+                                    hideChevron
+                                />
+                            )}
+                        </section>
+                    </>
+                )}
                 <Separator />
                 <section className={styles.actions}>
                     {actions.openHomePage && (
