@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { tabCryptoPrefix } from "./utils/TabStorage";
 import { type IStartClientOpts, type MatrixClient, MemoryStore, PendingEventOrdering } from "matrix-js-sdk/src/matrix";
 import * as utils from "matrix-js-sdk/src/utils";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -315,6 +316,7 @@ class MatrixClientPegClass implements IMatrixClientPeg {
         }
 
         await this.matrixClient.initRustCrypto({
+            cryptoDatabasePrefix: tabCryptoPrefix(),
             storageKey: opts.rustCryptoStoreKey,
             storagePassword: opts.rustCryptoStorePassword,
             caCertsPem: opts.x509?.userVerificationCaCertsPem,

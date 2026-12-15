@@ -11,6 +11,7 @@ Please see LICENSE files in the repository root for full details.
  *
  * @returns {IDBFactory | undefined} The IndexedDB factory object if available, or undefined if it is not supported.
  */
+import { tabDatabaseName } from "./TabStorage";
 export function getIDBFactory(): IDBFactory | undefined {
     // IndexedDB loading is lazy for easier testing.
 
@@ -31,7 +32,7 @@ async function idbInit(): Promise<void> {
         throw new Error("IndexedDB not available");
     }
     idb = await new Promise((resolve, reject) => {
-        const request = getIDBFactory()!.open("matrix-react-sdk", 1);
+        const request = getIDBFactory()!.open(tabDatabaseName("matrix-react-sdk"), 1);
         request.onerror = reject;
         request.onsuccess = (): void => {
             resolve(request.result);

@@ -136,6 +136,15 @@ import { Filter } from "../views/dialogs/spotlight/Filter";
 import { SessionLockStolenView } from "./auth/SessionLockStolenView";
 import { ConfirmSessionLockTheftView } from "./auth/ConfirmSessionLockTheftView";
 import { SESSION_LOCK_CONSTANTS } from "../../utils/SessionLock";
+import {
+    leaveTabNamespace,
+    leaveTabNamespaceForNewDevice,
+    needsHandover,
+    rememberTabDevice,
+    tabNamespace,
+} from "../../utils/TabStorage";
+import { requestSession, serveTabs } from "../../utils/TabHandover";
+import { SSO_HOMESERVER_URL_KEY, SSO_ID_SERVER_URL_KEY } from "../../BasePlatform";
 import { LoginSplashView } from "./auth/LoginSplashView";
 import { LegacyCryptoStoreError } from "../../utils/LegacyCryptoStoreError.ts";
 import { cleanUpDraftsIfRequired } from "../../DraftCleaner";
@@ -331,6 +340,15 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             return;
         }
 
+        // Telemat: a new tab, while the account runs in another, is signed in by it as a device of its own.
+        if (needsHandover()) {
+            if (await this.signInFromAnotherTab()) return;
+            // No tab could, e.g. the server doesn't allow it: the tab takes the account over instead.
+            leaveTabNamespace();
+            window.location.reload();
+            return;
+        }
+
         // If the user was soft-logged-out, we want to make the SoftLogout component responsible for doing any
         // token auth (rather than Lifecycle.attemptDelegatedAuthLogin), since SoftLogout knows about submitting the
         // device ID and preserving the session.
@@ -382,7 +400,36 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
     }
 
+    /** Signs this tab in through a running one (TabHandover.ts): its account, as a new verified device. */
+    private async signInFromAnotherTab(): Promise<boolean> {
+        const handover = await requestSession();
+        if (!handover) return false;
+        localStorage.setItem(SSO_HOMESERVER_URL_KEY, handover.hsUrl);
+        if (handover.isUrl) localStorage.setItem(SSO_ID_SERVER_URL_KEY, handover.isUrl);
+        const loggedIn = await Lifecycle.attemptTokenLogin(
+            { loginToken: handover.loginToken },
+            `${this.props.defaultDeviceDisplayName ?? SdkConfig.get().brand} (tab)`,
+        );
+        if (!loggedIn) return false;
+        this.tokenLogin = true;
+        await Lifecycle.restoreSessionFromStorage({ ignoreGuest: true });
+        const client = MatrixClientPeg.safeGet();
+        rememberTabDevice(client.getHomeserverUrl(), client.getAccessToken() ?? "");
+        if (handover.secrets) {
+            try {
+                // Imports the cross-signing and backup keys and cross-signs this device in one go.
+                await client.getCrypto()?.importSecretsBundle?.(handover.secrets);
+            } catch (e) {
+                logger.warn("Telemat: couldn't import the secrets of the other tab", e);
+            }
+        }
+        await this.postLoginSetup();
+        return true;
+    }
+
     private async onSessionLockStolen(): Promise<void> {
+        // Telemat: a tab copied with its storage (Duplicate tab) gets a device of its own when it's looked at again.
+        if (tabNamespace()) leaveTabNamespaceForNewDevice();
         // switch to the LockStolenView. We deliberately do this immediately, rather than going through the dispatcher,
         // because there can be a substantial queue in the dispatcher, and some of the events in it might require an
         // active MatrixClient.
@@ -512,6 +559,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 this.startInitSession();
             }
         }
+        serveTabs(
+            () => MatrixClientPeg.get(),
+            () => void Lifecycle.logout(),
+        );
         document.addEventListener("visibilitychange", this.resumeIfPaused);
         window.addEventListener("focus", this.resumeIfPaused);
         window.addEventListener("storage", this.onLockReleased);

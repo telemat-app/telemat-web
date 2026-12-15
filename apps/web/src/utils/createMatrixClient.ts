@@ -6,6 +6,7 @@ Copyright 2017-2021 The Matrix.org Foundation C.I.C.
 SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
 Please see LICENSE files in the repository root for full details.
 */
+import { tabDatabaseName } from "./TabStorage";
 import {
     type MatrixClient,
     createClient,
@@ -179,7 +180,7 @@ export function createMatrixClient(opts: ICreateClientOpts): MatrixClient {
     if (indexedDB && localStorage) {
         storeOpts.store = new IndexedDBStore({
             indexedDB: indexedDB,
-            dbName: "riot-web-sync",
+            dbName: tabDatabaseName("riot-web-sync"),
             localStorage,
             workerFactory: () =>
                 new Worker(

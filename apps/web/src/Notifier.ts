@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { claimNotification } from "./utils/TabStorage";
 import {
     MatrixEvent,
     MatrixEventEvent,
@@ -635,6 +636,9 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
                 // don't bother notifying as user was recently active in this room
                 return;
             }
+
+            // Telemat: every tab's device gets the event; one of them notifies.
+            if (!claimNotification(ev.getId())) return;
 
             if (this.isEnabled()) {
                 this.displayPopupNotification(ev, room);

@@ -13,6 +13,8 @@ import { type ReactNode } from "react";
 import { type MatrixClient, createClient, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
 import { forgetAccount } from "./utils/TelematAccounts";
+import { keepTabAcross, tabCryptoPrefix } from "./utils/TabStorage";
+import { announceLogout } from "./utils/TabHandover";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { MatrixClientPeg, type MatrixClientPegAssignOpts } from "./MatrixClientPeg";
@@ -1027,6 +1029,8 @@ export async function logout(): Promise<void> {
     }
 
     _isLoggingOut = true;
+    // Telemat: the account's devices in the other tabs sign out too.
+    announceLogout(client.getSafeUserId());
     void PlatformPeg.get()?.destroyPickleKey(client.getSafeUserId(), client.getDeviceId() ?? "");
 
     try {
@@ -1205,7 +1209,8 @@ export async function clearStorage(opts?: { deleteEverything?: boolean }): Promi
     logger.info(`Clearing storage, deleteEverything=${opts?.deleteEverything}`);
 
     // Clear this before awaiting anything, so that we cannot wipe data stored for a login started in the meantime
-    window.sessionStorage?.clear();
+    // Telemat: the tab keeps its own storage (TabStorage.ts).
+    if (window.sessionStorage) keepTabAcross(() => window.sessionStorage.clear());
 
     if (window.localStorage) {
         // get the currently defined device language, if set, so we can restore it later
@@ -1246,7 +1251,7 @@ export async function clearStorage(opts?: { deleteEverything?: boolean }): Promi
     });
 
     await EventIndexPeg.deleteEventIndex();
-    await cli.clearStores();
+    await cli.clearStores({ cryptoDatabasePrefix: tabCryptoPrefix() });
 }
 
 /**
