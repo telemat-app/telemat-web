@@ -27,6 +27,7 @@ import SdkConfig from "../../../../../SdkConfig";
 import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
+import { TelematTranscriptionSettings } from "../../TelematTranscriptionSettings";
 import LanguageDropdown from "../../../elements/LanguageDropdown";
 import PlatformPeg from "../../../../../PlatformPeg";
 import { IS_MAC } from "../../../../../Keyboard";
@@ -261,6 +262,8 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                         <LanguageSection />
                         <SpellCheckSection />
                     </SettingsSubsection>
+
+                    <TelematTranscriptionSettings />
 
                     {SettingsStore.canSetValue("Electron.autoLaunch", null, SettingLevel.PLATFORM) && (
                         <SettingsSubsection

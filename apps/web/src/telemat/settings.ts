@@ -10,8 +10,13 @@ import { MatrixClientPeg } from "../MatrixClientPeg";
 const SETTINGS_TYPE = "app.telemat.settings";
 
 export interface TelematSettings {
-    /** Send voice messages with their transcript as a second message. */
+    /** Send voice messages with their transcript as a second message, once the user checked it. */
     send_voice_transcript?: boolean;
+    /**
+     * Send audio to the homeserver's speech-to-text (Whisper), which works on it unencrypted: voice and video messages
+     * of encrypted rooms, and the user's own voice in calls. Off by default.
+     */
+    server_transcription?: boolean;
     /** How albums are shown. */
     photo_groups?: "auto" | "gallery" | "collapsed";
 }
@@ -22,7 +27,17 @@ export function getTelematSettings(): TelematSettings {
     return (event?.getContent() as TelematSettings | undefined) ?? {};
 }
 
-export async function setTelematSetting<K extends keyof TelematSettings>(key: K, value: TelematSettings[K]): Promise<void> {
+export async function setTelematSetting<K extends keyof TelematSettings>(
+    key: K,
+    value: TelematSettings[K],
+): Promise<void> {
     const content = { ...getTelematSettings(), [key]: value };
+    await MatrixClientPeg.safeGet().setAccountData(SETTINGS_TYPE as never, content as never);
+}
+
+/** Turns server transcription on or off; sending voice messages with text needs it, so it's turned off with it. */
+export async function setServerTranscription(enabled: boolean): Promise<void> {
+    const content: TelematSettings = { ...getTelematSettings(), server_transcription: enabled };
+    if (!enabled) content.send_voice_transcript = false;
     await MatrixClientPeg.safeGet().setAccountData(SETTINGS_TYPE as never, content as never);
 }

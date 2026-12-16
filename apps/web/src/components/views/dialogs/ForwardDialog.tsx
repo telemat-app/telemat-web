@@ -21,6 +21,7 @@ import {
     M_TIMESTAMP,
     M_BEACON,
     type TimelineEvents,
+    MsgType,
 } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import { CheckCircleIcon, CircleIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
@@ -59,6 +60,7 @@ import {
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import { OverflowTileView } from "../rooms/OverflowTileView";
+import { knownTranscript, TRANSCRIPT_KEY } from "../../../telemat/transcripts";
 import { attachMentions } from "../../../utils/messages";
 import { CommandPartCreator } from "../../../editor/parts";
 import SettingsStore from "../../../settings/SettingsStore";
@@ -246,6 +248,12 @@ const transformEvent = (event: MatrixEvent, cli: MatrixClient): { type: string; 
     const model = new EditorModel(parts, partCreator); // Temporary EditorModel to pass through
     const userId = cli.getSafeUserId();
     attachMentions(userId, content, model, undefined);
+
+    // A voice or video message takes its text along, so whoever it's forwarded to can read it too.
+    const transcript = knownTranscript(event.getId()!);
+    if (transcript && (content.msgtype === MsgType.Audio || content.msgtype === MsgType.Video)) {
+        content[TRANSCRIPT_KEY] = { text: transcript };
+    }
 
     return { type, content };
 };
