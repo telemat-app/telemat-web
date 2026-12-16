@@ -69,7 +69,11 @@ export interface LoginStep {
     instructions?: Text;
     user_input?: { fields: InputField[] };
     cookies?: { url: string; fields: CookieField[] };
-    display_and_wait?: { type: "qr" | "emoji" | "code" | "nothing"; data?: string; image_url?: string };
+    display_and_wait?: {
+        type: "qr" | "emoji" | "code" | "nothing";
+        data?: string;
+        image_url?: string;
+    };
     complete?: { user_login_id: string };
 }
 
@@ -177,6 +181,40 @@ export async function searchUsers(bridge: string, query: string): Promise<Contac
     return result.results ?? [];
 }
 
+/** What a messenger asks of a new group: whether it takes a name, and how many people it needs besides the user. */
+export interface GroupType {
+    type_description?: string;
+    name?: { allowed: boolean; required?: boolean; max_length?: number };
+    participants?: {
+        allowed: boolean;
+        required?: boolean;
+        min_length?: number;
+        max_length?: number;
+    };
+}
+
+/** The kinds of group a messenger can create, by their type, e.g. {"group": ...}; none for a bridge that can't. */
+export async function getGroupTypes(bridge: string): Promise<Record<string, GroupType>> {
+    const result = await call<{ group_creation?: Record<string, GroupType> }>(bridge, "/v3/capabilities");
+    return result.group_creation ?? {};
+}
+
+/**
+ * Creates a group on a messenger with these people, by their IDs on it or their Matrix users of the bridge: the room
+ * of the group, and the people the messenger couldn't add.
+ */
+export async function createGroup(
+    bridge: string,
+    type: string,
+    participants: string[],
+    name?: string,
+): Promise<{ mxid: string; failed_participants?: Record<string, unknown> }> {
+    return call(bridge, `/v3/create_group/${encodeURIComponent(type)}`, {
+        participants,
+        ...(name ? { name: { name } } : {}),
+    });
+}
+
 /** How an account is told apart from another one on the same messenger: its @username, else its phone. */
 export function loginHandle(login: BridgeLogin): string | undefined {
     if (login.profile?.username) return `@${login.profile.username}`;
@@ -197,7 +235,12 @@ export function roomBridge(
     protocol: { id?: string; displayname?: string } | undefined,
 ): { bridge: string; name: string } | undefined {
     const bridge = protocol?.id ? BRIDGE_BY_PROTOCOL[protocol.id] : undefined;
-    return bridge ? { bridge, name: (protocol?.displayname ?? bridge).replace(/^Facebook /, "") } : undefined;
+    return bridge
+        ? {
+              bridge,
+              name: (protocol?.displayname ?? bridge).replace(/^Facebook /, ""),
+          }
+        : undefined;
 }
 
 /**

@@ -252,12 +252,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                                     </Text>
                                 </MenuItem>
                             ))}
-                            <MenuItem
-                                Icon={PlusIcon}
-                                label="Add Matrix account"
-                                onSelect={vm.addAccount}
-                                hideChevron
-                            />
+                            <MenuItem Icon={PlusIcon} label="Add Matrix account" onSelect={vm.addAccount} hideChevron />
                         </section>
                     </>
                 )}
@@ -282,7 +277,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                     {actions.openFeedback && (
                         <MenuItem
                             Icon={ChatProblemIcon}
-                            label={_t("user_menu|open_feedback")}
+                            label="Report a bug or suggest a feature"
                             onSelect={vm.openFeedback}
                         />
                     )}

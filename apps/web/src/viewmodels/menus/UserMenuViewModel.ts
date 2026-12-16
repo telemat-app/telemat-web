@@ -14,8 +14,7 @@ import type { MatrixDispatcher } from "../../dispatcher/dispatcher";
 import Modal from "../../Modal";
 import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../../components/views/dialogs/UserTab";
-import FeedbackDialog from "../../components/views/dialogs/FeedbackDialog";
-import { shouldShowFeedback } from "../../utils/Feedback";
+import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbackDialog";
 import { getHomePageUrl } from "../../utils/pages";
 import SdkConfig from "../../SdkConfig";
 import type { MatrixClient } from "matrix-js-sdk/src/matrix";
@@ -71,7 +70,8 @@ export class UserMenuViewModel
                 linkNewDevice: isAuthenticated,
                 openSecurity: isAuthenticated,
                 openAccounts: isAuthenticated,
-                openFeedback: shouldShowFeedback(),
+                // Telemat: bug reports and ideas go to the homeserver's admins.
+                openFeedback: true,
                 openSettings: true,
             },
         };
@@ -117,7 +117,8 @@ export class UserMenuViewModel
     public readonly setOpen = (isOpen: boolean): void => {
         if (isOpen) {
             // Accounts signed in or out in the other tabs since.
-            if (!this.client.isGuest()) rememberAccount(this.snapshot.current.userId, this.snapshot.current.displayName);
+            if (!this.client.isGuest())
+                rememberAccount(this.snapshot.current.userId, this.snapshot.current.displayName);
             this.snapshot.merge({ open: isOpen, otherAccounts: this.client.isGuest() ? [] : otherAccounts() });
             return;
         }
@@ -145,7 +146,7 @@ export class UserMenuViewModel
 
     public readonly openFeedback = (): void => {
         this.setOpen(false);
-        Modal.createDialog(FeedbackDialog);
+        Modal.createDialog(TelematFeedbackDialog);
     };
 
     public readonly linkNewDevice = (): void => {

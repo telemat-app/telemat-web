@@ -48,7 +48,8 @@ import PlatformPeg from "../../PlatformPeg";
 import SdkConfig, { type ConfigOptions } from "../../SdkConfig";
 import dis from "../../dispatcher/dispatcher";
 import Modal from "../../Modal";
-import { showRoomInviteDialog, showStartChatInviteDialog } from "../../RoomInvite";
+import { showRoomInviteDialog } from "../../RoomInvite";
+import TelematNewChatDialog from "../views/dialogs/TelematNewChatDialog";
 import * as Rooms from "../../Rooms";
 import * as Lifecycle from "../../Lifecycle";
 // LifecycleStore is not used but does listen to and dispatch actions
@@ -359,7 +360,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             // When the session loads it'll be detected as soft logged out and a dispatch
             // will be sent out to say that, triggering this MatrixChat to show the soft
             // logout page.
-            void Lifecycle.loadSession({ abortSignal: this.loadSessionAbortController.signal });
+            void Lifecycle.loadSession({
+                abortSignal: this.loadSessionAbortController.signal,
+            });
             return;
         }
 
@@ -417,7 +420,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 guest: false,
             });
             void MatrixClientPeg.safeGet()
-                .setDeviceDetails(handover.device.deviceId, { display_name: deviceName })
+                .setDeviceDetails(handover.device.deviceId, {
+                    display_name: deviceName,
+                })
                 .catch(() => {});
         } else {
             localStorage.setItem(SSO_HOMESERVER_URL_KEY, handover.hsUrl);
@@ -893,7 +898,11 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 const tabPayload = payload as OpenToTabPayload;
                 Modal.createDialog(
                     UserSettingsDialog,
-                    { ...payload.props, initialTabId: tabPayload.initialTabId as UserTab, sdkContext: this.stores },
+                    {
+                        ...payload.props,
+                        initialTabId: tabPayload.initialTabId as UserTab,
+                        sdkContext: this.stores,
+                    },
                     /*className=*/ undefined,
                     /*isPriority=*/ false,
                     /*isStatic=*/ true,
@@ -959,7 +968,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 break;
             case Action.CreateChat:
                 if (!shouldShowComponent(UIComponent.CreateDM)) break;
-                showStartChatInviteDialog(payload.initialText || "");
+                // Telemat: a new chat on any messenger, not only on Matrix.
+                Modal.createDialog(TelematNewChatDialog, {
+                    initialText: payload.initialText || "",
+                });
 
                 // View the welcome or home page if we need something to look at
                 this.viewSomethingBehindModal();
@@ -1268,7 +1280,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                     break;
                 }
                 case ShareFormat.Markdown: {
-                    const html = new Markdown(msg).toHTML({ externalLinks: true });
+                    const html = new Markdown(msg).toHTML({
+                        externalLinks: true,
+                    });
                     rawEvent = {
                         type: "m.room.message",
                         content: {
@@ -1466,7 +1480,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
 
                 if (room) {
                     // The room list store will remove the room on the following dispatch
-                    dis.dispatch<AfterForgetRoomPayload>({ action: Action.AfterForgetRoom, room });
+                    dis.dispatch<AfterForgetRoomPayload>({
+                        action: Action.AfterForgetRoom,
+                        room,
+                    });
                 }
             })
             .catch((err) => {
@@ -1545,7 +1562,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 // The user has just logged in after registering,
                 // so show the homepage.
                 logger.debug("onShowPostLoginScreen: Showing home page after registration");
-                dis.dispatch<ViewHomePagePayload>({ action: Action.ViewHomePage, justRegistered: true });
+                dis.dispatch<ViewHomePagePayload>({
+                    action: Action.ViewHomePage,
+                    justRegistered: true,
+                });
             }
         } else {
             logger.debug("onShowPostLoginScreen: showScreenAfterLogin");
@@ -1813,7 +1833,12 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                     title: _t("terms|tac_title"),
                     description: (
                         <div>
-                            <p> {_t("terms|tac_description", { homeserverDomain: cli.getDomain() })}</p>
+                            <p>
+                                {" "}
+                                {_t("terms|tac_description", {
+                                    homeserverDomain: cli.getDomain(),
+                                })}
+                            </p>
                         </div>
                     ),
                     button: _t("terms|tac_button"),

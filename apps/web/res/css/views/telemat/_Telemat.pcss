@@ -864,3 +864,76 @@ Please see LICENSE files in the repository root for full details.
         flex: none;
     }
 }
+
+/* "Start chat" from the room list: the home's new chat, in a dialog. */
+.mx_TelematNewChatDialog {
+    width: min(520px, 90vw);
+
+    .mx_TelematHome_newChat {
+        margin: 0;
+        padding: 0;
+        background: none;
+    }
+}
+
+.mx_TelematHome_back {
+    margin-right: var(--cpd-space-2x);
+    padding: 0 var(--cpd-space-1x);
+    border: none;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-heading-sm-semibold);
+    cursor: pointer;
+}
+
+/* A new group: the people picked, as chips above the search, and a mark on each picked one in the list. */
+.mx_TelematHome_members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-1-5x);
+}
+
+.mx_TelematHome_member {
+    padding: var(--cpd-space-1x) var(--cpd-space-3x);
+    border: none;
+    border-radius: 999px;
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+    font: var(--cpd-font-body-sm-medium);
+    cursor: pointer;
+}
+
+.mx_TelematHome_person_selected {
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_TelematHome_check {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    margin-left: auto;
+    border: 2px solid var(--cpd-color-border-interactive-primary);
+    border-radius: 50%;
+    font: var(--cpd-font-body-sm-semibold);
+}
+
+.mx_TelematHome_person_selected .mx_TelematHome_check {
+    border-color: var(--cpd-color-text-primary);
+    background: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+}
+
+.mx_TelematHome_newChatButtons {
+    align-items: center;
+
+    .mx_TelematHome_personDetail {
+        margin-right: auto;
+    }
+}
+
+.mx_TelematHome_button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

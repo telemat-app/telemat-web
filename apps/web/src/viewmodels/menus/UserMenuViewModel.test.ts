@@ -25,7 +25,7 @@ import SdkConfig from "../../SdkConfig";
 import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../../components/views/dialogs/UserTab";
 import Modal from "../../Modal";
-import FeedbackDialog from "../../components/views/dialogs/FeedbackDialog";
+import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbackDialog";
 import { type OwnProfileStore } from "../../stores/OwnProfileStore";
 
 describe("UserMenuViewModel", () => {
@@ -182,7 +182,7 @@ describe("UserMenuViewModel", () => {
         dispatcher.register(dispatcherSpy);
         vm.setOpen(true);
         vm.openFeedback();
-        expect(Modal.createDialog).toHaveBeenCalledWith(FeedbackDialog);
+        expect(Modal.createDialog).toHaveBeenCalledWith(TelematFeedbackDialog);
     });
 
     it("can open the settings menu", async () => {
