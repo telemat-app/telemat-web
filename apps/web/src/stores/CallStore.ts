@@ -17,6 +17,7 @@ import WidgetStore from "./WidgetStore";
 import SettingsStore from "../settings/SettingsStore";
 import { SettingLevel } from "../settings/SettingLevel";
 import { Call, CallEvent, ConnectionState } from "../models/Call";
+import { startCallTranscription } from "../telemat/callTranscription";
 import SdkConfig from "../SdkConfig.ts";
 
 export enum CallStoreEvent {
@@ -52,6 +53,8 @@ export class CallStore extends AsyncStoreWithClient<EmptyObject> {
 
     protected async onReady(): Promise<any> {
         if (!this.matrixClient) return;
+        // Telemat: the user's own voice in calls turned into text, with their leave (telemat/callTranscription.ts).
+        startCallTranscription(this.matrixClient);
         // Fetch transports, but don't await the result.
         this.matrixClient.cachedRtcTransports
             .wait()
