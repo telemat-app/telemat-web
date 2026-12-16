@@ -57,14 +57,6 @@ export interface WebConfigJson {
 
     map_style_url?: string; // for location-shared maps
 
-    // Telemat: an organisation's other apps (wiki, mail, tasks...), in a menu at the bottom of the space bar.
-    // icon is an SVG path in a 24x24 box, drawn as a stroke; color is the tile behind it.
-    telemat_apps?: {
-        name: string;
-        url: string;
-        icon?: string;
-        color?: string;
-    }[];
     embedded_pages?: {
         welcome_url?: string;
         home_url?: string;
