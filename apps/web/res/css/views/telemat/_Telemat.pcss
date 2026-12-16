@@ -937,3 +937,47 @@ Please see LICENSE files in the repository root for full details.
     opacity: 0.5;
     cursor: default;
 }
+
+/* The organisation's other apps (telemat_apps in config), from the bottom of the space bar. */
+.mx_TelematAppsButton svg {
+    color: var(--cpd-color-icon-secondary);
+}
+
+.mx_TelematApps {
+    display: grid;
+    grid-template-columns: repeat(3, 88px);
+    gap: var(--cpd-space-1x);
+    padding: var(--cpd-space-3x);
+}
+
+.mx_TelematApps_app {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-1-5x);
+    padding: var(--cpd-space-2-5x) var(--cpd-space-1x);
+    border-radius: 10px;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-sm-medium);
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+        background: var(--cpd-color-bg-subtle-secondary);
+        text-decoration: none;
+    }
+}
+
+.mx_TelematApps_here {
+    background: var(--cpd-color-bg-subtle-primary);
+}
+
+.mx_TelematApps_icon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    color: #fff;
+    font: var(--cpd-font-body-md-semibold);
+}
