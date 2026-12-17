@@ -1,0 +1,60 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { EventType, type MatrixClient, type MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
+import { type IActionsObject } from "matrix-js-sdk/src/pushprocessor";
+
+import { getRoomNotifsState, RoomNotifState } from "../RoomNotifs";
+import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
+
+/**
+ * Telemat's notification rules, like Telemat for Android, WhatsApp and Telegram: archived chats stay quiet, and a
+ * reaction to the user's own message notifies, "Reacted 👍 to: <the message>".
+ */
+
+// The homeserver's push rule for reactions to the user's own messages. Its condition (MSC3664, the reacted-to event's
+// sender) is one the client can't check itself, so the client checks it here.
+const REACTION_RULE_ID = "org.interferolog.reaction_to_own";
+
+// Calls and invites still ring in an archived chat.
+const RINGS_WHEN_ARCHIVED = new Set<string>([
+    EventType.CallInvite,
+    EventType.RTCNotification,
+    EventType.CallNotify,
+    EventType.RoomMember,
+]);
+
+/** The push actions for an event with Telemat's rules applied to the homeserver's. */
+export function telematPushActions(
+    client: MatrixClient,
+    room: Room,
+    ev: MatrixEvent,
+    actions: IActionsObject | null,
+): IActionsObject | null {
+    // The bridges archive a chat by tagging it low priority.
+    if (room.tags[DefaultTagID.LowPriority] && !RINGS_WHEN_ARCHIVED.has(ev.getType())) return null;
+    if (ev.getType() !== EventType.Reaction || actions?.notify) return actions;
+    if (!reactedToOwnMessage(client, room, ev)) return actions;
+    const rule = client.pushRules?.global?.override?.find((r) => r.rule_id === REACTION_RULE_ID);
+    if (!rule?.enabled || getRoomNotifsState(client, room.roomId) === RoomNotifState.Mute) return actions;
+    return { notify: true, tweaks: { sound: "default" } };
+}
+
+function reactedToOwnMessage(client: MatrixClient, room: Room, ev: MatrixEvent): MatrixEvent | undefined {
+    const relatedId = ev.getRelation()?.event_id;
+    const message = relatedId ? room.findEventById(relatedId) : undefined;
+    return message?.getSender() === client.getUserId() ? message : undefined;
+}
+
+/** What a notification of a reaction to the user's message says, e.g. "Reacted 👍 to: See you there". */
+export function reactionNotificationText(client: MatrixClient, room: Room, ev: MatrixEvent): string | null {
+    if (ev.getType() !== EventType.Reaction) return null;
+    const key = ev.getRelation()?.key ?? "";
+    const body = reactedToOwnMessage(client, room, ev)?.getContent().body;
+    return typeof body === "string" && body.trim()
+        ? `Reacted ${key} to: ${body.slice(0, 100)}`
+        : `Reacted ${key} to your message`;
+}

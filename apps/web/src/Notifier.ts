@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { claimNotification } from "./utils/TabStorage";
+import { reactionNotificationText, telematPushActions } from "./telemat/notifications";
 import {
     MatrixEvent,
     MatrixEventEvent,
@@ -216,6 +217,10 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
 
     public notificationMessageForEvent(ev: MatrixEvent): string | null {
         if (!this.sdkContext.client) return null;
+        // Telemat: "Reacted 👍 to: <the message>".
+        const room = this.sdkContext.client.getRoom(ev.getRoomId());
+        const reaction = room && reactionNotificationText(this.sdkContext.client, room, ev);
+        if (reaction) return reaction;
         const msgType = ev.getContent().msgtype;
         if (msgType && this.msgTypeHandlers.hasOwnProperty(msgType)) {
             return this.msgTypeHandlers[msgType](ev);
@@ -620,7 +625,13 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
             return;
         }
 
-        const actions = this.sdkContext.client.getPushActionsForEvent(ev);
+        // Telemat: archived chats stay quiet, and reactions to the user's own messages notify.
+        const actions = telematPushActions(
+            this.sdkContext.client,
+            room,
+            ev,
+            this.sdkContext.client.getPushActionsForEvent(ev),
+        );
 
         if (actions?.notify) {
             this.performCustomEventHandling(ev);
