@@ -207,7 +207,7 @@ export function NewChat({ group, onGroupChange, initialText, groupButton, onOpen
                 <PeoplePicker key={selected.bridge} network={selected} initialText={initialText} onOpened={onOpened} />
             ) : selected.bridge === MATRIX.bridge ? (
                 <div className="mx_TelematHome_picker">
-                    <span className="mx_TelematHome_personDetail">A Matrix room, with people from Matrix.</span>
+                    <span className="mx_TelematHome_personDetail">A Matrix group, with people from Matrix.</span>
                     <button
                         type="button"
                         className="mx_TelematHome_button mx_TelematHome_button_primary"

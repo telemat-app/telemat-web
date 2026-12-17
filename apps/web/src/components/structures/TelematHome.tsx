@@ -47,7 +47,7 @@ export default function TelematHome(): JSX.Element {
                     />
                     <HomeAction
                         icon={<ExploreIcon />}
-                        title="Public rooms"
+                        title="Public chats"
                         onClick={() => dis.fire(Action.ViewRoomDirectory)}
                     />
                     <HomeAction
