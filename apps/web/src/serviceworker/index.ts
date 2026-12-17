@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
 
-import { idbLoad } from "../utils/StorageAccess";
+import { idbLoad, idbLoadFrom } from "../utils/StorageAccess";
 import { ACCESS_TOKEN_NAME, tryDecryptToken } from "../utils/tokens/tokens";
 import { buildAndEncodePickleKey } from "../utils/tokens/pickling";
 import { forwardLogsToRageshake } from "../rageshake/workerLogs";
@@ -40,6 +40,8 @@ interface UserInfo {
     userId: string;
     deviceId: string;
     homeserver?: string;
+    /** Telemat: the tab's own `matrix-react-sdk` database, as each tab or account may have one (TabStorage). */
+    databaseName?: string;
 }
 
 /**
@@ -156,21 +158,23 @@ async function getAuthData(client: Client): Promise<{ accessToken: string; homes
     // real thing.
     // idbLoad is untyped; a token persisted with a pickle key is an encrypted payload, and one
     // persisted without (or written by the localStorage fallback) is a plain string.
-    const storedAccessToken: string | AESEncryptedSecretStoragePayload | undefined = await idbLoad(
-        "account",
-        "mx_access_token",
-    );
-
     // We need to extract a user ID and device ID from localstorage, which means calling WebPlatform for the
     // read operation. Service workers can't access localstorage.
-    const { userId, deviceId, homeserver } = await askClientForUserIdParams(client);
+    const { userId, deviceId, homeserver, databaseName } = await askClientForUserIdParams(client);
     if (!homeserver) {
         // The tab has no client, e.g. it is logged out, so there is nothing to authenticate as.
         throw new Error("SW: Tab has no logged-in session");
     }
+    const load = (table: string, key: string | string[]): Promise<any> =>
+        databaseName ? idbLoadFrom(databaseName, table, key) : idbLoad(table, key);
+
+    const storedAccessToken: string | AESEncryptedSecretStoragePayload | undefined = await load(
+        "account",
+        "mx_access_token",
+    );
 
     // ... and this is why we need the user ID and device ID: they're index keys for the pickle key table.
-    const pickleKeyData = await idbLoad("pickleKey", [userId, deviceId]);
+    const pickleKeyData = await load("pickleKey", [userId, deviceId]);
     if (pickleKeyData && (!pickleKeyData.encrypted || !pickleKeyData.iv || !pickleKeyData.cryptoKey)) {
         throw new Error("SW: Invalid pickle key loaded - ignoring");
     }

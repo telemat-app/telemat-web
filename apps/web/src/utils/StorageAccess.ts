@@ -28,11 +28,15 @@ export function getIDBFactory(): IDBFactory | undefined {
 let idb: IDBDatabase | null = null;
 
 async function idbInit(): Promise<void> {
+    idb = await openDatabase(tabDatabaseName("matrix-react-sdk"));
+}
+
+function openDatabase(name: string): Promise<IDBDatabase> {
     if (!getIDBFactory()) {
         throw new Error("IndexedDB not available");
     }
-    idb = await new Promise((resolve, reject) => {
-        const request = getIDBFactory()!.open(tabDatabaseName("matrix-react-sdk"), 1);
+    return new Promise((resolve, reject) => {
+        const request = getIDBFactory()!.open(name, 1);
         request.onerror = reject;
         request.onsuccess = (): void => {
             resolve(request.result);
@@ -85,6 +89,26 @@ export async function idbLoad(table: string, key: string | string[]): Promise<an
     }
     return idbTransaction(table, "readonly", (objectStore) => objectStore.get(key));
 }
+
+/**
+ * Telemat: the service worker serves every tab, and a tab or account may have its own `matrix-react-sdk` database
+ * (TabStorage), so it reads the one the tab names.
+ */
+export async function idbLoadFrom(dbName: string, table: string, key: string | string[]): Promise<any> {
+    let db = namedDatabases.get(dbName);
+    if (!db) {
+        db = openDatabase(dbName);
+        namedDatabases.set(dbName, db);
+    }
+    const opened = await db;
+    return new Promise((resolve, reject) => {
+        const request = opened.transaction([table], "readonly").objectStore(table).get(key);
+        request.onerror = reject;
+        request.onsuccess = (): void => resolve(request.result);
+    });
+}
+
+const namedDatabases = new Map<string, Promise<IDBDatabase>>();
 
 /**
  * Saves data to an IndexedDB table within the underlying `matrix-react-sdk` database.

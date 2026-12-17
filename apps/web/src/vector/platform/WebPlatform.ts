@@ -22,6 +22,7 @@ import { GenericToast } from "@element-hq/web-shared-components";
 import SdkConfig from "../../SdkConfig.ts";
 import type { ActionPayload } from "../../dispatcher/payloads.ts";
 import * as SessionLock from "../../utils/SessionLock.ts";
+import { tabDatabaseName } from "../../utils/TabStorage.ts";
 
 const POKE_RATE_MS = 10 * 60 * 1000; // 10 min
 
@@ -110,6 +111,7 @@ export default class WebPlatform extends BasePlatform {
                     userId,
                     deviceId,
                     homeserver,
+                    databaseName: tabDatabaseName("matrix-react-sdk"),
                 });
             }
         } catch (e) {

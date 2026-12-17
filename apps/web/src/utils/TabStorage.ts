@@ -77,7 +77,8 @@ export interface TelematAccount {
     displayName: string;
 }
 
-const realStorage: Storage = window.localStorage;
+// The service worker, which reads the tabs' databases (StorageAccess), has no window: there's no tab to set up then.
+const realStorage: Storage = globalThis.window?.localStorage;
 let tab = "";
 
 /** The tab's storage: "" for the first tab, else the id of its own. */
@@ -257,7 +258,8 @@ function newNamespace(): string {
     const id = window.crypto.randomUUID().slice(0, 8);
     for (let i = 0; i < realStorage.length; i++) {
         const key = realStorage.key(i)!;
-        if (!key.startsWith(PREFIX) && !isSessionKey(key)) realStorage.setItem(prefixOf(id) + key, realStorage.getItem(key)!);
+        if (!key.startsWith(PREFIX) && !isSessionKey(key))
+            realStorage.setItem(prefixOf(id) + key, realStorage.getItem(key)!);
     }
     return id;
 }
