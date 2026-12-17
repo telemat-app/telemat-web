@@ -17,6 +17,7 @@ import {
     type UserStatus,
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
+import { isEqual } from "lodash";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -49,6 +50,7 @@ import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { getCustomSectionData, isDefaultSectionTag } from "../../stores/room-list-v3/section";
 import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
+import { type Community } from "../../telemat/communities";
 
 /**
  * View section type without `isSelected` field
@@ -59,6 +61,8 @@ interface RoomItemProps {
     room: Room;
     client: MatrixClient;
     roomListStore: RoomListStoreV3;
+    /** Unfolds or folds the community this item is the row of (Telemat). */
+    onToggleCommunity?: () => void;
 }
 
 /**
@@ -438,7 +442,26 @@ export class RoomListItemViewModel
         };
     }
 
+    /** Shows the row of a community, or a chat under an unfolded community, among the chats (Telemat). */
+    public setCommunity(community: Community | undefined, nested: boolean): void {
+        const telematCommunity = community && {
+            expanded: community.expanded,
+            chats: community.chats.length,
+            unreadChats: community.unreadChats,
+            // Its chats come newest first.
+            timestamp: community.chats[0] && lastActivityTime(community.chats[0]),
+        };
+        const current = this.snapshot.current;
+        if (current.telematNested === nested && isEqual(current.telematCommunity, telematCommunity)) return;
+        this.snapshot.merge({ telematCommunity, telematNested: nested });
+    }
+
     public onOpenRoom = (): void => {
+        // Telemat: a community's row unfolds its chats instead.
+        if (this.snapshot.current.telematCommunity) {
+            this.props.onToggleCommunity?.();
+            return;
+        }
         // Telemat: clicking the open chat again closes it, back to the home page, like Esc in Telegram.
         if (SDKContextClass.instance.roomViewStore.getRoomId() === this.props.room.roomId) {
             dispatcher.dispatch({ action: Action.ViewHomePage });

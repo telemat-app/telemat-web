@@ -204,3 +204,20 @@
 .lastItem {
     --padding-bottom: 0px;
 }
+
+/* Telemat: a community's row unfolds to its chats, which are indented under it */
+.chevron {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    color: var(--cpd-color-icon-secondary);
+    transition: transform 0.15s ease;
+}
+
+.chevronExpanded {
+    transform: rotate(180deg);
+}
+
+.nested {
+    padding-left: var(--cpd-space-6x);
+}

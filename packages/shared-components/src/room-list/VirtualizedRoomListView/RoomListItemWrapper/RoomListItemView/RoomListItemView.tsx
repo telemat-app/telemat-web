@@ -108,6 +108,13 @@ export interface RoomListItemViewSnapshot {
      * that assign a section (Favourited, Low priority and "Move to").
      */
     canChangeSection: boolean;
+    /**
+     * Telemat: the row of a community (a space inside the open one) among the chats, which unfolds to its chats, with
+     * how many chats it has and how many of them are unread, and when its newest chat was active.
+     */
+    telematCommunity?: { expanded: boolean; chats: number; unreadChats: number; timestamp?: string };
+    /** Telemat: a chat under an unfolded community, indented. */
+    telematNested?: boolean;
 }
 
 /**
@@ -237,43 +244,45 @@ export const RoomListItemView = memo(function RoomListItemView({
     // Generate a11y label from notification state and room name
     const a11yLabel = getA11yLabel(item.name, item.notification);
 
-    return (
-        <RoomListItemContextMenu vm={vm}>
-            <Flex
-                as="button"
-                ref={mergedRef}
-                className={classNames(styles.roomListItem, "mx_RoomListItemView", {
-                    [styles.keyboardActive]: keyboardActive,
-                    [styles.selected]: isSelected,
-                    [styles.bold]: item.isBold,
-                    [styles.firstItem]: isFirstItem,
-                    [styles.lastItem]: isLastItem,
-                    [styles.dragSource]: isDragSource,
-                    mx_RoomListItemView_selected: isSelected,
-                })}
-                gap="var(--cpd-space-3x)"
-                align="stretch"
-                type="button"
-                aria-label={a11yLabel}
-                onClick={vm.onOpenRoom}
-                onFocus={onItemFocus}
-                onBlur={onItemBlur}
-                // `mousemove` rather than `mouseenter`, which a list scrolling under a stationary
-                // cursor fires for every row it passes.
-                onMouseMove={onMouseMove}
-                onMouseLeave={onMouseLeave}
-                tabIndex={isFocused ? 0 : -1}
-                // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- only set when the role passed in props is option
-                aria-selected={props.role === "option" ? isSelected : undefined}
-                {...props}
-            >
-                <RoomListItemContent
-                    vm={vm}
-                    renderAvatar={renderAvatar}
-                    showHoverMenu={pointerOver || keyboardActive || openMenus > 0}
-                    onMenuOpenChange={onMenuOpenChange}
-                />
-            </Flex>
-        </RoomListItemContextMenu>
+    const row = (
+        <Flex
+            as="button"
+            ref={mergedRef}
+            className={classNames(styles.roomListItem, "mx_RoomListItemView", {
+                [styles.keyboardActive]: keyboardActive,
+                [styles.selected]: isSelected,
+                [styles.bold]: item.isBold,
+                [styles.firstItem]: isFirstItem,
+                [styles.lastItem]: isLastItem,
+                [styles.dragSource]: isDragSource,
+                [styles.nested]: item.telematNested,
+                mx_RoomListItemView_selected: isSelected,
+            })}
+            gap="var(--cpd-space-3x)"
+            align="stretch"
+            type="button"
+            aria-label={a11yLabel}
+            onClick={vm.onOpenRoom}
+            onFocus={onItemFocus}
+            onBlur={onItemBlur}
+            // `mousemove` rather than `mouseenter`, which a list scrolling under a stationary
+            // cursor fires for every row it passes.
+            onMouseMove={onMouseMove}
+            onMouseLeave={onMouseLeave}
+            tabIndex={isFocused ? 0 : -1}
+            // oxlint-disable-next-line jsx-a11y/role-supports-aria-props -- only set when the role passed in props is option
+            aria-selected={props.role === "option" ? isSelected : undefined}
+            aria-expanded={item.telematCommunity?.expanded}
+            {...props}
+        >
+            <RoomListItemContent
+                vm={vm}
+                renderAvatar={renderAvatar}
+                showHoverMenu={pointerOver || keyboardActive || openMenus > 0}
+                onMenuOpenChange={onMenuOpenChange}
+            />
+        </Flex>
     );
+    // Telemat: a community's row has no menu of a chat's.
+    return item.telematCommunity ? row : <RoomListItemContextMenu vm={vm}>{row}</RoomListItemContextMenu>;
 });

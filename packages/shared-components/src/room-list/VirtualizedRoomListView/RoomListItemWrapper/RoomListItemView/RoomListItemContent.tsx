@@ -8,6 +8,7 @@
 import React, { type JSX, memo, type ReactNode } from "react";
 import { Text, Tooltip } from "@vector-im/compound-web";
 import PinSolidIcon from "@vector-im/compound-design-tokens/assets/web/icons/pin-solid";
+import ChevronDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
 import classNames from "classnames";
 
 import { Flex } from "../../../../core/utils/Flex";
@@ -46,6 +47,25 @@ export const RoomListItemContent = memo(function RoomListItemContent({
     onMenuOpenChange,
 }: RoomListItemContentProps): JSX.Element {
     const item = useViewModel(vm);
+    // Telemat: a community's row shows how many chats it has and how many are unread, and when the newest was active.
+    const community = item.telematCommunity;
+    const timestamp = community ? community.timestamp : item.timestamp;
+    const preview = community ? (community.chats === 1 ? "1 chat" : `${community.chats} chats`) : item.messagePreview;
+    const notification = community
+        ? {
+              ...item.notification,
+              hasAnyNotificationOrActivity: community.unreadChats > 0,
+              isNotification: community.unreadChats > 0,
+              hasUnreadCount: community.unreadChats > 0,
+              count: community.unreadChats,
+              isMention: false,
+              isActivityNotification: false,
+              invited: false,
+              isUnsentMessage: false,
+              muted: false,
+              callType: undefined,
+          }
+        : item.notification;
 
     return (
         <Flex
@@ -70,35 +90,44 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                             </Tooltip>
                         )}
                     </div>
-                    {item.timestamp && (
+                    {timestamp && (
                         <span
                             className={classNames(styles.timestamp, {
-                                [styles.timestampUnread]: item.notification.hasUnreadCount && !item.notification.muted,
+                                [styles.timestampUnread]: notification.hasUnreadCount && !notification.muted,
                             })}
                             aria-hidden={true}
                         >
-                            {item.timestamp}
+                            {timestamp}
                         </span>
                     )}
                 </div>
                 <div className={styles.line}>
-                    <Text as="div" size="sm" className={styles.preview} title={item.messagePreview}>
-                        {item.messagePreview}
+                    <Text as="div" size="sm" className={styles.preview} title={preview}>
+                        {preview}
                     </Text>
-                    {!isDragging && showHoverMenu && (item.showMoreOptionsMenu || item.showNotificationMenu) && (
-                        <RoomListItemHoverMenu
-                            showMoreOptionsMenu={item.showMoreOptionsMenu}
-                            showNotificationMenu={item.showNotificationMenu}
-                            vm={vm}
-                            onMenuOpenChange={onMenuOpenChange}
-                        />
-                    )}
+                    {!community &&
+                        !isDragging &&
+                        showHoverMenu &&
+                        (item.showMoreOptionsMenu || item.showNotificationMenu) && (
+                            <RoomListItemHoverMenu
+                                showMoreOptionsMenu={item.showMoreOptionsMenu}
+                                showNotificationMenu={item.showNotificationMenu}
+                                vm={vm}
+                                onMenuOpenChange={onMenuOpenChange}
+                            />
+                        )}
                     {/* Telemat: a pinned (favourite) chat shows a pin, like in Telemat for Android */}
                     {item.isFavourite && <PinSolidIcon className={styles.pin} aria-hidden={true} />}
                     {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
                     <div className={styles.notificationDecoration} aria-hidden={true}>
-                        <NotificationDecoration {...item.notification} />
+                        <NotificationDecoration {...notification} />
                     </div>
+                    {community && (
+                        <ChevronDownIcon
+                            className={classNames(styles.chevron, { [styles.chevronExpanded]: community.expanded })}
+                            aria-hidden={true}
+                        />
+                    )}
                 </div>
             </div>
         </Flex>

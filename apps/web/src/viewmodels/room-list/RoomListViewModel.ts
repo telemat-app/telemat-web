@@ -27,6 +27,7 @@ import type RoomListStoreV3 from "../../stores/room-list-v3/RoomListStoreV3";
 import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stores/room-list-v3/RoomListStoreV3";
 import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
 import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
+import { Communities } from "../../telemat/communities";
 import {
     RoomNotificationStateStore,
     UPDATE_STATUS_INDICATOR,
@@ -255,8 +256,11 @@ export class RoomListViewModel
         // Restore the filter selection.
         const activeFilter = getPersistedFilter();
 
-        // Get initial rooms
-        const roomsResult = props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, false));
+        // Get initial rooms, with the communities among them (Telemat)
+        const communities = new Communities(props.spaceStore);
+        const roomsResult = communities.apply(
+            props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, false)),
+        );
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
 
         const filterIds = getVisibleFilterIds();
@@ -285,6 +289,7 @@ export class RoomListViewModel
         });
 
         this.activeFilter = activeFilter;
+        this.communities = communities;
         this.roomsResult = roomsResult;
         this.sections = sections;
 
@@ -433,6 +438,27 @@ export class RoomListViewModel
         return props.roomType === RoomType.Space ? undefined : props;
     }
 
+    /** The communities among the chats of the open space (Telemat). */
+    private communities: Communities;
+
+    /** The rooms of the open space, each community's chats folded into its row (Telemat). */
+    private sortedRooms(filterKeys?: FilterKey[]): RoomsResult {
+        const result = this.communities.apply(this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys));
+        // A community's row shows how many chats it has and how many are unread, which its chats change.
+        for (const [roomId, viewModel] of this.roomItemViewModels) {
+            if (viewModel instanceof RoomListItemViewModel) {
+                viewModel.setCommunity(this.communities.byId.get(roomId), this.communities.nested.has(roomId));
+            }
+        }
+        return result;
+    }
+
+    /** Unfolds a community's chats under it, or folds them again (Telemat). */
+    private toggleCommunity(spaceId: string): void {
+        this.communities.toggle(spaceId);
+        this.refilter();
+    }
+
     /** Whether the archived chats are shown instead of the others (Telemat). */
     public showArchived = false;
 
@@ -443,9 +469,7 @@ export class RoomListViewModel
     };
 
     private refilter(): void {
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(
-            filterKeysFor(this.activeFilter, this.showArchived),
-        );
+        this.roomsResult = this.sortedRooms(filterKeysFor(this.activeFilter, this.showArchived));
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData();
     }
@@ -469,7 +493,7 @@ export class RoomListViewModel
 
         // Update rooms result with new filter
         const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.sortedRooms(filterKeys);
 
         // Update roomsMap immediately before clearing VMs
         this.updateRoomsMap(this.roomsResult);
@@ -486,9 +510,7 @@ export class RoomListViewModel
         this.activeFilter = undefined;
         persistFilter(undefined);
         this.clearViewModels();
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(
-            filterKeysFor(undefined, this.showArchived),
-        );
+        this.roomsResult = this.sortedRooms(filterKeysFor(undefined, this.showArchived));
         this.updateRoomsMap(this.roomsResult);
         this.snapshot.merge({ filterIds: getVisibleFilterIds() });
         void this.updateRoomListData();
@@ -571,7 +593,9 @@ export class RoomListViewModel
                 room,
                 client: this.props.client,
                 roomListStore: this.props.roomListStore,
+                onToggleCommunity: () => this.toggleCommunity(roomId),
             });
+            viewModel.setCommunity(this.communities.byId.get(roomId), this.communities.nested.has(roomId));
 
             this.roomItemViewModels.set(roomId, viewModel);
         }
@@ -904,7 +928,7 @@ export class RoomListViewModel
         const oldSpaceId = this.roomsResult.spaceId;
 
         // Refresh room data from store
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.sortedRooms(filterKeys);
         const newSpaceId = this.roomsResult.spaceId;
 
         // Detect space change
@@ -1160,7 +1184,7 @@ export class RoomListViewModel
     public onSectionCreated = (tag: string): void => {
         // Refresh roomsResult so the new section lands in the same snapshot as the scroll-to.
         const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.sortedRooms(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, tag);
         this.showToast("section_created");
@@ -1207,7 +1231,7 @@ export class RoomListViewModel
         await this.props.roomListStore.reorderSection(sourceTag, targetTag);
         // Scroll to the section after it moved
         const filterKeys = filterKeysFor(this.activeFilter, this.showArchived);
-        this.roomsResult = this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys);
+        this.roomsResult = this.sortedRooms(filterKeys);
         this.updateRoomsMap(this.roomsResult);
         void this.updateRoomListData(false, null, sourceTag);
     };
