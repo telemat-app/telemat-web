@@ -25,8 +25,8 @@ const SEPARATOR = "|";
 const WORDS = /\b(rooms?|subspaces?|spaces?)\b/gi;
 // Placeholders and tags, e.g. %(roomName)s or <spaceLink>, are left alone.
 const PROTECTED = /(%\([^)]*\)s|<[^>]*>)/;
-// Making a room is making a group: people pick "New group" to get there.
-const GROUP_KEYS = /^(create_room\||action\|(new_room|create_a_room|create_room)$)/;
+// Making a room is making a group: people pick "New group" to get there. The "Rooms" filter leaves the groups.
+const GROUP_KEYS = /^(create_room\||action\|(new_room|create_a_room|create_room)$|room_list\|filters\|rooms$)/;
 // The space bar, not a Matrix space.
 const SKIP_KEYS = /^keyboard\|space$/;
 const QUANTITIES = new Set(["zero", "one", "two", "few", "many", "other"]);

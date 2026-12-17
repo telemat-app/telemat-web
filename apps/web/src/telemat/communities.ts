@@ -37,13 +37,24 @@ export class Communities {
         if (!this.expanded.delete(spaceId)) this.expanded.add(spaceId);
     }
 
-    /** The list with each community's chats folded into its row. */
-    public apply(result: RoomsResult): RoomsResult {
+    /**
+     * The list with each community's chats folded into its row, or, with a community picked in the filters
+     * ({@link onlyCommunityId}), only its chats.
+     */
+    public apply(result: RoomsResult, onlyCommunityId?: string): RoomsResult {
         this.byId = new Map();
         this.nested = new Set();
         // Meta spaces (Home, Matrix, Bots) aren't rooms and have no communities.
         const spaces = result.spaceId.startsWith("!") ? this.spaceStore.getChildSpaces(result.spaceId) : [];
         if (!spaces.length) return result;
+        if (onlyCommunityId && spaces.some((space) => space.roomId === onlyCommunityId)) {
+            const inIt = this.spaceStore.getSpaceFilteredRoomIds(onlyCommunityId);
+            const sections = result.sections.map((section) => ({
+                ...section,
+                rooms: section.rooms.filter((room) => inIt.has(room.roomId)),
+            }));
+            return { ...result, sections };
+        }
 
         const communityOf = new Map<string, Room>();
         for (const space of spaces) {

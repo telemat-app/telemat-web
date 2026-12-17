@@ -618,7 +618,7 @@
         "en": "Failed to remove tag %(tagName)s from chat"
     },
     "room_list|filters|rooms": {
-        "en": "Chats"
+        "en": "Groups"
     },
     "room_list|list_title": {
         "en": "Chat list"

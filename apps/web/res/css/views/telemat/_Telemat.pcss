@@ -965,3 +965,17 @@ Please see LICENSE files in the repository root for full details.
     opacity: 0.5;
     cursor: default;
 }
+
+/* The filters from the chat list header's filter button: unread, people... and the tab's communities. */
+.mx_TelematChatFilters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
+}
+
+.mx_TelematChatFilters_community {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+}

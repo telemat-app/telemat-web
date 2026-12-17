@@ -28,6 +28,7 @@ import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stor
 import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
 import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import { Communities } from "../../telemat/communities";
+import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
 import {
     RoomNotificationStateStore,
     UPDATE_STATUS_INDICATOR,
@@ -253,13 +254,14 @@ export class RoomListViewModel
     public constructor(props: RoomListViewModelProps) {
         const activeSpace = props.spaceStore.activeSpaceRoom;
 
-        // Restore the filter selection.
-        const activeFilter = getPersistedFilter();
+        // Restore the filter selection: Telemat's, from the header's filter button.
+        const activeFilter = chatFilters.filter ?? getPersistedFilter();
 
         // Get initial rooms, with the communities among them (Telemat)
         const communities = new Communities(props.spaceStore);
         const roomsResult = communities.apply(
             props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, false)),
+            chatFilters.communityId,
         );
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
 
@@ -298,6 +300,9 @@ export class RoomListViewModel
 
         // Subscribe to room list updates
         this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsUpdate, this.onListsUpdate);
+
+        // Telemat's filters, from the header's filter button.
+        this.disposables.trackListener(chatFilters, CHAT_FILTERS_UPDATE_EVENT, this.onChatFiltersUpdate);
 
         // Subscribe to room list loaded
         this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsLoaded, this.onListsLoaded);
@@ -443,7 +448,10 @@ export class RoomListViewModel
 
     /** The rooms of the open space, each community's chats folded into its row (Telemat). */
     private sortedRooms(filterKeys?: FilterKey[]): RoomsResult {
-        const result = this.communities.apply(this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys));
+        const result = this.communities.apply(
+            this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys),
+            chatFilters.communityId,
+        );
         // A community's row shows how many chats it has and how many are unread, which its chats change.
         for (const [roomId, viewModel] of this.roomItemViewModels) {
             if (viewModel instanceof RoomListItemViewModel) {
@@ -467,6 +475,16 @@ export class RoomListViewModel
         this.showArchived = showArchived;
         this.refilter();
     };
+
+    private readonly onChatFiltersUpdate = (): void => {
+        if (chatFilters.filter === this.activeFilter && chatFilters.communityId === this.communityId) return;
+        this.activeFilter = chatFilters.filter;
+        this.communityId = chatFilters.communityId;
+        this.refilter();
+    };
+
+    /** The community picked in the filters, whose chats alone are listed (Telemat). */
+    private communityId = chatFilters.communityId;
 
     private refilter(): void {
         this.roomsResult = this.sortedRooms(filterKeysFor(this.activeFilter, this.showArchived));

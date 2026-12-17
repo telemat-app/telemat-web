@@ -35,6 +35,7 @@ import { createRoom, hasCreateRoomRights } from "./utils";
 import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
 import { UIComponent } from "../../settings/UIFeature";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
+import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
 
 export interface Props {
     /**
@@ -102,7 +103,18 @@ export class RoomListHeaderViewModel
             "releaseAnnouncementChanged",
             this.onReleaseAnnouncementChanged,
         );
+
+        // Telemat's filter button.
+        this.disposables.trackListener(chatFilters, CHAT_FILTERS_UPDATE_EVENT, this.onChatFiltersUpdate);
     }
+
+    private readonly onChatFiltersUpdate = (): void => {
+        this.snapshot.merge({ telematFilters: telematFiltersState() });
+    };
+
+    public toggleTelematFilters = (): void => {
+        chatFilters.toggleOpen();
+    };
 
     /**
      * Handles space change events.
@@ -298,8 +310,15 @@ function getInitialSnapshot(spaceStore: SpaceStore, matrixClient: MatrixClient):
     return {
         activeSortOption,
         isMessagePreviewEnabled,
+        telematFilters: telematFiltersState(),
         ...computeHeaderSpaceState(spaceStore, matrixClient),
     };
+}
+
+/** The state of Telemat's filter button. */
+function telematFiltersState(): RoomListHeaderViewSnapshot["telematFilters"] {
+    if (chatFilters.isFiltering) return "filtering";
+    return chatFilters.open ? "open" : "closed";
 }
 
 /**

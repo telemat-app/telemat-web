@@ -7,7 +7,12 @@
 
 import React, { type JSX } from "react";
 import { IconButton, H1 } from "@vector-im/compound-web";
-import { CollapseAllIcon, ExpandAllIcon, ChatIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import {
+    CollapseAllIcon,
+    ExpandAllIcon,
+    ChatIcon,
+    FilterIcon,
+} from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { type ViewModel, useViewModel } from "../../core/viewmodel";
 import { Flex } from "../../core/utils/Flex";
@@ -77,6 +82,11 @@ export interface RoomListHeaderViewSnapshot {
      *  Whether to display the section release announcement
      */
     displaySectionReleaseAnnouncement: boolean;
+    /**
+     * Telemat: the filter button, which opens the filters ("open") and is highlighted while one is on ("filtering").
+     * If undefined, no button is shown.
+     */
+    telematFilters?: "closed" | "open" | "filtering";
 }
 
 export interface RoomListHeaderViewActions {
@@ -128,6 +138,10 @@ export interface RoomListHeaderViewActions {
      * Close the section release announcement
      */
     closeSectionReleaseAnnouncement: () => void;
+    /**
+     * Telemat: show or hide the filters.
+     */
+    toggleTelematFilters?: () => void;
 }
 
 /**
@@ -161,6 +175,7 @@ export function RoomListHeaderView({ vm }: Readonly<RoomListHeaderViewProps>): J
         canStartChat,
         canCreateRoom,
         canCreateVideoRoom,
+        telematFilters,
     } = useViewModel(vm);
     // Without any other option, the compose menu is replaced by a single start chat button
     const canOnlyStartChat = !areSectionsEnabled && !canCreateRoom && !canCreateVideoRoom && canStartChat;
@@ -182,6 +197,28 @@ export function RoomListHeaderView({ vm }: Readonly<RoomListHeaderViewProps>): J
                     {displaySpaceMenu && <SpaceMenuView vm={vm} />}
                 </Flex>
                 <Flex align="center" gap="var(--cpd-space-2x)">
+                    {telematFilters && (
+                        <IconButton
+                            size="28px"
+                            style={
+                                telematFilters === "filtering"
+                                    ? { padding: "4px", background: "var(--cpd-color-bg-action-primary-rest)" }
+                                    : { padding: "4px" }
+                            }
+                            aria-expanded={telematFilters !== "closed"}
+                            onClick={() => vm.toggleTelematFilters?.()}
+                            tooltip={_t("room_list|primary_filters")}
+                        >
+                            <FilterIcon
+                                color={
+                                    telematFilters === "filtering"
+                                        ? "var(--cpd-color-icon-on-solid-primary)"
+                                        : "var(--cpd-color-icon-secondary)"
+                                }
+                                aria-hidden
+                            />
+                        </IconButton>
+                    )}
                     <OptionMenuView vm={vm} />
                     {areSectionsEnabled && collapseSections && (
                         <IconButton

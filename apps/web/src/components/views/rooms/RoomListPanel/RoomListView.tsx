@@ -22,6 +22,7 @@ import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListView
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats } from "./ArchivedChats";
 import { AccountChips } from "./AccountChips";
+import { ChatFilters } from "./ChatFilters";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { MetaSpace, UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 import { mediaFromMxc } from "../../../../customisations/Media";
@@ -54,23 +55,26 @@ export function RoomListView(): JSX.Element {
     );
 
     // Render avatar for each room - memoized to prevent re-renders
-    const renderAvatar = useCallback((room: SharedRoom): ReactNode => {
-        // Telemat: a larger avatar without the presence ring, like Telemat for Android.
-        if (room instanceof Room) {
-            const logo = showNetworkBadges ? networkLogo(room) : null;
-            const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
-            return (
-                <span className="mx_TelematAvatar">
-                    <RoomAvatar size="44px" room={room} />
-                    {logo && <img className="mx_TelematAvatar_network" src={logo} alt="" />}
-                    {account && <span className="mx_TelematAvatar_account">{account}</span>}
-                </span>
-            );
-        }
-        // A preview item has no `Room`, only the data needed for its avatar
-        if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
-        return null;
-    }, [showNetworkBadges, sdkContext.spaceStore]);
+    const renderAvatar = useCallback(
+        (room: SharedRoom): ReactNode => {
+            // Telemat: a larger avatar without the presence ring, like Telemat for Android.
+            if (room instanceof Room) {
+                const logo = showNetworkBadges ? networkLogo(room) : null;
+                const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
+                return (
+                    <span className="mx_TelematAvatar">
+                        <RoomAvatar size="44px" room={room} />
+                        {logo && <img className="mx_TelematAvatar_network" src={logo} alt="" />}
+                        {account && <span className="mx_TelematAvatar_account">{account}</span>}
+                    </span>
+                );
+            }
+            // A preview item has no `Room`, only the data needed for its avatar
+            if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
+            return null;
+        },
+        [showNetworkBadges, sdkContext.spaceStore],
+    );
 
     // Handle keyboard navigation for landmarks
     const onKeyDown = useCallback((ev: React.KeyboardEvent) => {
@@ -97,6 +101,7 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
+            <ChatFilters />
             <AccountChips />
             <ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />
             <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
@@ -106,7 +111,8 @@ export function RoomListView(): JSX.Element {
 
 /** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
 function networkLogo(room: Room): string | null {
-    const bridge = room.currentState.getStateEvents("m.bridge")[0] ?? room.currentState.getStateEvents("uk.half-shot.bridge")[0];
+    const bridge =
+        room.currentState.getStateEvents("m.bridge")[0] ?? room.currentState.getStateEvents("uk.half-shot.bridge")[0];
     const avatarUrl = bridge?.getContent()?.protocol?.avatar_url;
     return typeof avatarUrl === "string" ? mediaFromMxc(avatarUrl).getSquareThumbnailHttp(32) : null;
 }
