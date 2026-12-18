@@ -59,8 +59,17 @@ export function htmlSerializeIfNeeded(
         return escapeHtml(textSerialize(model)).replace(/\n/g, "<br/>");
     }
 
-    const md = mdSerialize(model);
+    const md = withSpoilers(mdSerialize(model));
     return htmlSerializeFromMdIfNeeded(md, { forceHTML });
+}
+
+/** Telemat: Telegram's spoilers, `||text||`, as Matrix's, outside code. */
+function withSpoilers(md: string): string {
+    if (!md.includes("||")) return md;
+    return md
+        .split(/(`[^`]*`)/)
+        .map((chunk, i) => (i % 2 === 1 ? chunk : chunk.replace(/\|\|(.+?)\|\|/g, "<span data-mx-spoiler>$1</span>")))
+        .join("");
 }
 
 export function htmlSerializeFromMdIfNeeded(md: string, { forceHTML = false } = {}): string | undefined {

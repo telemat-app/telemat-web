@@ -42,6 +42,12 @@ export function formatRange(range: Range, action: Formatting): void {
         case Formatting.Italics:
             toggleInlineFormat(range, "*");
             break;
+        case Formatting.Underline:
+            toggleInlineFormat(range, "<u>", "</u>");
+            break;
+        case Formatting.Spoiler:
+            toggleInlineFormat(range, "||");
+            break;
         case Formatting.Strikethrough:
             toggleInlineFormat(range, "<del>", "</del>");
             break;

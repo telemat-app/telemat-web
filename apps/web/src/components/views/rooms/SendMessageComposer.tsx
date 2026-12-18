@@ -13,6 +13,7 @@ import React, {
     type RefAttributes,
     type ReactElement,
 } from "react";
+import { CollapseIcon, ExpandIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import {
     type MatrixEvent,
     type IEventRelation,
@@ -91,7 +92,8 @@ export function createMessageContent(
     }
     model = unescapeMessage(model);
 
-    const body = textSerialize(model);
+    // Telemat: the plain body without the underline's tags, which only the HTML needs.
+    const body = textSerialize(model).replace(/<\/?u>/g, "");
 
     const content: RoomMessageEventContent = {
         msgtype: isEmote ? MsgType.Emote : MsgType.Text,
@@ -153,7 +155,16 @@ interface ISendMessageActionProps {
     urlPreviewSnapshot: MessageComposerUrlPreviewSnapshot | undefined;
 }
 
-export class SendMessageComposer extends React.Component<ISendMessageComposerProps> {
+interface ISendMessageComposerState {
+    /** Telemat: the text is longer than the box shows, so it can be opened bigger, like Telegram's. */
+    overflowing: boolean;
+    expanded: boolean;
+}
+
+export class SendMessageComposer extends React.Component<ISendMessageComposerProps, ISendMessageComposerState> {
+    public state: ISendMessageComposerState = { overflowing: false, expanded: false };
+    private rootRef = createRef<HTMLDivElement>();
+
     public static contextType = RoomContext;
     declare public context: React.ContextType<typeof RoomContext>;
 
@@ -723,6 +734,26 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
         this.props.onChange?.(this.model);
         if (!this.isThreadComposer) draftSync.publish(this.props.room.roomId, textSerialize(this.model));
+        this.measureOverflow();
+    };
+
+    private measureOverflow(): void {
+        const input = this.rootRef.current?.querySelector<HTMLElement>(".mx_BasicMessageComposer_input");
+        if (!input) return;
+        const overflowing = input.scrollHeight > input.clientHeight + 4;
+        // An emptied box closes again.
+        const expanded = this.state.expanded && !this.model.isEmpty;
+        if (overflowing !== this.state.overflowing || expanded !== this.state.expanded) {
+            this.setState({ overflowing, expanded });
+        }
+    }
+
+    private toggleExpanded = (ev: React.MouseEvent): void => {
+        ev.stopPropagation();
+        this.setState({ expanded: !this.state.expanded }, () => {
+            this.editorRef.current?.focus();
+            this.measureOverflow();
+        });
     };
 
     private focusComposer = (): void => {
@@ -733,7 +764,23 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         const threadId =
             this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id : undefined;
         return (
-            <div className="mx_SendMessageComposer" onClick={this.focusComposer} onKeyDown={this.onKeyDown}>
+            <div
+                ref={this.rootRef}
+                className={"mx_SendMessageComposer" + (this.state.expanded ? " mx_SendMessageComposer_expanded" : "")}
+                onClick={this.focusComposer}
+                onKeyDown={this.onKeyDown}
+            >
+                {(this.state.overflowing || this.state.expanded) && (
+                    <button
+                        type="button"
+                        className="mx_SendMessageComposer_expand"
+                        aria-label={this.state.expanded ? "Make the text box smaller" : "Make the text box bigger"}
+                        title={this.state.expanded ? "Smaller" : "Bigger"}
+                        onClick={this.toggleExpanded}
+                    >
+                        {this.state.expanded ? <CollapseIcon /> : <ExpandIcon />}
+                    </button>
+                )}
                 <BasicMessageComposer
                     onChange={this.onChange}
                     ref={this.editorRef}

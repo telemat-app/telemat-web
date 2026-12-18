@@ -1136,3 +1136,40 @@ Please see LICENSE files in the repository root for full details.
     height: 12px;
     border-width: 1px;
 }
+
+/* The composer opened bigger for a long text, like Telegram's, and its button. */
+.mx_SendMessageComposer {
+    position: relative;
+}
+
+.mx_SendMessageComposer.mx_SendMessageComposer_expanded .mx_BasicMessageComposer .mx_BasicMessageComposer_input {
+    min-height: 60vh;
+    max-height: 70vh;
+}
+
+.mx_SendMessageComposer_expand {
+    position: absolute;
+    top: 2px;
+    right: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-icon-secondary);
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+    }
+
+    &:hover {
+        color: var(--cpd-color-icon-primary);
+        background: var(--cpd-color-bg-subtle-secondary);
+    }
+}

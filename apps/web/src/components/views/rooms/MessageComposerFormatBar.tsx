@@ -9,6 +9,8 @@ Please see LICENSE files in the repository root for full details.
 import React, { createRef, type JSX } from "react";
 import classNames from "classnames";
 import {
+    UnderlineIcon,
+    VisibilityOffIcon,
     BoldIcon,
     ItalicIcon,
     StrikethroughIcon,
@@ -25,6 +27,9 @@ export enum Formatting {
     Bold = "bold",
     Italics = "italics",
     Strikethrough = "strikethrough",
+    // Telemat: Telegram's underline and spoiler.
+    Underline = "underline",
+    Spoiler = "spoiler",
     Code = "code",
     Quote = "quote",
     InsertLink = "insert_link",
@@ -72,9 +77,21 @@ export default class MessageComposerFormatBar extends React.PureComponent<IProps
                     shortcut={this.props.shortcuts.italics}
                 />
                 <FormatButton
+                    label="Underline"
+                    onClick={() => this.props.onAction(Formatting.Underline)}
+                    icon={<UnderlineIcon />}
+                    shortcut={this.props.shortcuts.underline}
+                />
+                <FormatButton
                     label={_t("composer|format_strikethrough")}
                     onClick={() => this.props.onAction(Formatting.Strikethrough)}
                     icon={<StrikethroughIcon />}
+                />
+                <FormatButton
+                    label="Spoiler"
+                    onClick={() => this.props.onAction(Formatting.Spoiler)}
+                    icon={<VisibilityOffIcon />}
+                    shortcut={this.props.shortcuts.spoiler}
                 />
                 <FormatButton
                     label={_t("composer|format_code_block")}

@@ -57,7 +57,7 @@ export function createEditContent(
     if (isEmote) {
         model = stripEmoteCommand(model);
     }
-    const body = textSerialize(model);
+    const body = textSerialize(model).replace(/<\/?u>/g, "");
 
     const newContent: RoomMessageEventContent = {
         msgtype: isEmote ? MsgType.Emote : MsgType.Text,

@@ -577,6 +577,23 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
             return;
         }
 
+        // Telemat: Telegram's shortcuts for underline (Ctrl+U) and spoiler (Ctrl+Shift+P).
+        if ((event.ctrlKey || event.metaKey) && !event.altKey) {
+            const key = event.key.toLowerCase();
+            const format =
+                key === "u" && !event.shiftKey
+                    ? Formatting.Underline
+                    : key === "p" && event.shiftKey
+                      ? Formatting.Spoiler
+                      : null;
+            if (format) {
+                this.onFormatAction(format);
+                event.preventDefault();
+                event.stopPropagation();
+                return;
+            }
+        }
+
         const action = getKeyBindingsManager().getMessageComposerAction(event);
         switch (action) {
             case KeyBindingAction.FormatBold:
@@ -836,6 +853,8 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
             [Formatting.Bold]: ctrlShortcutLabel("B"),
             [Formatting.Italics]: ctrlShortcutLabel("I"),
             [Formatting.Code]: ctrlShortcutLabel("E"),
+            [Formatting.Underline]: ctrlShortcutLabel("U"),
+            [Formatting.Spoiler]: ctrlShortcutLabel("P", true),
             [Formatting.Quote]: ctrlShortcutLabel(">", true),
             [Formatting.InsertLink]: ctrlShortcutLabel("L", true),
         };

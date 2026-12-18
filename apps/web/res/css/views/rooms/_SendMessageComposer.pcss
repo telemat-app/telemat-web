@@ -36,7 +36,8 @@ Please see LICENSE files in the repository root for full details.
             /* of the composer. The parent needs to be a flex container for this to work. */
             margin: auto 0;
             /* max-height at this level so autocomplete doesn't get scrolled too */
-            max-height: 140px;
+            /* Telemat: room for a longer text, like Telegram's; bigger still with the expand button. */
+            max-height: min(35vh, 320px);
             overflow-y: auto;
         }
     }
