@@ -155,8 +155,11 @@ interface ISendMessageActionProps {
     urlPreviewSnapshot: MessageComposerUrlPreviewSnapshot | undefined;
 }
 
+// The height of about six lines of text, from which the composer can be opened bigger.
+const LONG_TEXT_HEIGHT_PX = 6 * 18 + 6;
+
 interface ISendMessageComposerState {
-    /** Telemat: the text is longer than the box shows, so it can be opened bigger, like Telegram's. */
+    /** Telemat: the text is long, so the box can be opened bigger, like Telegram's. */
     overflowing: boolean;
     expanded: boolean;
 }
@@ -734,13 +737,14 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
         this.props.onChange?.(this.model);
         if (!this.isThreadComposer) draftSync.publish(this.props.room.roomId, textSerialize(this.model));
-        this.measureOverflow();
+        requestAnimationFrame(() => this.measureOverflow());
     };
 
     private measureOverflow(): void {
         const input = this.rootRef.current?.querySelector<HTMLElement>(".mx_BasicMessageComposer_input");
         if (!input) return;
-        const overflowing = input.scrollHeight > input.clientHeight + 4;
+        // From about six lines, like Telegram's, before the box starts to scroll.
+        const overflowing = input.scrollHeight > LONG_TEXT_HEIGHT_PX || input.scrollHeight > input.clientHeight + 4;
         // An emptied box closes again.
         const expanded = this.state.expanded && !this.model.isEmpty;
         if (overflowing !== this.state.overflowing || expanded !== this.state.expanded) {
