@@ -44,6 +44,7 @@ import PosthogTrackers from "../../PosthogTrackers";
 import { DecryptionFailureTracker } from "../../DecryptionFailureTracker";
 import { type IMatrixClientCreds } from "../../utils/createMatrixClient";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
+import { draftSync } from "../../telemat/draftSync";
 import PlatformPeg from "../../PlatformPeg";
 import SdkConfig, { type ConfigOptions } from "../../SdkConfig";
 import dis from "../../dispatcher/dispatcher";
@@ -1933,6 +1934,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
      * @private
      */
     private async onClientStarted(): Promise<void> {
+        // Telemat: drafts kept the same on the user's other devices and tabs.
+        draftSync.start(MatrixClientPeg.safeGet());
+
         const cli = MatrixClientPeg.safeGet();
 
         const crypto = cli.getCrypto();

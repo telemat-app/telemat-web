@@ -48,6 +48,7 @@ import { Action } from "../../../dispatcher/actions";
 import { containsEmoji } from "../../../effects/utils";
 import { CHAT_EFFECTS } from "../../../effects";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
+import { DRAFT_UPDATE_EVENT, draftParts, draftSync, type RemoteDraft } from "../../../telemat/draftSync";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import SettingsStore from "../../../settings/SettingsStore";
 import { type ActionPayload } from "../../../dispatcher/payloads";
@@ -193,7 +194,25 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         if (parts) {
             this.model.reset(parts);
         }
+
+        // Telemat: the draft kept the same on the user's other devices and tabs.
+        if (!this.isThreadComposer) {
+            draftSync.noteText(this.props.room.roomId, textSerialize(this.model));
+            draftSync.on(DRAFT_UPDATE_EVENT, this.onRemoteDraft);
+        }
     }
+
+    private get isThreadComposer(): boolean {
+        return this.props.relation?.rel_type === THREAD_RELATION_TYPE.name;
+    }
+
+    /** A draft from another device: taken only over what came from there before, or nothing, not what's typed here. */
+    private onRemoteDraft = ({ roomId, previousText, text }: RemoteDraft): void => {
+        if (roomId !== this.props.room.roomId || this.isThreadComposer) return;
+        const current = textSerialize(this.model);
+        if (current.trim() && current !== previousText) return;
+        this.model.reset(draftParts(text) as SerializedPart[]);
+    };
 
     public componentDidUpdate(prevProps: ISendMessageComposerProps): void {
         const replyingToThread = this.props.relation?.key === THREAD_RELATION_TYPE.name;
@@ -362,7 +381,12 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         const model = this.model;
         if (model.isEmpty) return;
         const replyToEvent = this.props.replyToEvent;
-        const content = createMessageContent(this.props.mxClient.getSafeUserId(), model, replyToEvent, this.props.relation);
+        const content = createMessageContent(
+            this.props.mxClient.getSafeUserId(),
+            model,
+            replyToEvent,
+            this.props.relation,
+        );
         if (!content.body.trim()) return;
         const threadId =
             this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id! : null;
@@ -547,6 +571,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     }
 
     public componentWillUnmount(): void {
+        draftSync.off(DRAFT_UPDATE_EVENT, this.onRemoteDraft);
         dis.unregister(this.dispatcherRef);
         window.removeEventListener("beforeunload", this.saveStoredEditorState);
         this.saveStoredEditorState();
@@ -697,6 +722,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         }
 
         this.props.onChange?.(this.model);
+        if (!this.isThreadComposer) draftSync.publish(this.props.room.roomId, textSerialize(this.model));
     };
 
     private focusComposer = (): void => {
