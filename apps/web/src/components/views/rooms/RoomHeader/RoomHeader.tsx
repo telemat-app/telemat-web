@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { nativeChatLink, roomSubtitle } from "../../../../telemat/nativeChats";
 import { useTopic } from "../../../../hooks/room/useTopic";
-import React, { type JSX, useCallback, useContext, useState } from "react";
+import React, { type JSX, useCallback, useContext, useRef, useState } from "react";
 import { Text, Button, IconButton, Menu, MenuItem, Tooltip } from "@vector-im/compound-web";
 import VideoCallIcon from "@vector-im/compound-design-tokens/assets/web/icons/video-call-solid";
 import VoiceCallIcon from "@vector-im/compound-design-tokens/assets/web/icons/voice-call-solid";
@@ -147,20 +147,54 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
 
     const [videoMenuOpen, setVideoMenuOpen] = useState(false);
 
+    // Telemat: a click places the call the first way (Element Call), like the other apps do; the other ways, such
+    // as a legacy call for apps without Element Call, are in the menu that a right-click or long-press opens.
+    const videoMenuAsked = useRef(false);
     const onVideoOpenChange = useCallback(
         (newOpen: boolean) => {
-            if (!videoCallDisabledReason) setVideoMenuOpen(newOpen);
+            if (videoCallDisabledReason) return;
+            if (newOpen && !videoMenuAsked.current) {
+                void videoCallClick(undefined, callOptions[0]);
+                return;
+            }
+            videoMenuAsked.current = false;
+            setVideoMenuOpen(newOpen);
         },
-        [videoCallDisabledReason],
+        [videoCallDisabledReason, videoCallClick, callOptions],
+    );
+    const onVideoContextMenu = useCallback(
+        (ev: React.MouseEvent) => {
+            ev.preventDefault();
+            videoMenuAsked.current = true;
+            onVideoOpenChange(true);
+        },
+        [onVideoOpenChange],
     );
 
     const [voiceMenuOpen, setVoiceMenuOpen] = useState(false);
 
+    // Telemat: a click places the call the first way (Element Call), like the other apps do; the other ways, such
+    // as a legacy call for apps without Element Call, are in the menu that a right-click or long-press opens.
+    const voiceMenuAsked = useRef(false);
     const onVoiceOpenChange = useCallback(
         (newOpen: boolean) => {
-            if (!voiceCallDisabledReason) setVoiceMenuOpen(newOpen);
+            if (voiceCallDisabledReason) return;
+            if (newOpen && !voiceMenuAsked.current) {
+                void voiceCallClick(undefined, callOptions[0]);
+                return;
+            }
+            voiceMenuAsked.current = false;
+            setVoiceMenuOpen(newOpen);
         },
-        [voiceCallDisabledReason],
+        [voiceCallDisabledReason, voiceCallClick, callOptions],
+    );
+    const onVoiceContextMenu = useCallback(
+        (ev: React.MouseEvent) => {
+            ev.preventDefault();
+            voiceMenuAsked.current = true;
+            onVoiceOpenChange(true);
+        },
+        [onVoiceOpenChange],
     );
 
     const startVideoCallButton = (
@@ -174,7 +208,8 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
                     trigger={
                         <IconButton
                             disabled={!!videoCallDisabledReason}
-                            tooltip={videoCallDisabledReason ?? _t("voip|video_call")}
+                            tooltip={videoCallDisabledReason ?? `${_t("voip|video_call")} (right-click for other ways)`}
+                            onContextMenu={onVideoContextMenu}
                         >
                             <VideoCallIcon />
                         </IconButton>
@@ -223,7 +258,8 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
                     trigger={
                         <IconButton
                             disabled={!!voiceCallDisabledReason}
-                            tooltip={voiceCallDisabledReason ?? _t("voip|voice_call")}
+                            tooltip={voiceCallDisabledReason ?? `${_t("voip|voice_call")} (right-click for other ways)`}
+                            onContextMenu={onVoiceContextMenu}
                         >
                             <VoiceCallIcon />
                         </IconButton>
