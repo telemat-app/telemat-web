@@ -51,6 +51,7 @@ import { getCustomSectionData, isDefaultSectionTag } from "../../stores/room-lis
 import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
+import { typingText, watchTyping } from "../../telemat/typing";
 
 /**
  * View section type without `isSelected` field
@@ -117,6 +118,11 @@ export class RoomListItemViewModel
             EchoChamber.forRoom(props.room),
             PROPERTY_UPDATED,
             this.onEchoChamberPropertyUpdated,
+        );
+
+        // Telemat: "typing…" in place of the last message while someone types, like Telegram.
+        this.disposables.track(
+            watchTyping(props.client, props.room.roomId, () => void this.loadAndSetMessagePreview()),
         );
 
         // Subscribe to message preview changes for this specific room
@@ -295,6 +301,9 @@ export class RoomListItemViewModel
         if (!shouldShowMessagePreview) {
             return undefined;
         }
+
+        const typing = typingText(this.props.room);
+        if (typing) return typing;
 
         const messagePreviewTag = this.getMessagePreviewTag();
         const preview = await MessagePreviewStore.instance.getPreviewForRoom(this.props.room, messagePreviewTag);
