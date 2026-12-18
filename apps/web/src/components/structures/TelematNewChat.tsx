@@ -50,6 +50,9 @@ function searchable(text: string): string {
 }
 
 /** Whether every typed word is in the name, also inside a word, whatever the case and the accents. */
+/** A full Matrix user ID, like @someone:example.org. */
+const MATRIX_ID = /^@[^:\s]+:[^\s]+$/;
+
 export function matchesQuery(name: string, query: string): boolean {
     const target = searchable(name);
     return searchable(query)
@@ -362,9 +365,22 @@ function PeoplePicker({
             .map(fromContact)
             .filter((p) => !known.has(p.key));
         const seen = new Set([...known, ...matching.map((p) => p.key)]);
-        return [...chats, ...matching, ...found.filter((p) => !seen.has(p.key))];
+        const results = [...chats, ...matching, ...found.filter((p) => !seen.has(p.key))];
+        // A full Matrix ID: the directory leaves out people it doesn't know, so offer it directly. The user's own ID is
+        // the Saved messages button below.
+        if (!isBridged && MATRIX_ID.test(term) && term !== client.getUserId() && !results.some((p) => p.key === term)) {
+            results.unshift({
+                key: term,
+                name: term,
+                detail: "Start a chat",
+                open: async () =>
+                    DMRoomMap.shared().getDMRoomsForUserId(term)[0] ??
+                    startDmOnFirstMessage(client, [new DirectoryMember({ user_id: term })]),
+            });
+        }
+        return results;
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [contacts, found, query, privateChats, allChats, network.bridge]);
+    }, [contacts, found, query, privateChats, allChats, network.bridge, client]);
 
     const open = (person: Person): void => {
         setBusy(true);
@@ -401,6 +417,13 @@ function PeoplePicker({
                 autoFocus
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key !== "Enter" || !typed) return;
+                    if (typed === client.getUserId()) {
+                        void openSavedMessages(client);
+                        onOpened?.();
+                    } else if (people[0]) open(people[0]);
+                }}
                 placeholder={placeholder}
                 disabled={busy}
             />
