@@ -5,12 +5,18 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX } from "react";
+import { ChatFilter } from "@vector-im/compound-web";
 
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import { useAccountData } from "../../../hooks/useAccountData";
 import ToggleSwitch from "../elements/ToggleSwitch";
 import { SettingsSubsection } from "./shared/SettingsSubsection";
-import { setServerTranscription, setTelematSetting, type TelematSettings } from "../../../telemat/settings";
+import {
+    setServerTranscription,
+    setTelematSetting,
+    type TelematSettings,
+    TRANSCRIPTION_LANGUAGES,
+} from "../../../telemat/settings";
 import { askServerTranscription } from "../../../telemat/transcriptionConsent";
 
 /** Settings → Preferences: whether audio may go to the server's speech-to-text, and texts after voice messages. */
@@ -55,6 +61,52 @@ export function TelematTranscriptionSettings(): JSX.Element {
                     }}
                 />
             </div>
+            <LanguageChoice
+                title="Languages you speak"
+                description="Voice messages are written in the likeliest of these. None picked: any language."
+                picked={settings.transcription_languages ?? []}
+                onChange={(codes) => void setTelematSetting("transcription_languages", codes)}
+            />
+            <LanguageChoice
+                title="Never written as"
+                description="E.g. Russian, so Ukrainian speech isn't written in Russian. Texts made before stay as they are."
+                picked={settings.transcription_excluded ?? []}
+                onChange={(codes) => void setTelematSetting("transcription_excluded", codes)}
+            />
         </SettingsSubsection>
+    );
+}
+
+/** Languages to pick for transcription, as chips. */
+function LanguageChoice({
+    title,
+    description,
+    picked,
+    onChange,
+}: {
+    title: string;
+    description: string;
+    picked: string[];
+    onChange: (codes: string[]) => void;
+}): JSX.Element {
+    return (
+        <div className="mx_TelematTranscriptionSettings_languages">
+            <b>{title}</b>
+            <p>{description}</p>
+            <div className="mx_TelematTranscriptionSettings_chips" role="group" aria-label={title}>
+                {TRANSCRIPTION_LANGUAGES.map(([code, name]) => (
+                    <ChatFilter
+                        key={code}
+                        selected={picked.includes(code)}
+                        aria-pressed={picked.includes(code)}
+                        onClick={() =>
+                            onChange(picked.includes(code) ? picked.filter((c) => c !== code) : [...picked, code])
+                        }
+                    >
+                        {name}
+                    </ChatFilter>
+                ))}
+            </div>
+        </div>
     );
 }

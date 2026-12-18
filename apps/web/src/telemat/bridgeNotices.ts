@@ -67,10 +67,15 @@ export function bridgedCall(content: Content): BridgedCall | undefined {
 export function bridgedCallPreview(content: Content): string | undefined {
     const call = bridgedCall(content);
     if (!call) return undefined;
-    if (call.outcome === "ringing") return `${call.isVideo ? "📹" : "📞"} Incoming ${call.isVideo ? "video call" : "call"}`;
+    if (call.outcome === "ringing")
+        return `${call.isVideo ? "📹" : "📞"} Incoming ${call.isVideo ? "video call" : "call"}`;
     const kind = call.isVideo ? "video call" : "call";
     const title =
-        call.outcome === "missed" ? `Missed ${kind}` : call.outcome === "declined" ? `Declined ${kind}` : kind[0].toUpperCase() + kind.slice(1);
+        call.outcome === "missed"
+            ? `Missed ${kind}`
+            : call.outcome === "declined"
+              ? `Declined ${kind}`
+              : kind[0].toUpperCase() + kind.slice(1);
     return `${call.isVideo ? "📹" : "📞"} ${title}${call.duration ? ` · ${call.duration}` : ""}`;
 }
 
@@ -163,7 +168,11 @@ export function bridgedMediaFailure(content: Content): BridgedMediaFailure | und
 export function bridgedMediaFailurePreview(content: Content): string | undefined {
     const failure = bridgedMediaFailure(content);
     if (!failure) return undefined;
-    return [failure.kind, failure.isPending ? "requested from the phone" : "not bridged", failure.caption?.replace(/\n/g, " ")]
+    return [
+        failure.kind,
+        failure.isPending ? "requested from the phone" : "not bridged",
+        failure.caption?.replace(/\n/g, " "),
+    ]
         .filter(Boolean)
         .join(" · ");
 }
@@ -179,7 +188,8 @@ export function autoTranscriptText(content: Content): string | undefined {
     const data = content[TRANSCRIPT_OF_FIELD] as { text?: unknown } | undefined;
     if (data && typeof data === "object" && typeof data.text === "string") return data.text;
     const body = content.body;
-    if (typeof body !== "string" || content.formatted_body || !body.startsWith(AUTO_TRANSCRIPT_PREFIX)) return undefined;
+    if (typeof body !== "string" || content.formatted_body || !body.startsWith(AUTO_TRANSCRIPT_PREFIX))
+        return undefined;
     return body.slice(AUTO_TRANSCRIPT_PREFIX.length).trim();
 }
 

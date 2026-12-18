@@ -11,6 +11,10 @@ import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import { forgetTranscript, getTranscript, NEEDS_CONSENT, type TranscriptResult } from "../../../telemat/transcripts";
 import { askServerTranscription } from "../../../telemat/transcriptionConsent";
+import { TelematFoldableText } from "./TelematFoldableText";
+import dis from "../../../dispatcher/dispatcher";
+import { Action } from "../../../dispatcher/actions";
+import RoomContext, { type TimelineRenderingType } from "../../../contexts/RoomContext";
 
 interface Props {
     mxEvent: MatrixEvent;
@@ -21,7 +25,7 @@ interface Props {
 export function TelematTranscript({ mxEvent, mediaEventHelper }: Props): JSX.Element | null {
     const client = useContext(MatrixClientContext);
     const [text, setText] = useState<TranscriptResult | undefined>(undefined);
-    const [expanded, setExpanded] = useState(false);
+    const { timelineRenderingType } = useContext(RoomContext);
     // Bumped to transcribe again once the user turned on server transcription.
     const [attempt, setAttempt] = useState(0);
 
@@ -53,12 +57,23 @@ export function TelematTranscript({ mxEvent, mediaEventHelper }: Props): JSX.Ele
     }
     if (!text) return null;
     return (
-        <div
-            className={"mx_TelematTranscript" + (expanded ? " mx_TelematTranscript_expanded" : "")}
-            onClick={() => setExpanded(!expanded)}
-            title={expanded ? undefined : text}
-        >
-            {text}
-        </div>
+        <TelematFoldableText
+            text={text}
+            actions={
+                <button
+                    type="button"
+                    title="Put the text in the composer, as a reply to this message, to correct it and send it"
+                    onClick={() => editAndSend(mxEvent, text, timelineRenderingType)}
+                >
+                    Edit and send
+                </button>
+            }
+        />
     );
+}
+
+/** The transcription into the composer, as a reply to its voice or video message, to correct and send. */
+function editAndSend(mxEvent: MatrixEvent, text: string, timelineRenderingType: TimelineRenderingType): void {
+    dis.dispatch({ action: "reply_to_event", event: mxEvent, context: timelineRenderingType });
+    dis.dispatch({ action: Action.ComposerInsert, text, timelineRenderingType });
 }

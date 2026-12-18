@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX, useEffect, useMemo, useState } from "react";
 import { type Room, KnownMembership } from "matrix-js-sdk/src/matrix";
+import { SaveIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import dis from "../../dispatcher/dispatcher";
 import Modal from "../../Modal";
@@ -29,6 +30,7 @@ import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { mediaFromMxc } from "../../customisations/Media";
 import { DirectoryMember, startDmOnFirstMessage } from "../../utils/direct-messages";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { openSavedMessages, SAVED_MESSAGES_NAME } from "../../telemat/savedMessages";
 
 type Network = { bridge: string; name: string };
 const MATRIX: Network = { bridge: "matrix", name: "Matrix" };
@@ -222,6 +224,7 @@ export function NewChat({ group, onGroupChange, initialText, groupButton, onOpen
             ) : (
                 <GroupPicker key={selected.bridge} network={selected} onOpened={onOpened} />
             )}
+            {!group && <SavedMessagesButton onOpened={onOpened} />}
             {groupButton && !group && (
                 <button type="button" className="mx_TelematHome_person" onClick={() => onGroupChange(true)}>
                     <span className="mx_TelematHome_personInitial">+</span>
@@ -231,6 +234,29 @@ export function NewChat({ group, onGroupChange, initialText, groupButton, onOpen
                 </button>
             )}
         </div>
+    );
+}
+
+/** The user's own chat, like Telegram's "Saved messages". */
+function SavedMessagesButton({ onOpened }: { onOpened?: () => void }): JSX.Element {
+    const client = useMatrixClientContext();
+    return (
+        <button
+            type="button"
+            className="mx_TelematHome_person"
+            onClick={() => {
+                void openSavedMessages(client);
+                onOpened?.();
+            }}
+        >
+            <span className="mx_TelematHome_personInitial">
+                <SaveIcon width="20px" height="20px" />
+            </span>
+            <span className="mx_TelematHome_personText">
+                <span className="mx_TelematHome_personName">{SAVED_MESSAGES_NAME}</span>
+                <span className="mx_TelematHome_personDetail">Notes and things to keep, for you only</span>
+            </span>
+        </button>
     );
 }
 

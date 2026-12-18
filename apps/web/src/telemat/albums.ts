@@ -33,7 +33,9 @@ export function canBeInAlbum(event: MatrixEvent): boolean {
 
 export function hasCaption(event: MatrixEvent): boolean {
     const content = event.getContent();
-    return typeof content.filename === "string" && typeof content.body === "string" && content.filename !== content.body;
+    return (
+        typeof content.filename === "string" && typeof content.body === "string" && content.filename !== content.body
+    );
 }
 
 /** The album each album's tile event shows, for the event's body to show the album instead of only its own media. */

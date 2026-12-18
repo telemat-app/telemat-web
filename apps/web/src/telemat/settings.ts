@@ -19,7 +19,32 @@ export interface TelematSettings {
     server_transcription?: boolean;
     /** How albums are shown. */
     photo_groups?: "auto" | "gallery" | "collapsed";
+    /** ISO 639-1 codes of the languages the user's voice messages are in: speech is taken to be in one of them. */
+    transcription_languages?: string[];
+    /** Languages speech is never taken to be in, e.g. Russian, so Ukrainian isn't written as Russian. */
+    transcription_excluded?: string[];
 }
+
+/** The languages offered for transcription, by their ISO 639-1 codes, which Whisper knows them by. */
+export const TRANSCRIPTION_LANGUAGES: [code: string, name: string][] = [
+    ["uk", "Ukrainian"],
+    ["en", "English"],
+    ["ru", "Russian"],
+    ["cs", "Czech"],
+    ["sk", "Slovak"],
+    ["pl", "Polish"],
+    ["de", "German"],
+    ["fr", "French"],
+    ["es", "Spanish"],
+    ["it", "Italian"],
+    ["pt", "Portuguese"],
+    ["nl", "Dutch"],
+    ["tr", "Turkish"],
+    ["vi", "Vietnamese"],
+    ["ar", "Arabic"],
+    ["zh", "Chinese"],
+    ["ja", "Japanese"],
+];
 
 export function getTelematSettings(): TelematSettings {
     // A type the js-sdk doesn't know, so it's looked up untyped.

@@ -33,6 +33,7 @@ import { shouldImageFallbackToFileBody } from "../../../utils/media/imageEvents"
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
 import { isCircleVideo } from "../../../telemat/transcripts";
 import { TelematTranscript } from "./TelematTranscript";
+import { TelematCirclePlayer } from "./TelematCirclePlayer";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
 
 type MBodyComponent = React.ComponentType<IBodyProps>;
@@ -176,10 +177,10 @@ export function VideoBodyFactory({
         </VideoBodyView>
     );
     if (!circle || forExport) return body;
-    // A round video message, with its transcript like a voice message's.
+    // A round video message, played like Telegram's, with its transcript like a voice message's.
     return (
         <>
-            {body}
+            <TelematCirclePlayer durationMs={mxEvent.getContent().info?.duration}>{body}</TelematCirclePlayer>
             <TelematTranscript mxEvent={mxEvent} mediaEventHelper={mediaEventHelper} />
         </>
     );

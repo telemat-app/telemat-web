@@ -5,7 +5,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { EventEmitter } from "events";
-import { EventType, type IContent, type MatrixClient } from "matrix-js-sdk/src/matrix";
+import { EventType, type IContent, type MatrixClient, MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { type RoomMessageEventContent } from "../../@types/url-preview";
@@ -50,7 +50,7 @@ class ScheduledMessages extends EventEmitter {
                 scheduled?: DelayedEventItem[];
             };
             const items = response.delayed_events ?? response.scheduled ?? [];
-            this.messages = items
+            const messages = items
                 .filter(
                     (item) =>
                         (item.type === EventType.RoomMessage || item.type === EventType.RoomMessageEncrypted) &&
@@ -63,6 +63,14 @@ class ScheduledMessages extends EventEmitter {
                     sendAt: (item.running_since ?? item.delayed_since_ts ?? 0) + (item.delay ?? item.delay_ms ?? 0),
                 }))
                 .sort((a, b) => a.sendAt - b.sendAt);
+            // One scheduled in an encrypted chat is encrypted already: the user's devices have its key, to show it.
+            await Promise.all(
+                messages.map(async (message) => {
+                    if (!message.content.ciphertext) return;
+                    message.content = (await decryptScheduled(client, message)) ?? message.content;
+                }),
+            );
+            this.messages = messages;
             this.emit(SCHEDULED_UPDATE_EVENT);
         } catch (e) {
             logger.warn("Couldn't list the scheduled messages", e);
@@ -86,6 +94,25 @@ class ScheduledMessages extends EventEmitter {
         await this.refresh(client);
     }
 
+    /**
+     * Changes a scheduled message's text or time. The homeserver can't change one, so a new one is scheduled, then
+     * the old one cancelled: the message is never lost, at worst it's there twice.
+     */
+    public async replace(client: MatrixClient, message: ScheduledMessage, body: string, sendAt: number): Promise<void> {
+        const { format: _format, formatted_body: _formatted, ...rest } = message.content;
+        const content = (
+            body === message.content.body ? message.content : { ...rest, body }
+        ) as RoomMessageEventContent;
+        await client._unstable_sendDelayedEvent(
+            message.roomId,
+            Math.max(1000, sendAt - Date.now()),
+            null,
+            EventType.RoomMessage,
+            content,
+        );
+        await this.cancel(client, message.delayId);
+    }
+
     public async cancel(client: MatrixClient, delayId: string): Promise<void> {
         await client._unstable_cancelScheduledDelayedEvent(delayId);
         await this.refresh(client);
@@ -98,6 +125,28 @@ class ScheduledMessages extends EventEmitter {
 }
 
 export const scheduledMessages = new ScheduledMessages();
+
+async function decryptScheduled(client: MatrixClient, message: ScheduledMessage): Promise<IContent | null> {
+    const event = new MatrixEvent({
+        type: EventType.RoomMessageEncrypted,
+        content: message.content,
+        room_id: message.roomId,
+        sender: client.getSafeUserId(),
+        event_id: `$scheduled_${message.delayId}`,
+        origin_server_ts: Date.now(),
+    });
+    try {
+        await client.decryptEventIfNeeded(event);
+    } catch (e) {
+        logger.warn("Couldn't decrypt a scheduled message", e);
+    }
+    return event.isDecryptionFailure() || event.getType() !== EventType.RoomMessage ? null : event.getContent();
+}
+
+/** Whether a scheduled message's text is known, to change it: not one encrypted by a device without its key. */
+export function canEditScheduled(message: ScheduledMessage): boolean {
+    return typeof message.content.body === "string" && !message.content.ciphertext;
+}
 
 /** The text a scheduled message shows: its body, which an encrypted one doesn't show here. */
 export function scheduledMessageText(message: ScheduledMessage): string {

@@ -25,7 +25,7 @@ import { AccountChips } from "./AccountChips";
 import { ChatFilters } from "./ChatFilters";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { MetaSpace, UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
-import { mediaFromMxc } from "../../../../customisations/Media";
+import { networkLogo } from "../../../../telemat/origin";
 
 /**
  * RoomListView component using shared components with proper MVVM pattern.
@@ -107,12 +107,4 @@ export function RoomListView(): JSX.Element {
             <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
         </>
     );
-}
-
-/** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
-function networkLogo(room: Room): string | null {
-    const bridge =
-        room.currentState.getStateEvents("m.bridge")[0] ?? room.currentState.getStateEvents("uk.half-shot.bridge")[0];
-    const avatarUrl = bridge?.getContent()?.protocol?.avatar_url;
-    return typeof avatarUrl === "string" ? mediaFromMxc(avatarUrl).getSquareThumbnailHttp(32) : null;
 }

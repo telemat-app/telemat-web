@@ -20,6 +20,7 @@ import { privateShouldBeEncrypted } from "./rooms";
 import { createDmLocalRoom } from "./dm/createDmLocalRoom";
 import { startDm } from "./dm/startDm";
 import { resolveThreePids } from "./threepids";
+import { openSavedMessages } from "../telemat/savedMessages";
 
 export async function startDmOnFirstMessage(client: MatrixClient, targets: Member[]): Promise<string | null> {
     let resolvedTargets = targets;
@@ -28,6 +29,11 @@ export async function startDmOnFirstMessage(client: MatrixClient, targets: Membe
         resolvedTargets = await resolveThreePids(targets, client);
     } catch (e) {
         logger.warn("Error resolving 3rd-party members", e);
+    }
+
+    // Telemat: a chat with oneself is the saved messages, like Telegram's.
+    if (resolvedTargets.length === 1 && resolvedTargets[0].userId === client.getUserId()) {
+        return await openSavedMessages(client);
     }
 
     const existingRoom = findDMRoom(client, resolvedTargets);

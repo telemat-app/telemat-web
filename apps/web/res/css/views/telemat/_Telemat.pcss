@@ -165,7 +165,6 @@ Please see LICENSE files in the repository root for full details.
     max-width: 480px;
     font: var(--cpd-font-body-sm-regular);
     color: var(--cpd-color-text-secondary);
-    cursor: pointer;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -190,6 +189,45 @@ Please see LICENSE files in the repository root for full details.
         color: var(--cpd-color-text-action-accent);
         font: var(--cpd-font-body-sm-semibold);
     }
+}
+
+/* A folded text's "more"/"less", and its actions: quiet, on one line under it. */
+.mx_TelematFoldable_actions {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    margin-top: 2px;
+
+    button {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-xs-medium);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--cpd-color-text-action-accent);
+        }
+    }
+}
+
+/* Settings → Preferences: transcription languages, as chips. */
+.mx_TelematTranscriptionSettings_languages {
+    p {
+        margin: var(--cpd-space-1x) 0 var(--cpd-space-2x);
+        font: var(--cpd-font-body-sm-regular);
+        color: var(--cpd-color-text-secondary);
+    }
+}
+
+.mx_TelematTranscriptionSettings_chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
 }
 
 /* Settings → Preferences: transcription. */
@@ -227,6 +265,79 @@ Please see LICENSE files in the repository root for full details.
         height: 240px !important;
         object-fit: cover;
         border-radius: 50%;
+    }
+}
+
+/* A round video message's player, like Telegram's: a tap plays it, a ring fills around it, the time left in a badge. */
+.mx_TelematCirclePlayer {
+    position: relative;
+    width: 240px;
+
+    .mx_TelematCirclePlayer_overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 240px;
+        height: 240px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: none;
+        cursor: pointer;
+    }
+
+    .mx_TelematCirclePlayer_ring {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        /* The ring starts at the top and goes clockwise. */
+        transform: rotate(-90deg);
+
+        circle {
+            fill: none;
+            stroke: #fff;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.25s linear;
+            filter: drop-shadow(0 0 2px rgb(0 0 0 / 40%));
+        }
+    }
+
+    .mx_TelematCirclePlayer_play {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: rgb(0 0 0 / 45%);
+        color: #fff;
+        backdrop-filter: blur(4px);
+    }
+
+    .mx_TelematCirclePlayer_time {
+        position: absolute;
+        bottom: 18px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 1px 8px;
+        border-radius: 10px;
+        background: rgb(0 0 0 / 45%);
+        color: #fff;
+        font: var(--cpd-font-body-xs-medium);
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* While it plays, the badge stays and the rest leaves the video alone. */
+    .mx_TelematCirclePlayer_playing .mx_TelematCirclePlayer_time {
+        opacity: 0.8;
+    }
+
+    video::-webkit-media-controls {
+        display: none !important;
     }
 }
 
@@ -378,6 +489,43 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_TelematScheduled_cancel {
             color: var(--cpd-color-text-critical-primary);
+        }
+
+        li.mx_TelematScheduled_editor {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        textarea {
+            resize: vertical;
+            padding: var(--cpd-space-2x);
+            border: 1px solid var(--cpd-color-border-interactive-primary);
+            border-radius: var(--cpd-space-2x);
+            background: var(--cpd-color-bg-canvas-default);
+            color: var(--cpd-color-text-primary);
+            font: var(--cpd-font-body-md-regular);
+        }
+
+        .mx_TelematScheduled_editorActions {
+            display: flex;
+            align-items: center;
+            gap: var(--cpd-space-2x);
+
+            button:first-child {
+                display: inline-flex;
+                align-items: center;
+                gap: var(--cpd-space-1x);
+                color: var(--cpd-color-text-secondary);
+            }
+        }
+
+        .mx_TelematScheduled_spacer {
+            flex: 1;
+        }
+
+        .mx_TelematScheduled_save:disabled {
+            opacity: 0.5;
+            cursor: default;
         }
     }
 
@@ -978,4 +1126,13 @@ Please see LICENSE files in the repository root for full details.
     display: inline-flex;
     align-items: center;
     gap: var(--cpd-space-1x);
+}
+
+/* Search results' avatars are small: so is their messenger's logo. */
+.mx_TelematAvatar_small .mx_TelematAvatar_network {
+    right: -4px;
+    bottom: -4px;
+    width: 12px;
+    height: 12px;
+    border-width: 1px;
 }

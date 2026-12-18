@@ -4,10 +4,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useState } from "react";
+import React, { type JSX } from "react";
 
 import type { IBodyProps } from "./IBodyProps";
 import { TextualBodyFactory } from "./TextualBodyFactory";
+import { TelematFoldableText } from "./TelematFoldableText";
 import {
     type BridgedCall,
     type BridgedMediaFailure,
@@ -44,19 +45,12 @@ export function TelematTextBody(props: Readonly<IBodyProps>): JSX.Element {
     return <TextualBodyFactory {...props} />;
 }
 
-/** The text of a voice message sent along with it, labelled as machine-made and folded to two lines until clicked. */
+/** The text of a voice message sent along with it, labelled as machine-made and folded to two lines. */
 function AutoTranscriptView({ text }: { text: string }): JSX.Element {
-    const [expanded, setExpanded] = useState(false);
     return (
         <div className="mx_EventTile_content mx_TelematAutoTranscript">
             <span className="mx_TelematAutoTranscript_label">🎤 Auto-transcription</span>
-            <div
-                className={"mx_TelematTranscript" + (expanded ? " mx_TelematTranscript_expanded" : "")}
-                onClick={() => setExpanded(!expanded)}
-                title={expanded ? undefined : "Show more"}
-            >
-                {text}
-            </div>
+            <TelematFoldableText text={text} />
         </div>
     );
 }
@@ -90,7 +84,8 @@ function NotBridgedView({ failure }: { failure: BridgedMediaFailure }): JSX.Elem
     return (
         <div className="mx_EventTile_content mx_TelematNotBridged">
             <span className="mx_TelematNotBridged_badge">
-                {mediaIcon(failure.kind)} {failure.kind} · {failure.isPending ? "requested from the phone" : "not bridged"}
+                {mediaIcon(failure.kind)} {failure.kind} ·{" "}
+                {failure.isPending ? "requested from the phone" : "not bridged"}
             </span>
             {failure.caption && <div className="mx_TelematNotBridged_caption">{failure.caption}</div>}
         </div>

@@ -30,7 +30,9 @@ export function TelematAlbum({ events, renderItem }: Props): JSX.Element {
     const roomId = events[0].getRoomId();
     const whatsApp = !!roomId && sdkContext.roomListStore.inboxes.inboxOf(roomId).startsWith("WhatsApp");
     const collapsible =
-        display === "collapsed" ? events.length > COLLAPSED_ITEMS : display === "auto" && whatsApp && events.length > COLLAPSE_ABOVE;
+        display === "collapsed"
+            ? events.length > COLLAPSED_ITEMS
+            : display === "auto" && whatsApp && events.length > COLLAPSE_ABOVE;
     const collapsed = collapsible && !expanded;
     const shown = collapsed ? events.slice(0, COLLAPSED_ITEMS) : events;
     const columns = shown.length <= 2 ? shown.length : shown.length === 4 ? 2 : 3;

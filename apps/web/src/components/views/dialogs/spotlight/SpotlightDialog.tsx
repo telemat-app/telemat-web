@@ -90,7 +90,8 @@ import BaseDialog from "../BaseDialog";
 import { Option } from "./Option";
 import { PublicRoomResultDetails } from "./PublicRoomResultDetails";
 import { RoomResultContextMenus } from "./RoomResultContextMenus";
-import { RoomContextDetails } from "../../rooms/RoomContextDetails";
+import { OriginAvatar, OriginDetails } from "./TelematOrigin";
+import { chatOrigin, userOrigin } from "../../../../telemat/origin";
 import { TooltipOption } from "./TooltipOption";
 import { isLocalRoom } from "../../../../utils/localRoom/isLocalRoom";
 import RoomAvatar from "../../avatars/RoomAvatar";
@@ -679,7 +680,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                         endAdornment={<RoomResultContextMenus room={result.room} />}
                         {...ariaProperties}
                     >
-                        <DecoratedRoomAvatar room={result.room} size={AVATAR_SIZE} tooltipProps={{ tabIndex: -1 }} />
+                        <OriginAvatar room={result.room} size={AVATAR_SIZE} />
                         <span className="mx_SpotlightDialog_result_name" title={result.room.name}>
                             {result.room.name}
                         </span>
@@ -687,10 +688,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                             notification={notification}
                             className="mx_SpotlightDialog_notificationBadge"
                         />
-                        <RoomContextDetails
+                        <OriginDetails
                             id={`mx_SpotlightDialog_button_result_${result.room.roomId}_details`}
-                            className="mx_SpotlightDialog_result_details"
-                            room={result.room}
+                            origin={chatOrigin(result.room)}
                         />
                     </Option>
                 );
@@ -718,12 +718,10 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                         >
                             {result.member instanceof RoomMember ? result.member.rawDisplayName : result.member.name}
                         </span>
-                        <div
+                        <OriginDetails
                             id={`mx_SpotlightDialog_button_result_${result.member.userId}_details`}
-                            className="mx_SpotlightDialog_result_details"
-                        >
-                            {result.member.userId}
-                        </div>
+                            origin={userOrigin(result.member.userId)}
+                        />
                     </Option>
                 );
             }
@@ -1131,20 +1129,15 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                                     endAdornment={<RoomResultContextMenus room={room} />}
                                     {...ariaProperties}
                                 >
-                                    <DecoratedRoomAvatar
-                                        room={room}
-                                        size={AVATAR_SIZE}
-                                        tooltipProps={{ tabIndex: -1 }}
-                                    />
+                                    <OriginAvatar room={room} size={AVATAR_SIZE} />
                                     {room.name}
                                     <NotificationBadge
                                         notification={notification}
                                         className="mx_SpotlightDialog_notificationBadge"
                                     />
-                                    <RoomContextDetails
+                                    <OriginDetails
                                         id={`mx_SpotlightDialog_button_recentSearch_${room.roomId}_details`}
-                                        className="mx_SpotlightDialog_result_details"
-                                        room={room}
+                                        origin={chatOrigin(room)}
                                     />
                                 </Option>
                             );

@@ -23,7 +23,6 @@ export const NOT_ARCHIVED_FILTER: FilterKey = "telemat.not_archived";
 
 export const INBOXES_UPDATE_EVENT = "telemat.inboxes_update";
 
-
 /**
  * Splits the rooms by messenger, like Telemat for Android: a bridged room is found from the bridge's personal space,
  * which every mautrix bridge (Telegram, WhatsApp, Signal, Messenger...) fills with the rooms it bridges for the user.

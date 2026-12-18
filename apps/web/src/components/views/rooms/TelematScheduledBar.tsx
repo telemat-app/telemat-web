@@ -8,8 +8,12 @@ import React, { type JSX, useEffect, useState } from "react";
 import { TimeIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
+import Modal from "../../../Modal";
+import TelematScheduleDialog from "../dialogs/TelematScheduleDialog";
 import {
+    canEditScheduled,
     formatSendAt,
+    type ScheduledMessage,
     SCHEDULED_UPDATE_EVENT,
     scheduledMessages,
     scheduledMessageText,
@@ -20,6 +24,7 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
     const client = useMatrixClientContext();
     const [messages, setMessages] = useState(scheduledMessages.inRoom(roomId));
     const [open, setOpen] = useState(false);
+    const [editing, setEditing] = useState<ScheduledMessage | null>(null);
 
     useEffect(() => {
         const update = (): void => setMessages(scheduledMessages.inRoom(roomId));
@@ -42,7 +47,7 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
     if (messages.length === 0) return null;
     return (
         <div className="mx_TelematScheduled">
-            <button className="mx_TelematScheduled_header" onClick={() => setOpen(!open)}>
+            <button type="button" className="mx_TelematScheduled_header" onClick={() => setOpen(!open)}>
                 <TimeIcon width="16px" height="16px" />
                 <span>
                     {messages.length === 1 ? "1 scheduled message" : `${messages.length} scheduled messages`}
@@ -53,25 +58,100 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
             </button>
             {open && (
                 <ul className="mx_TelematScheduled_list">
-                    {messages.map((message) => (
-                        <li key={message.delayId}>
-                            <div className="mx_TelematScheduled_text">
-                                <span className="mx_TelematScheduled_time">{formatSendAt(message.sendAt)}</span>
-                                <span className="mx_TelematScheduled_body">{scheduledMessageText(message)}</span>
-                            </div>
-                            <button onClick={() => void scheduledMessages.sendNow(client, message.delayId)}>
-                                Send now
-                            </button>
-                            <button
-                                className="mx_TelematScheduled_cancel"
-                                onClick={() => void scheduledMessages.cancel(client, message.delayId)}
-                            >
-                                Cancel
-                            </button>
-                        </li>
-                    ))}
+                    {messages.map((message) =>
+                        editing?.delayId === message.delayId ? (
+                            <ScheduledEditor key={message.delayId} message={message} onDone={() => setEditing(null)} />
+                        ) : (
+                            <li key={message.delayId}>
+                                <div className="mx_TelematScheduled_text">
+                                    <span className="mx_TelematScheduled_time">{formatSendAt(message.sendAt)}</span>
+                                    <span className="mx_TelematScheduled_body">{scheduledMessageText(message)}</span>
+                                </div>
+                                {canEditScheduled(message) && (
+                                    <button type="button" onClick={() => setEditing(message)}>
+                                        Edit
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={() => void scheduledMessages.sendNow(client, message.delayId)}
+                                >
+                                    Send now
+                                </button>
+                                <button
+                                    type="button"
+                                    className="mx_TelematScheduled_cancel"
+                                    onClick={() => void scheduledMessages.cancel(client, message.delayId)}
+                                >
+                                    Cancel
+                                </button>
+                            </li>
+                        ),
+                    )}
                 </ul>
             )}
         </div>
+    );
+}
+
+/** A scheduled message's text and time, being changed. */
+function ScheduledEditor({ message, onDone }: { message: ScheduledMessage; onDone: () => void }): JSX.Element {
+    const client = useMatrixClientContext();
+    const [body, setBody] = useState(scheduledMessageText(message));
+    const [sendAt, setSendAt] = useState(message.sendAt);
+    const [saving, setSaving] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const pickTime = async (): Promise<void> => {
+        const [picked] = await Modal.createDialog(TelematScheduleDialog, {}).finished;
+        if (picked) setSendAt(picked);
+    };
+    const save = async (): Promise<void> => {
+        setSaving(true);
+        setError(null);
+        try {
+            await scheduledMessages.replace(client, message, body.trim(), sendAt);
+            onDone();
+        } catch {
+            setError("Couldn't change the message");
+            setSaving(false);
+        }
+    };
+
+    return (
+        <li className="mx_TelematScheduled_editor">
+            <textarea
+                value={body}
+                autoFocus
+                rows={Math.min(6, body.split("\n").length + 1)}
+                onChange={(e) => setBody(e.target.value)}
+                onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey && body.trim()) {
+                        e.preventDefault();
+                        void save();
+                    } else if (e.key === "Escape") {
+                        onDone();
+                    }
+                }}
+            />
+            <div className="mx_TelematScheduled_editorActions">
+                <button type="button" onClick={() => void pickTime()}>
+                    <TimeIcon width="16px" height="16px" /> {formatSendAt(sendAt)}
+                </button>
+                {error && <span className="mx_TelematScheduled_cancel">{error}</span>}
+                <span className="mx_TelematScheduled_spacer" />
+                <button type="button" onClick={onDone}>
+                    Cancel
+                </button>
+                <button
+                    type="button"
+                    className="mx_TelematScheduled_save"
+                    disabled={saving || !body.trim()}
+                    onClick={() => void save()}
+                >
+                    Save
+                </button>
+            </div>
+        </li>
     );
 }

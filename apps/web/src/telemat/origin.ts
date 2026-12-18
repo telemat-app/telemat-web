@@ -1,0 +1,72 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { type Room } from "matrix-js-sdk/src/matrix";
+
+import { mediaFromMxc } from "../customisations/Media";
+import DMRoomMap from "../utils/DMRoomMap";
+import { SDKContextClass } from "../contexts/SDKContextClass.ts";
+
+// A bridge's users: its bot, and the people of the messenger, e.g. @whatsapp_4915111111111:server.
+const BRIDGE_USER = /^@(telegram|whatsapp|signal|instagram|messenger)(?:_.+|bot):/;
+
+const NETWORK_NAMES: Record<string, string> = {
+    telegram: "Telegram",
+    whatsapp: "WhatsApp",
+    signal: "Signal",
+    instagram: "Instagram",
+    messenger: "FB Messenger",
+};
+
+/** Where a chat or person comes from, like Telemat for Android shows it: the messenger, and the raw ID for a hint. */
+export interface ChatOrigin {
+    /** The messenger's logo, for a badge on the avatar; none for Matrix. */
+    logo?: string;
+    /** "WhatsApp", "Instagram (Seva)" where there are several accounts, or "Matrix". */
+    label: string;
+    /** The Matrix ID: the person's in a direct chat, else the chat's address or ID. */
+    rawId: string;
+}
+
+function bridgeState(room: Room): Record<string, any> | undefined {
+    const event =
+        room.currentState.getStateEvents("m.bridge")[0] ?? room.currentState.getStateEvents("uk.half-shot.bridge")[0];
+    return event?.getContent();
+}
+
+/** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
+export function networkLogo(room: Room): string | null {
+    const avatarUrl = bridgeState(room)?.protocol?.avatar_url;
+    return typeof avatarUrl === "string" ? mediaFromMxc(avatarUrl).getSquareThumbnailHttp(32) : null;
+}
+
+/** Where a chat comes from. */
+export function chatOrigin(room: Room): ChatOrigin {
+    const dmPartner = DMRoomMap.shared().getUserIdForRoomId(room.roomId);
+    const rawId = dmPartner ?? room.getCanonicalAlias() ?? room.roomId;
+    const protocol = bridgeState(room)?.protocol;
+    if (!protocol) {
+        const network = dmPartner ? BRIDGE_USER.exec(dmPartner)?.[1] : undefined;
+        return { label: network ? NETWORK_NAMES[network] : "Matrix", rawId };
+    }
+    let label: string = protocol.displayname ?? protocol.id ?? "";
+    if (protocol.id && NETWORK_NAMES[protocol.id]) label = NETWORK_NAMES[protocol.id];
+    // With several accounts on the messenger, which one: its space is named e.g. "Instagram (Seva)".
+    const spaceStore = SDKContextClass.instance.spaceStore;
+    if (spaceStore.telematAccountNumber(room.roomId)) {
+        const space = [...spaceStore.getKnownParents(room.roomId)]
+            .map((id) => room.client.getRoom(id))
+            .find((s) => s && spaceStore.telematGroupOf(s.roomId));
+        if (space) label = space.name;
+    }
+    return { logo: networkLogo(room) ?? undefined, label, rawId };
+}
+
+/** The messenger of a person found by their Matrix ID, e.g. "WhatsApp" for @whatsapp_…, or "Matrix". */
+export function userOrigin(userId: string): ChatOrigin {
+    const network = BRIDGE_USER.exec(userId)?.[1];
+    return { label: network ? NETWORK_NAMES[network] : "Matrix", rawId: userId };
+}
