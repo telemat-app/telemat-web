@@ -27,6 +27,11 @@ function isAllowedHtmlTag(node: commonmark.Node): boolean {
         return true;
     }
 
+    // Telemat: spoilers, written ||like this|| as in Telegram.
+    if (node.literal === "<span data-mx-spoiler>") {
+        return true;
+    }
+
     // Regex won't work for tags with attrs, but the tags we allow
     // shouldn't really have any anyway.
     const matches = /^<\/?(.*)>$/.exec(node.literal);
