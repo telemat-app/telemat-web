@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { useMemo } from "react";
+import React, { useContext, useMemo } from "react";
 import classNames from "classnames";
 import { type MatrixEvent, ClientEvent, type ClientEventHandlerMap } from "matrix-js-sdk/src/matrix";
 import { secureRandomString } from "matrix-js-sdk/src/randomstring";
@@ -25,6 +25,8 @@ import MatrixClientContext from "../../../contexts/MatrixClientContext";
 import { SmartMarker, Map, LocationViewDialog } from "../location";
 import { type IBodyProps } from "./IBodyProps";
 import { createReconnectedListener } from "../../../utils/connection";
+import { SDKContextClass } from "../../../contexts/SDKContextClass";
+import { nativeChatLink } from "../../../telemat/nativeChats";
 
 interface IState {
     error?: Error;
@@ -86,7 +88,7 @@ export default class MLocationBody extends React.Component<IBodyProps, IState> {
     }
 
     public render(): React.ReactElement<HTMLDivElement> {
-        return this.state.error ? (
+        const body = this.state.error ? (
             <LocationBodyFallbackContent error={this.state.error} event={this.props.mxEvent} />
         ) : (
             <LocationBodyContent
@@ -97,8 +99,55 @@ export default class MLocationBody extends React.Component<IBodyProps, IState> {
                 onClick={this.onClick}
             />
         );
+        return (
+            <>
+                {body}
+                <BridgedLiveLocationNote event={this.props.mxEvent} />
+            </>
+        );
     }
 }
+
+/**
+ * Telemat: the app a live location bridged from a messenger can only be followed in, e.g. "WhatsApp", or undefined for
+ * any other location. The bridges send only where it started, as "Live location: …" (WhatsApp) or "Live Location (see
+ * your Telegram client for live updates): …" (Telegram).
+ */
+function bridgedLiveLocationApp(event: MatrixEvent): string | undefined {
+    const content = event.getContent();
+    const text = [content["org.matrix.msc3488.location"]?.description, content.body].filter(
+        (t): t is string => typeof t === "string",
+    );
+    if (!text.some((t) => t.toLowerCase().startsWith("live location"))) return undefined;
+    if (text.some((t) => t.includes("Telegram"))) return "Telegram";
+    if (text.some((t) => t.includes("WhatsApp"))) return "WhatsApp";
+    return "the messenger's app";
+}
+
+/** Telemat: under a bridged live location, that only its messenger follows it, with a link to the chat there. */
+const BridgedLiveLocationNote: React.FC<{ event: MatrixEvent }> = ({ event }) => {
+    const client = useContext(MatrixClientContext);
+    const app = bridgedLiveLocationApp(event);
+    if (!app) return null;
+    const roomId = event.getRoomId();
+    const network = roomId ? SDKContextClass.instance.roomListStore.inboxes.inboxOf(roomId) : undefined;
+    const room = roomId ? client.getRoom(roomId) : undefined;
+    const topic = room?.currentState.getStateEvents("m.room.topic", "")?.getContent().topic;
+    const link = nativeChatLink(network, typeof topic === "string" ? topic : undefined);
+    return (
+        <div className="mx_MLocationBody_liveNote">
+            Live location: the map shows where it started. It can only be followed in{" "}
+            {link ? (
+                <a href={link} target="_blank" rel="noreferrer noopener">
+                    {app}
+                </a>
+            ) : (
+                app
+            )}
+            .
+        </div>
+    );
+};
 
 export const LocationBodyFallbackContent: React.FC<{ event: MatrixEvent; error: Error }> = ({ error, event }) => {
     const errorType = error?.message as LocationShareError;

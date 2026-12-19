@@ -42,3 +42,10 @@ Please see LICENSE files in the repository root for full details.
 .mx_EventTile > :has(> .mx_DisambiguatedProfile) ~ .mx_EventTile_line .mx_MLocationBody {
     margin-top: 6px; /* See: https://github.com/matrix-org/matrix-react-sdk/pull/8442 */
 }
+
+/* Telemat: under a live location bridged from a messenger. */
+.mx_MLocationBody_liveNote {
+    margin-top: var(--cpd-space-1x);
+    font: var(--cpd-font-body-sm-regular);
+    color: var(--cpd-color-text-secondary);
+}
