@@ -90,3 +90,42 @@ Please see LICENSE files in the repository root for full details.
         right: 8px;
     }
 }
+
+@media (max-width: 640px) {
+    /* The sign-in card: off the top edge and as wide as the screen allows; the footer's links wrap. */
+    .mx_AuthPage_modal {
+        margin: 24px 12px auto;
+    }
+
+    .mx_AuthPage_modal .mx_AuthPage_modalContent {
+        flex: 1 1 auto;
+        display: flex;
+    }
+
+    .mx_AuthPage_modal .mx_AuthHeader {
+        display: none;
+    }
+
+    .mx_AuthPage_modal .mx_AuthBody {
+        flex: 1 1 auto;
+        width: auto;
+        max-width: none;
+        padding: 24px 20px;
+        border-radius: var(--cpd-space-6x);
+    }
+
+    .mx_AuthFooter {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px 20px;
+        padding: 16px 12px;
+        box-sizing: border-box;
+
+        a:link,
+        a:hover,
+        a:visited {
+            margin: 0;
+        }
+    }
+}
