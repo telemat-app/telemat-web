@@ -64,6 +64,7 @@ import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNaviga
 import { ModuleApi } from "../../modules/Api.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
+import { isPhone, watchPhone } from "../../telemat/phone";
 
 // We need to fetch each pinned message individually (if we don't already have it)
 // so each pinned message may trigger a request. Limit the number per room for sanity.
@@ -102,6 +103,8 @@ interface IState {
     useCompactLayout: boolean;
     activeCalls: Array<MatrixCall>;
     backgroundImage?: string;
+    // Telemat: a phone-width screen, which shows the chat list or the open chat, full screen.
+    isPhone: boolean;
 }
 
 /**
@@ -137,6 +140,7 @@ class LoggedInView extends React.Component<IProps, IState> {
             useCompactLayout: SettingsStore.getValue("useCompactLayout"),
             usageLimitDismissed: false,
             activeCalls: context.legacyCallHandler.getAllActiveCalls(),
+            isPhone: isPhone(),
         };
 
         // stash the MatrixClient in case we log out before we are unmounted
@@ -147,7 +151,10 @@ class LoggedInView extends React.Component<IProps, IState> {
         this._roomView = React.createRef();
     }
 
+    private unwatchPhone?: () => void;
+
     public componentDidMount(): void {
+        this.unwatchPhone = watchPhone(() => this.setState({ isPhone: isPhone() }));
         document.addEventListener("keydown", this.onNativeKeyDown, false);
         this.context.legacyCallHandler.addListener(LegacyCallHandlerEvent.CallState, this.onCallState);
 
@@ -226,6 +233,7 @@ class LoggedInView extends React.Component<IProps, IState> {
     };
 
     public componentWillUnmount(): void {
+        this.unwatchPhone?.();
         document.removeEventListener("keydown", this.onNativeKeyDown, false);
         this.context.legacyCallHandler.removeListener(LegacyCallHandlerEvent.CallState, this.onCallState);
         this._matrixClient.removeListener(ClientEvent.AccountData, this.onAccountData);
@@ -664,9 +672,15 @@ class LoggedInView extends React.Component<IProps, IState> {
             mx_MatrixChat_wrapper: true,
             mx_MatrixChat_useCompactLayout: this.state.useCompactLayout,
         });
+        // Telemat: on a phone, the chat list or one chat (or a person's profile), full screen.
+        const phoneChatOpen =
+            this.props.page_type === PageTypes.RoomView || this.props.page_type === PageTypes.UserView;
         const bodyClasses = classNames({
             "mx_MatrixChat": true,
             "mx_MatrixChat--with-avatar": this.state.backgroundImage,
+            "mx_MatrixChat--phone": this.state.isPhone,
+            "mx_MatrixChat--phoneChat": this.state.isPhone && phoneChatOpen,
+            "mx_MatrixChat--phoneList": this.state.isPhone && !phoneChatOpen && !moduleRenderer,
         });
 
         const leftPanelWrapperClasses = classNames("mx_LeftPanel_wrapper");
@@ -691,7 +705,8 @@ class LoggedInView extends React.Component<IProps, IState> {
         const roomView = <div className="mx_RoomView_wrapper">{pageElement}</div>;
 
         let content: React.ReactNode;
-        const resizerViewModel = !moduleRenderer ? this.getResizerViewModel() : undefined;
+        // Telemat: the phone layout shows one pane at a time, so it has nothing to resize.
+        const resizerViewModel = !moduleRenderer && !this.state.isPhone ? this.getResizerViewModel() : undefined;
         if (resizerViewModel && !moduleRenderer) {
             // Resizable layout with a draggable separator. The SpacePanel lives inside GroupView
             // (leftPanel omits it).

@@ -144,8 +144,13 @@ async function start(): Promise<void> {
         if (!preventRedirect) {
             const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
             const isAndroid = /Android/.test(navigator.userAgent);
-            if (isIos || isAndroid) {
-                if (sessionStorage.getItem("skip_mobile_redirect") !== "true") {
+            // Telemat: only Android has an app to suggest; iPhones use the web app, laid out like a phone's
+            // messenger. "Use the web version anyway" is remembered on the device, not just for the tab.
+            if (isAndroid && !isIos) {
+                if (
+                    sessionStorage.getItem("skip_mobile_redirect") !== "true" &&
+                    localStorage.getItem("skip_mobile_redirect") !== "true"
+                ) {
                     window.location.href = "mobile_guide/";
                     return;
                 }

@@ -1,0 +1,92 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+/* Telemat: the phone layout, like a phone's messenger: the chat list or one chat, full screen (see telemat/phone.ts). */
+
+.mx_MatrixChat--phoneList {
+    .mx_RoomView_wrapper {
+        display: none;
+    }
+
+    .mx_LeftPanel_outerWrapper {
+        flex: 1 1 0;
+        max-width: none;
+        min-width: 0;
+    }
+
+    .mx_LeftPanel {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.mx_MatrixChat--phoneList {
+    /* No keyboard to press Ctrl K on. */
+    .mx_LeftPanel_outerWrapper kbd {
+        display: none;
+    }
+}
+
+.mx_MatrixChat--phoneChat {
+    .mx_SpacePanel,
+    .mx_LeftPanel_outerWrapper {
+        display: none;
+    }
+
+    /* Messages use the screen's width: a smaller margin, and the avatars' column no wider than they are. */
+    .mx_RoomView {
+        --RoomView_MessageList-padding: 8px;
+    }
+
+    .mx_EventTile {
+        --EventTile_group_line-spacing-inline-start: 44px;
+    }
+
+    /* The shared timeline's tiles keep their geometry on their own (CSS module) root. */
+    .mx_RoomView_MessageList [class*="_root_"] {
+        --event-tile-group-gutter: 44px;
+        --event-tile-content-inline-end: 8px;
+    }
+
+    /* Room for the chat's name: threads and members are in the chat's info, its button opens. */
+    .mx_RoomHeader_members,
+    .mx_RoomHeader > [class*="_typography_"],
+    .mx_RoomHeader [aria-label="Threads"] {
+        display: none;
+    }
+
+    .mx_RoomHeader_infoWrapper {
+        flex: 1 1 auto;
+        min-width: 80px;
+    }
+
+    /* The chat's info, members and threads over the chat, full screen, like the app's screens. */
+    .mx_RightPanel_ResizeWrapper,
+    .mx_RightPanel {
+        position: absolute !important;
+        inset: 0;
+        width: 100% !important;
+        max-width: none !important;
+        z-index: 10;
+        border-left: none;
+        background-color: var(--cpd-color-bg-canvas-default);
+    }
+}
+
+/* The spaces' expand button: the phone's list has no room to expand them into. */
+.mx_MatrixChat--phoneList .mx_SpacePanel_toggleCollapse {
+    display: none;
+}
+
+@media (max-width: 640px) {
+    /* At the bottom, where a phone's notices are, rather than over the header with its back button. */
+    .mx_ToastContainer {
+        top: auto;
+        bottom: 8px;
+        left: 8px;
+        right: 8px;
+    }
+}

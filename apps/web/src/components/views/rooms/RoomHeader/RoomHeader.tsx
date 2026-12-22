@@ -8,6 +8,8 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { nativeChatLink, roomSubtitle } from "../../../../telemat/nativeChats";
+import { useIsPhone } from "../../../../telemat/phone";
+import { Action } from "../../../../dispatcher/actions";
 import { useTopic } from "../../../../hooks/room/useTopic";
 import React, { type JSX, useCallback, useContext, useRef, useState } from "react";
 import { Text, Button, IconButton, Menu, MenuItem, Tooltip } from "@vector-im/compound-web";
@@ -21,6 +23,7 @@ import RoomInfoIcon from "@vector-im/compound-design-tokens/assets/web/icons/inf
 import NotificationsIcon from "@vector-im/compound-design-tokens/assets/web/icons/notifications-solid";
 import VerifiedIcon from "@vector-im/compound-design-tokens/assets/web/icons/verified";
 import ErrorIcon from "@vector-im/compound-design-tokens/assets/web/icons/error-solid";
+import ArrowLeftIcon from "@vector-im/compound-design-tokens/assets/web/icons/arrow-left";
 import PublicIcon from "@vector-im/compound-design-tokens/assets/web/icons/public";
 import { HistoryVisibility, JoinRule, type Room } from "matrix-js-sdk/src/matrix";
 import { Flex, Box, StatusTextView } from "@element-hq/web-shared-components";
@@ -491,6 +494,8 @@ export default function RoomHeader({
     const topicSubtitle = roomSubtitle(useTopic(room)?.text);
     // Not again when it's the name, e.g. a WhatsApp contact saved under its phone number.
     const subtitle = topicSubtitle !== roomName ? topicSubtitle : undefined;
+    // Telemat: on a phone the chat is full screen, and back goes to the chat list.
+    const isPhone = useIsPhone();
     const onAvatarClick = (): void => {
         defaultDispatcher.dispatch({
             action: "open_room_settings",
@@ -501,6 +506,15 @@ export default function RoomHeader({
     return (
         <CurrentRightPanelPhaseContextProvider roomId={room.roomId}>
             <Flex as="header" align="center" gap="var(--cpd-space-3x)" className="mx_RoomHeader light-panel">
+                {isPhone && (
+                    <IconButton
+                        className="mx_RoomHeader_back"
+                        aria-label={_t("action|back")}
+                        onClick={() => defaultDispatcher.dispatch({ action: Action.ViewHomePage })}
+                    >
+                        <ArrowLeftIcon />
+                    </IconButton>
+                )}
                 <WithPresenceIndicator room={room}>
                     {/* We hide this from the tabIndex list as it is a pointer shortcut and superfluous for a11y */}
                     {/* Disable on-click actions until the room is created */}
