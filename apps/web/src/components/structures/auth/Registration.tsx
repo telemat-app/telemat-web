@@ -72,6 +72,8 @@ interface IProps {
     idSid?: string;
     fragmentAfterLogin?: string;
     mobileRegister?: boolean;
+    // Telemat: goes to the server's sign-up at once, for people who followed an invite link.
+    invited?: boolean;
     // Called when the user has logged in. Params:
     // - object with userId, deviceId, homeserverUrl, identityServerUrl, accessToken
     onLoggedIn(params: IMatrixClientCreds): Promise<void>;
@@ -190,6 +192,11 @@ export default class Registration extends React.Component<IProps, IState> {
         }
     }
 
+    private startOAuthRegistration(flow: OAuthNativeFlow): Promise<void> {
+        const { delegatedAuthentication, hsUrl, isUrl } = this.props.serverConfig;
+        return startOAuthLogin(delegatedAuthentication!, flow.clientId, hsUrl, isUrl, true /* isRegistration */);
+    }
+
     private async replaceClient(serverConfig: ValidatedServerConfig): Promise<void> {
         this.latestServerConfig = serverConfig;
         const { hsUrl, isUrl } = serverConfig;
@@ -238,13 +245,23 @@ export default class Registration extends React.Component<IProps, IState> {
         let ssoFlow: SSOFlow | undefined;
         let oauthNativeFlow: OAuthNativeFlow | undefined;
         try {
-            const loginFlows = await this.loginLogic.getFlows(true);
+            // Telemat: MAS doesn't announce sign-ups while those with a password are off, but does them all the same.
+            const loginFlows = await this.loginLogic.getFlows(!this.props.invited);
             if (serverConfig !== this.latestServerConfig) return; // discard, serverConfig changed from under us
             ssoFlow = loginFlows.find((f) => f.type === "m.login.sso" || f.type === "m.login.cas") as SSOFlow;
             oauthNativeFlow = loginFlows.find((f) => f.type === "oauthNativeFlow") as OAuthNativeFlow;
         } catch (e) {
             if (serverConfig !== this.latestServerConfig) return; // discard, serverConfig changed from under us
             logger.error("Failed to get login flows to check for SSO support", e);
+        }
+
+        if (oauthNativeFlow && this.props.invited) {
+            try {
+                await this.startOAuthRegistration(oauthNativeFlow);
+                return;
+            } catch (e) {
+                logger.error("Failed to start the sign-up of an invite link", e);
+            }
         }
 
         await new Promise<void>((resolve) => {
@@ -596,15 +613,7 @@ export default class Registration extends React.Component<IProps, IState> {
                     className="mx_Login_fullWidthButton"
                     kind="primary"
                     size="md"
-                    onClick={async () => {
-                        await startOAuthLogin(
-                            this.props.serverConfig.delegatedAuthentication!,
-                            this.state.oauthNativeFlow!.clientId,
-                            this.props.serverConfig.hsUrl,
-                            this.props.serverConfig.isUrl,
-                            true /* isRegistration */,
-                        );
-                    }}
+                    onClick={() => this.startOAuthRegistration(this.state.oauthNativeFlow!)}
                 >
                     {_t("action|continue")}
                 </Button>

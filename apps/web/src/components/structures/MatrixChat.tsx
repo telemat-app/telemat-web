@@ -213,6 +213,8 @@ interface IState {
     register_session_id?: string;
     register_id_sid?: string;
     isMobileRegistration?: boolean;
+    // Telemat: signing up with an invite link
+    isInvited?: boolean;
     // When showing Modal dialogs we need to set aria-hidden on the root app element
     // and disable it when there are no dialogs
     hideToSRUsers: boolean;
@@ -1086,8 +1088,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
 
     private async startRegistration(params: { [key: string]: string }, isMobileRegistration?: boolean): Promise<void> {
         // If registration is disabled or mobile registration is requested but not enabled in settings redirect to the welcome screen
+        // Telemat: people with an invite link (telemat-server's mas/invite) sign up all the same.
+        const invited = params.invited === "1";
         if (
-            !SettingsStore.getValue(UIFeature.Registration) ||
+            (!SettingsStore.getValue(UIFeature.Registration) && !invited) ||
             (isMobileRegistration && !SettingsStore.getValue("Registration.mobileRegistrationHelper"))
         ) {
             this.showScreen("welcome");
@@ -1128,6 +1132,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
 
         newState.isMobileRegistration = isMobileRegistration;
+        newState.isInvited = invited;
 
         this.setStateForNewView(newState);
         this.notifyNewScreen(isMobileRegistration ? "mobile_register" : "register");
@@ -2431,6 +2436,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                         defaultDeviceDisplayName={this.props.defaultDeviceDisplayName}
                         fragmentAfterLogin={fragmentAfterLogin}
                         mobileRegister={this.state.isMobileRegistration}
+                        invited={this.state.isInvited}
                         {...this.getServerProperties()}
                     />
                 );

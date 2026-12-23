@@ -63,9 +63,15 @@ describe("index", () => {
         ["iPhone", IPHONE],
         ["iPad", IPAD],
         ["iPod", IPOD],
-        ["Android", ANDROID],
-    ])("sends %s users to the mobile guide instead of loading the app", async (_, userAgent) => {
+    ])("loads the app for %s users, who have no other app", async (_, userAgent) => {
         await startAs(userAgent);
+
+        await vi.waitFor(() => expect(init.loadApp).toHaveBeenCalled());
+        expect(window.location.href).toBe("http://localhost/");
+    });
+
+    it("sends Android users to the mobile guide instead of loading the app", async () => {
+        await startAs(ANDROID);
 
         await vi.waitFor(() => expect(window.location.href).toBe("http://localhost/mobile_guide/"));
         expect(init.preparePlatform).not.toHaveBeenCalled();
@@ -82,7 +88,7 @@ describe("index", () => {
     it("loads the app on mobile once the user has chosen to skip the mobile guide", async () => {
         sessionStorage.setItem("skip_mobile_redirect", "true");
 
-        await startAs(IPHONE);
+        await startAs(ANDROID);
 
         await vi.waitFor(() => expect(init.loadApp).toHaveBeenCalled());
         expect(window.location.href).toBe("http://localhost/");
@@ -91,9 +97,17 @@ describe("index", () => {
     it("loads the app on mobile when following a deep link", async () => {
         window.history.replaceState(null, "", "/#/room/!room:server");
 
-        await startAs(IPHONE);
+        await startAs(ANDROID);
 
         await vi.waitFor(() => expect(init.loadApp).toHaveBeenCalled());
         expect(window.location.href).toBe("http://localhost/#/room/!room:server");
+    });
+
+    it("loads the app on mobile when back from signing in", async () => {
+        window.history.replaceState(null, "", "/#code=abc&state=def");
+
+        await startAs(ANDROID);
+
+        await vi.waitFor(() => expect(init.loadApp).toHaveBeenCalled());
     });
 });

@@ -15,6 +15,8 @@ import Modal from "../../Modal";
 import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../../components/views/dialogs/UserTab";
 import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbackDialog";
+import TelematInviteDialog from "../../components/views/dialogs/TelematInviteDialog";
+import { canInviteToServer } from "../../telemat/serverInvites";
 import { getHomePageUrl } from "../../utils/pages";
 import SdkConfig from "../../SdkConfig";
 import type { MatrixClient } from "matrix-js-sdk/src/matrix";
@@ -86,6 +88,13 @@ export class UserMenuViewModel
         super(props, UserMenuViewModel.computeSnapshot(client, props.ownProfileStore, isPanelCollapsed));
         this.setStatusVm = new UserMenuSetStatusViewModel({ client, ownProfileStore: props.ownProfileStore });
         props.ownProfileStore.on(UPDATE_EVENT, this.recalculateProfile);
+        if (!client.isGuest()) void this.offerInvites();
+    }
+
+    /** Telemat: the server's admins can invite people to it. */
+    private async offerInvites(): Promise<void> {
+        if (!(await canInviteToServer(this.client))) return;
+        this.snapshot.merge({ actions: { ...this.snapshot.current.actions, inviteToServer: true } });
     }
 
     public dispose(): void {
@@ -147,6 +156,11 @@ export class UserMenuViewModel
     public readonly openFeedback = (): void => {
         this.setOpen(false);
         Modal.createDialog(TelematFeedbackDialog);
+    };
+
+    public readonly inviteToServer = (): void => {
+        this.setOpen(false);
+        Modal.createDialog(TelematInviteDialog);
     };
 
     public readonly linkNewDevice = (): void => {

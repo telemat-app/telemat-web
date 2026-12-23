@@ -15,6 +15,7 @@ import {
     SettingsIcon,
     LinkIcon,
     PlusIcon,
+    UserAddIcon,
     UserProfileIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import classNames from "classnames";
@@ -80,6 +81,8 @@ export interface UserMenuViewSnapshot {
         linkNewDevice: boolean;
         openSecurity: boolean;
         openFeedback: boolean;
+        /** Telemat: for the server's admins, a link to make an account on it. */
+        inviteToServer?: boolean;
         openSettings: boolean;
     }>;
 }
@@ -125,6 +128,10 @@ export declare interface UserMenuViewActions {
      * Called to open the feedback dialog.
      */
     openFeedback: () => void;
+    /**
+     * Telemat: called to make an invite link to the homeserver.
+     */
+    inviteToServer?: () => void;
     /**
      * Called to open the settings dialog.
      */
@@ -273,6 +280,9 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                     )}
                     {actions.openSecurity && (
                         <MenuItem Icon={LockIcon} label={_t("user_menu|open_security")} onSelect={vm.openSecurity} />
+                    )}
+                    {actions.inviteToServer && vm.inviteToServer && (
+                        <MenuItem Icon={UserAddIcon} label="Invite to Telemat" onSelect={vm.inviteToServer} />
                     )}
                     {actions.openFeedback && (
                         <MenuItem

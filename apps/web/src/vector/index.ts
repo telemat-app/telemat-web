@@ -145,7 +145,9 @@ async function start(): Promise<void> {
         // verifying a 3pid (but after we've loaded the config)
         // or if the user is following a deep link
         // (https://github.com/element-hq/element-web/issues/7378)
-        const preventRedirect = !!parsedUrl.params.threepid || parsedUrl.location.length > 0;
+        // Telemat: or if they're back from signing in, which an invite link starts without the welcome page
+        const preventRedirect =
+            !!parsedUrl.params.threepid || !!parsedUrl.params.oauth2 || parsedUrl.location.length > 0;
 
         if (!preventRedirect) {
             const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
