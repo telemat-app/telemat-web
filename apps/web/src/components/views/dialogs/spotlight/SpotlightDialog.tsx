@@ -31,6 +31,7 @@ import React, {
 } from "react";
 import { copyPlainTextToClipboard, sanitizeHtml } from "@element-hq/element-web-shared-utils";
 import {
+    ArrowLeftIcon,
     ChatIcon,
     RoomIcon,
     SpaceIcon,
@@ -91,6 +92,7 @@ import { Option } from "./Option";
 import { PublicRoomResultDetails } from "./PublicRoomResultDetails";
 import { RoomResultContextMenus } from "./RoomResultContextMenus";
 import { OriginAvatar, OriginDetails } from "./TelematOrigin";
+import { useIsPhone } from "../../../../telemat/phone";
 import { chatOrigin, userOrigin } from "../../../../telemat/origin";
 import { TooltipOption } from "./TooltipOption";
 import { isLocalRoom } from "../../../../utils/localRoom/isLocalRoom";
@@ -321,6 +323,7 @@ interface IDirectoryOpts {
 }
 
 const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = null, onFinished }) => {
+    const phone = useIsPhone();
     const inputRef = useRef<HTMLInputElement>(null);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
     const cli = MatrixClientPeg.safeGet();
@@ -1310,6 +1313,15 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                 aria-label={_t("spotlight_dialog|search_dialog")}
             >
                 <div className="mx_SpotlightDialog_searchBox mx_textinput">
+                    {phone && (
+                        <AccessibleButton
+                            className="mx_SpotlightDialog_phoneBack"
+                            aria-label={_t("action|back")}
+                            onClick={() => onFinished()}
+                        >
+                            <ArrowLeftIcon />
+                        </AccessibleButton>
+                    )}
                     {filter !== null && (
                         <div className="mx_SpotlightDialog_filter">
                             {filterToIcon(filter)}

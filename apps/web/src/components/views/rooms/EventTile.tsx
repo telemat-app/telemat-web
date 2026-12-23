@@ -45,6 +45,7 @@ import { Layout } from "../../../settings/enums/Layout";
 import SettingsStore from "../../../settings/SettingsStore";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import RoomAvatar from "../avatars/RoomAvatar";
+import { isPhone } from "../../../telemat/phone";
 import MessageContextMenu from "../context_menus/MessageContextMenu";
 import { aboveRightOf } from "../../structures/ContextMenu";
 import { objectHasDiff } from "../../../utils/objects";
@@ -763,7 +764,8 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         // There is no way to copy non-PNG images into clipboard, so we can't
         // have our own handling for copying images, so we leave it to the
         // Electron layer (webcontents-handler.ts)
-        if (clickTarget instanceof HTMLImageElement) return;
+        // Telemat: on a phone a photo is most of its message, so it opens the message's menu.
+        if (clickTarget instanceof HTMLImageElement && !isPhone()) return;
 
         // Return if we're in a browser and click either an a tag, as in those cases we want to use the native browser menu
         if (!PlatformPeg.get()?.allowOverridingNativeContextMenus() && anchorElement) return;

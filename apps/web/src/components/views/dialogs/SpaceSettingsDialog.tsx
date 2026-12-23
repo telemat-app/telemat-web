@@ -19,7 +19,7 @@ import { _t, _td } from "../../../languageHandler";
 import BaseDialog from "./BaseDialog";
 import defaultDispatcher from "../../../dispatcher/dispatcher";
 import { useDispatcher } from "../../../hooks/useDispatcher";
-import TabbedView, { Tab } from "../../structures/TabbedView";
+import TabbedView, { Tab, usePhoneTabs } from "../../structures/TabbedView";
 import SpaceSettingsGeneralTab from "../spaces/SpaceSettingsGeneralTab";
 import SpaceSettingsVisibilityTab from "../spaces/SpaceSettingsVisibilityTab";
 import SettingsStore from "../../../settings/SettingsStore";
@@ -90,6 +90,7 @@ const SpaceSettingsDialog: React.FC<IProps> = ({ matrixClient: cli, space, onFin
     }, [cli, space, onFinished]);
 
     const [activeTabId, setActiveTabId] = React.useState(SpaceSettingsTab.General);
+    const phoneTabs = usePhoneTabs(true);
 
     return (
         <BaseDialog
@@ -100,7 +101,7 @@ const SpaceSettingsDialog: React.FC<IProps> = ({ matrixClient: cli, space, onFin
             fixedWidth={false}
         >
             <div className="mx_SpaceSettingsDialog_content" id="mx_SpaceSettingsDialog">
-                <TabbedView tabs={tabs} activeTabId={activeTabId} onChange={setActiveTabId} />
+                <TabbedView tabs={tabs} activeTabId={activeTabId} onChange={setActiveTabId} phoneTabs={phoneTabs} />
             </div>
         </BaseDialog>
     );

@@ -22,7 +22,7 @@ import {
     TreeIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 
-import TabbedView, { Tab } from "../../structures/TabbedView";
+import TabbedView, { type PhoneTabs, Tab, usePhoneTabs } from "../../structures/TabbedView";
 import { _t, _td } from "../../../languageHandler";
 import AdvancedRoomSettingsTab from "../settings/tabs/room/AdvancedRoomSettingsTab";
 import RolesRoomSettingsTab from "../settings/tabs/room/RolesRoomSettingsTab";
@@ -60,10 +60,10 @@ interface IState {
     activeTabId: RoomSettingsTab;
 }
 
-class RoomSettingsDialog extends React.Component<IProps, IState> {
+class RoomSettingsDialog extends React.Component<IProps & { phoneTabs?: PhoneTabs }, IState> {
     private dispatcherRef?: string;
 
-    public constructor(props: IProps) {
+    public constructor(props: IProps & { phoneTabs?: PhoneTabs }) {
         super(props);
 
         const room = this.getRoom();
@@ -245,6 +245,7 @@ class RoomSettingsDialog extends React.Component<IProps, IState> {
                             activeTabId={this.state.activeTabId}
                             screenName="RoomSettings"
                             onChange={this.onTabChange}
+                            phoneTabs={this.props.phoneTabs}
                         />
                     </div>
                 </BaseDialog>
@@ -255,7 +256,7 @@ class RoomSettingsDialog extends React.Component<IProps, IState> {
 
 const WrappedRoomSettingsDialog: React.FC<IProps> = (props) => (
     <ErrorBoundary>
-        <RoomSettingsDialog {...props} />
+        <RoomSettingsDialog {...props} phoneTabs={usePhoneTabs(!props.initialTabId)} />
     </ErrorBoundary>
 );
 

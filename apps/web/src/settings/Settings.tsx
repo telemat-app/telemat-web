@@ -63,6 +63,7 @@ import {
     type SectionExpansionState,
 } from "../stores/room-list-v3/section.ts";
 import { type NotificationSound } from "../Notifier.ts";
+import { isPhone } from "../telemat/phone";
 import VideoRoomsBetaImage from "../../res/img/betas/video_rooms.png";
 
 export const defaultWatchManager = new WatchManager();
@@ -1302,7 +1303,8 @@ export const SETTINGS: Settings = {
     },
     "layout": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
-        default: Layout.Group,
+        // Telemat: bubbles on a phone, as in the Android app.
+        default: isPhone() ? Layout.Bubble : Layout.Group,
     },
     "Images.size": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,

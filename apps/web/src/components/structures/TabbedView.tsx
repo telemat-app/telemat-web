@@ -10,13 +10,17 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX } from "react";
 import classNames from "classnames";
+import { ArrowLeftIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { AutoHideScrollbar } from "@element-hq/web-shared-components";
 
 import { _t } from "../../languageHandler";
+import AccessibleButton from "../views/elements/AccessibleButton";
 import { PosthogScreenTracker, type ScreenName } from "../../PosthogTrackers";
 import { type NonEmptyArray } from "../../@types/common";
 import { RovingAccessibleButton, RovingTabIndexProvider } from "../../accessibility/RovingTabIndex";
 import { useWindowWidth } from "../../hooks/useWindowWidth";
+import { useIsPhone } from "../../telemat/phone";
+import { usePhoneBack } from "../../telemat/phoneBack";
 
 /**
  * Represents a tab for the TabbedView.
@@ -51,6 +55,24 @@ export function useActiveTabWithDefault<T extends string>(
     );
 
     return [activeTabId, setActiveTabId];
+}
+
+/**
+ * Telemat: on a phone a settings dialog is two screens, the list of its tabs and the tab picked.
+ */
+export interface PhoneTabs {
+    /** Whether the list of tabs is shown, rather than the active tab. */
+    listOpen: boolean;
+    setListOpen: (open: boolean) => void;
+}
+
+/** The two screens of a settings dialog on a phone, undefined on wider ones; starts with the list if startOnList. */
+export function usePhoneTabs(startOnList: boolean): PhoneTabs | undefined {
+    const isPhone = useIsPhone();
+    const [listOpen, setListOpen] = React.useState(startOnList);
+    // Straight at a tab, back closes the dialog instead.
+    usePhoneBack(isPhone && startOnList && !listOpen, () => setListOpen(true));
+    return isPhone ? { listOpen, setListOpen } : undefined;
 }
 
 export enum TabLocation {
@@ -139,6 +161,8 @@ interface IProps<T extends string> {
      * Default: false.
      */
     responsive?: boolean;
+    /** Telemat: set to show either the list of tabs or the active tab, full width. See usePhoneTabs. */
+    phoneTabs?: PhoneTabs;
 }
 
 /**
@@ -159,9 +183,12 @@ export default function TabbedView<T extends string>(props: IProps<T>): JSX.Elem
             key={"tab_label_" + tab.id}
             tab={tab}
             isActive={tab.id === props.activeTabId}
-            onClick={() => props.onChange(tab.id)}
+            onClick={() => {
+                props.onChange(tab.id);
+                props.phoneTabs?.setListOpen(false);
+            }}
             // This should be the same as the the CSS breakpoint at which the tab labels are hidden
-            showToolip={windowWidth < 1024 && tabLocation == TabLocation.LEFT}
+            showToolip={windowWidth < 1024 && tabLocation == TabLocation.LEFT && !props.phoneTabs}
         />
     ));
     const tab = getTabById(props.activeTabId);
@@ -171,7 +198,8 @@ export default function TabbedView<T extends string>(props: IProps<T>): JSX.Elem
         mx_TabbedView: true,
         mx_TabbedView_tabsOnLeft: tabLocation == TabLocation.LEFT,
         mx_TabbedView_tabsOnTop: tabLocation == TabLocation.TOP,
-        mx_TabbedView_responsive: props.responsive,
+        mx_TabbedView_responsive: props.responsive && !props.phoneTabs,
+        mx_TabbedView_phone: !!props.phoneTabs,
     });
 
     const screenName = tab?.screenName ?? props.screenName;
@@ -179,24 +207,35 @@ export default function TabbedView<T extends string>(props: IProps<T>): JSX.Elem
     return (
         <div className={tabbedViewClasses}>
             {screenName && <PosthogScreenTracker screenName={screenName} />}
-            <RovingTabIndexProvider
-                handleLoop
-                handleHomeEnd
-                handleLeftRight={tabLocation == TabLocation.TOP}
-                handleUpDown={tabLocation == TabLocation.LEFT}
-            >
-                {({ onKeyDownHandler }) => (
-                    <ul
-                        className="mx_TabbedView_tabLabels"
-                        role="tablist"
-                        aria-orientation={tabLocation == TabLocation.LEFT ? "vertical" : "horizontal"}
-                        onKeyDown={onKeyDownHandler}
-                    >
-                        {labels}
-                    </ul>
-                )}
-            </RovingTabIndexProvider>
-            {panel}
+            {props.phoneTabs && !props.phoneTabs.listOpen && (
+                <AccessibleButton
+                    className="mx_TabbedView_phoneBack"
+                    aria-label={_t("action|back")}
+                    onClick={() => props.phoneTabs?.setListOpen(true)}
+                >
+                    <ArrowLeftIcon />
+                </AccessibleButton>
+            )}
+            {(!props.phoneTabs || props.phoneTabs.listOpen) && (
+                <RovingTabIndexProvider
+                    handleLoop
+                    handleHomeEnd
+                    handleLeftRight={tabLocation == TabLocation.TOP}
+                    handleUpDown={tabLocation == TabLocation.LEFT}
+                >
+                    {({ onKeyDownHandler }) => (
+                        <ul
+                            className="mx_TabbedView_tabLabels"
+                            role="tablist"
+                            aria-orientation={tabLocation == TabLocation.LEFT ? "vertical" : "horizontal"}
+                            onKeyDown={onKeyDownHandler}
+                        >
+                            {labels}
+                        </ul>
+                    )}
+                </RovingTabIndexProvider>
+            )}
+            {!props.phoneTabs?.listOpen && panel}
         </div>
     );
 }

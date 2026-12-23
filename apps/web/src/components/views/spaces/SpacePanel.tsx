@@ -78,6 +78,7 @@ import { useModuleSpacePanelItems } from "../../../modules/ExtrasApi.ts";
 import { UserMenuViewModel } from "../../../viewmodels/menus/UserMenuViewModel.ts";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore.ts";
+import { useIsPhone } from "../../../telemat/phone";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
 const useSpaces = (): [Room[], MetaSpace[], Room[], SpaceKey] => {
@@ -181,7 +182,15 @@ const HomeButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed
 
 /** Telemat: the "Matrix" space, the chats that aren't bridged, gets Matrix's [m] mark. */
 const MatrixIcon: React.FC = () => (
-    <svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+    <svg
+        width="1em"
+        height="1em"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+    >
         <path d="M5 3H3v18h2M19 3h2v18h-2" />
         <path d="M8 16v-6m0 2c0-1.2.9-2 2-2s2 .8 2 2v4m0-4c0-1.2.9-2 2-2s2 .8 2 2v4" />
     </svg>
@@ -398,6 +407,8 @@ const SpacePanel: React.FC = () => {
     const client = sdkContext.client!;
     const [dragging, setDragging] = useState(false);
     const [isPanelCollapsed, setPanelCollapsed] = useState(true);
+    // Telemat: on a phone the spaces are a row of tabs with their names, above the chat list.
+    const isPhone = useIsPhone();
     const ref = useRef<HTMLDivElement>(null);
     useLayoutEffect(() => {
         if (ref.current) UIStore.instance.trackElementDimensions("SpacePanel", ref.current);
@@ -483,11 +494,11 @@ const SpacePanel: React.FC = () => {
                         >
                             <ChevronRightIcon />
                         </AccessibleButton>
-                        <Droppable droppableId="top-level-spaces">
+                        <Droppable droppableId="top-level-spaces" direction={isPhone ? "horizontal" : "vertical"}>
                             {(provided, snapshot) => (
                                 <InnerSpacePanel
                                     {...provided.droppableProps}
-                                    isPanelCollapsed={isPanelCollapsed}
+                                    isPanelCollapsed={isPanelCollapsed && !isPhone}
                                     setPanelCollapsed={setPanelCollapsed}
                                     isDraggingOver={snapshot.isDraggingOver}
                                     innerRef={provided.innerRef}
@@ -499,7 +510,7 @@ const SpacePanel: React.FC = () => {
 
                         <ThreadsActivityCentre displayButtonLabel={!isPanelCollapsed} />
 
-                        <QuickSettingsButton isPanelCollapsed={isPanelCollapsed} />
+                        {!isPhone && <QuickSettingsButton isPanelCollapsed={isPanelCollapsed} />}
                     </nav>
                 </DragDropContext>
             )}

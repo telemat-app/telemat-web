@@ -22,6 +22,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { type MatrixCall } from "matrix-js-sdk/src/webrtc/call";
 import classNames from "classnames";
+import { ComposeIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { GroupView, SeparatorView, Panel, LeftResizablePanelView } from "@element-hq/web-shared-components";
 
 import { isOnlyCtrlOrCmdKeyEvent, Key } from "../../Keyboard";
@@ -64,7 +65,9 @@ import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNaviga
 import { ModuleApi } from "../../modules/Api.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
-import { isPhone, watchPhone } from "../../telemat/phone";
+import { fitAboveKeyboard, isPhone, sendLongPressOnIos, watchPhone } from "../../telemat/phone";
+import { closeWithPhoneBack } from "../../telemat/phoneBack";
+import AccessibleButton from "../views/elements/AccessibleButton";
 
 // We need to fetch each pinned message individually (if we don't already have it)
 // so each pinned message may trigger a request. Limit the number per room for sanity.
@@ -152,8 +155,10 @@ class LoggedInView extends React.Component<IProps, IState> {
     }
 
     private unwatchPhone?: () => void;
+    private undoPhoneInput: (() => void)[] = [];
 
     public componentDidMount(): void {
+        this.undoPhoneInput = [fitAboveKeyboard(), sendLongPressOnIos(), closeWithPhoneBack()];
         this.unwatchPhone = watchPhone(() => this.setState({ isPhone: isPhone() }));
         document.addEventListener("keydown", this.onNativeKeyDown, false);
         this.context.legacyCallHandler.addListener(LegacyCallHandlerEvent.CallState, this.onCallState);
@@ -234,6 +239,7 @@ class LoggedInView extends React.Component<IProps, IState> {
 
     public componentWillUnmount(): void {
         this.unwatchPhone?.();
+        this.undoPhoneInput.forEach((undo) => undo());
         document.removeEventListener("keydown", this.onNativeKeyDown, false);
         this.context.legacyCallHandler.removeListener(LegacyCallHandlerEvent.CallState, this.onCallState);
         this._matrixClient.removeListener(ClientEvent.AccountData, this.onAccountData);
@@ -702,6 +708,16 @@ class LoggedInView extends React.Component<IProps, IState> {
             </div>
         );
 
+        const phoneNewChat = this.state.isPhone && !phoneChatOpen && !moduleRenderer && (
+            <AccessibleButton
+                className="mx_TelematPhone_newChat"
+                aria-label="New chat"
+                onClick={() => dis.fire(Action.CreateChat)}
+            >
+                <ComposeIcon />
+            </AccessibleButton>
+        );
+
         const roomView = <div className="mx_RoomView_wrapper">{pageElement}</div>;
 
         let content: React.ReactNode;
@@ -735,6 +751,7 @@ class LoggedInView extends React.Component<IProps, IState> {
                     <SpacePanel />
                     {leftPanel}
                     {roomView}
+                    {phoneNewChat}
                 </>
             );
         }

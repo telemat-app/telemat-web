@@ -6,30 +6,6 @@ Please see LICENSE files in the repository root for full details.
 
 /* Telemat: the phone layout, like a phone's messenger: the chat list or one chat, full screen (see telemat/phone.ts). */
 
-.mx_MatrixChat--phoneList {
-    .mx_RoomView_wrapper {
-        display: none;
-    }
-
-    .mx_LeftPanel_outerWrapper {
-        flex: 1 1 0;
-        max-width: none;
-        min-width: 0;
-    }
-
-    .mx_LeftPanel {
-        width: 100%;
-        max-width: none;
-    }
-}
-
-.mx_MatrixChat--phoneList {
-    /* No keyboard to press Ctrl K on. */
-    .mx_LeftPanel_outerWrapper kbd {
-        display: none;
-    }
-}
-
 .mx_MatrixChat--phoneChat {
     .mx_SpacePanel,
     .mx_LeftPanel_outerWrapper {
@@ -49,6 +25,28 @@ Please see LICENSE files in the repository root for full details.
     .mx_RoomView_MessageList [class*="_root_"] {
         --event-tile-group-gutter: 44px;
         --event-tile-content-inline-end: 8px;
+    }
+
+    /* Bubbles: wider, with only the read marks beside the user's own, and no highlight where a finger was. */
+    .mx_RoomView_MessageList [class*="_layoutBubble_"][class*="_root_"] {
+        --event-tile-bubble-margin-inline-start: 40px;
+        --event-tile-bubble-margin-inline-end: 24px;
+        --event-tile-bubble-line-max-width: 88%;
+        --event-tile-bubble-line-margin-inline-end: 0px;
+        --event-tile-bubble-hover-background: var(--cpd-color-bg-canvas-default);
+
+        > [class*="_slotReceipt_"] {
+            inset-inline-end: -22px;
+        }
+
+        &[class*="_stateOwnEvent_"] > [class*="_slotAvatar_"] {
+            display: none;
+        }
+    }
+
+    .mx_GenericEventListSummary[data-layout="bubble"] {
+        --EventTile_bubble-margin-inline-start: 16px;
+        --EventTile_bubble-margin-inline-end: 16px;
     }
 
     /* Room for the chat's name: threads and members are in the chat's info, its button opens. */
@@ -74,20 +72,351 @@ Please see LICENSE files in the repository root for full details.
         border-left: none;
         background-color: var(--cpd-color-bg-canvas-default);
     }
+
+    .mx_RoomHeader {
+        gap: var(--cpd-space-2x) !important;
+        padding: 0 var(--cpd-space-2x);
+    }
+
+    .mx_RoomHeader_info {
+        padding-right: 0;
+    }
+
+    /* The chat's beginning and its notices: as wide as the messages. */
+    .mx_NewRoomIntro {
+        margin: 40px 16px 24px;
+    }
+
+    .mx_EventTileBubble {
+        margin-inline: 16px;
+        max-width: none;
+    }
 }
 
-/* The spaces' expand button: the phone's list has no room to expand them into. */
-.mx_MatrixChat--phoneList .mx_SpacePanel_toggleCollapse {
-    display: none;
+/* The spaces as tabs with their names, a row above the list, with the account's avatar before them. */
+.mx_MatrixChat--phoneList {
+    flex-direction: column;
+    position: relative;
+
+    .mx_RoomView_wrapper {
+        display: none;
+    }
+
+    .mx_LeftPanel {
+        width: 100%;
+        max-width: none;
+    }
+
+    /* No keyboard to press Ctrl K on. */
+    .mx_LeftPanel_outerWrapper kbd {
+        display: none;
+    }
+
+    .mx_SpacePanel,
+    .mx_SpacePanel.collapsed {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        height: 56px;
+        box-sizing: border-box;
+        border-right: none;
+    }
+
+    .mx_SpacePanel_toggleCollapse {
+        display: none;
+    }
+
+    .mx_SpacePanel .mx_ThreadsActivityCentreButton {
+        margin: 0;
+    }
+
+    .mx_UserMenu {
+        flex: 0 0 auto;
+        margin: 0;
+    }
+
+    .mx_SpacePanel > .mx_SpaceTreeLevel {
+        flex: 1 1 0;
+        flex-direction: row;
+        align-items: center;
+        max-width: none;
+        padding: 0;
+        overflow: auto hidden;
+        scrollbar-gutter: auto;
+        scrollbar-width: none;
+        mask-image: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .mx_SpaceItem {
+        flex: 0 0 auto;
+
+        /* A community's own spaces are in the list's filter. */
+        .mx_SpaceTreeLevel,
+        .mx_SpaceButton_toggleCollapse {
+            display: none;
+        }
+    }
+
+    .mx_SpaceItem > .mx_SpaceButton,
+    .mx_SpaceItem:not(.hasSubSpaces) > .mx_SpaceButton {
+        margin: 0;
+        padding: 0;
+        min-width: 0;
+    }
+
+    .mx_SpaceButton .mx_SpaceButton_selectionWrapper {
+        width: auto;
+        height: 40px;
+        box-sizing: border-box;
+        padding: 0 var(--cpd-space-3x) 0 var(--cpd-space-2x);
+        border-radius: 999px;
+    }
+
+    .mx_SpaceButton .mx_SpaceButton_name {
+        flex: 0 0 auto;
+        max-width: 160px !important;
+        margin-left: var(--cpd-space-1-5x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-medium);
+    }
+
+    .mx_SpaceButton_active .mx_SpaceButton_name {
+        color: var(--cpd-color-text-primary);
+    }
+
+    .mx_SpaceButton .mx_SpaceButton_icon {
+        background: none;
+        padding: 3px;
+    }
+
+    .mx_SpaceButton_avatarWrapper .mx_BaseAvatar {
+        --cpd-avatar-size: 24px !important;
+    }
+
+    .mx_SpaceButton .mx_SpaceButton_menuButton {
+        display: none !important;
+    }
+
+    .mx_LeftPanel_outerWrapper {
+        flex: 1 1 0;
+        width: 100%;
+        max-width: none;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    /* The last chats can be scrolled above the button. */
+    > .mx_TelematPhone_newChat.mx_AccessibleButton {
+        flex: none;
+        position: absolute;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        border-radius: 18px;
+        background-color: var(--cpd-color-bg-action-primary-rest);
+        color: var(--cpd-color-icon-on-solid-primary);
+        box-shadow: 0 4px 12px rgb(0, 0, 0, 0.25);
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
 }
 
 @media (max-width: 640px) {
-    /* At the bottom, where a phone's notices are, rather than over the header with its back button. */
+    /* Below the header, over neither its back button nor the composer. */
     .mx_ToastContainer {
-        top: auto;
-        bottom: 8px;
+        top: 64px;
         left: 8px;
         right: 8px;
+    }
+
+    /* Dialogs: sheets from the bottom of the screen, without the frame around them. */
+    .mx_Dialog_wrapper:not(.mx_Dialog_lightbox) {
+        align-items: flex-end;
+
+        .mx_Dialog_border {
+            max-width: none;
+            max-height: calc(100% - var(--cpd-space-10x));
+            padding: 0;
+            border: none;
+            border-radius: 24px 24px 0 0;
+            background: var(--cpd-color-bg-canvas-default);
+            box-shadow: none;
+            backdrop-filter: none;
+
+            &::before,
+            &::after {
+                display: none;
+            }
+        }
+
+        .mx_Dialog {
+            width: 100% !important;
+            max-width: none;
+            padding: var(--cpd-space-6x) var(--cpd-space-4x) calc(var(--cpd-space-6x) + env(safe-area-inset-bottom));
+            border-radius: 24px 24px 0 0 !important;
+
+            > [data-focus-lock-disabled] {
+                width: auto;
+                min-width: 0;
+                max-width: none;
+            }
+        }
+
+        /* Those with a lot in them: the whole screen, like the app's screens. */
+        .mx_Dialog_border:has(
+            .mx_UserSettingsDialog,
+            .mx_RoomSettingsDialog,
+            .mx_SpaceSettingsDialog,
+            .mx_TelematNewChatDialog,
+            .mx_SpotlightDialog,
+            .mx_ForwardDialog,
+            .mx_InviteDialog,
+            .mx_AddExistingToSpaceDialog
+        ) {
+            height: 100%;
+            max-height: none;
+            border-radius: 0;
+
+            .mx_Dialog {
+                height: 100% !important;
+                max-height: none;
+                border-radius: 0 !important;
+            }
+        }
+    }
+
+    /* Settings: the list of tabs, then the tab picked. */
+    .mx_Dialog .mx_TabbedView_phone {
+        inset: 64px 0 0;
+        margin: 0;
+        padding: 0;
+
+        .mx_TabbedView_tabLabels {
+            position: static;
+            width: 100%;
+            max-width: none;
+            overflow-y: auto;
+        }
+
+        .mx_TabbedView_tabLabel {
+            min-block-size: 52px;
+            padding-inline: var(--cpd-space-5x);
+            border-radius: 0;
+            background: none;
+            color: var(--cpd-color-text-primary);
+            font: var(--cpd-font-body-lg-regular);
+
+            svg {
+                width: 24px;
+                height: 24px;
+                margin-right: var(--cpd-space-4x);
+                color: var(--cpd-color-icon-secondary);
+            }
+        }
+
+        .mx_TabbedView_tabPanel {
+            margin: 0;
+        }
+
+        .mx_TabbedView_tabPanelContent {
+            padding: 0 var(--cpd-space-4x);
+            overflow-x: hidden;
+        }
+
+        .mx_SettingsTab {
+            min-width: 0;
+            padding-right: 0;
+            padding-bottom: 48px;
+        }
+
+        .mx_SettingsTab_subsectionText {
+            margin-inline-end: 0;
+        }
+    }
+
+    .mx_TabbedView_phoneBack {
+        position: absolute;
+        top: -50px;
+        left: var(--cpd-space-2x);
+        display: flex;
+        padding: var(--cpd-space-2x);
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+
+    .mx_UserSettingsDialog,
+    .mx_RoomSettingsDialog,
+    .mx_SpaceSettingsDialog {
+        height: 100% !important;
+
+        .mx_Dialog_title {
+            overflow: hidden;
+            padding-right: var(--cpd-space-6x) !important;
+            font: var(--cpd-font-heading-sm-semibold) !important;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &:has(.mx_TabbedView_phoneBack) .mx_Dialog_title {
+            padding-left: var(--cpd-space-9x);
+        }
+    }
+
+    .mx_Dialog .mx_ForwardDialog {
+        width: auto;
+        height: 100%;
+    }
+
+    /* Search: no keyboard to press the keys it tells about on. */
+    .mx_SpotlightDialog_wrapper .mx_Dialog {
+        padding: 0 !important;
+
+        #mx_SpotlightDialog_keyboardPrompt {
+            display: none;
+        }
+
+        .mx_SpotlightDialog_phoneBack {
+            display: flex;
+            padding: var(--cpd-space-2x);
+
+            svg {
+                width: 24px;
+                height: 24px;
+            }
+        }
+    }
+
+    /* Safari on iPhones zooms the page in on typing into anything smaller. */
+    @supports (-webkit-touch-callout: none) {
+        input,
+        textarea,
+        select,
+        [contenteditable="true"] {
+            font-size: 16px !important;
+        }
+
+        /* A long press opens the menu rather than selecting the text, which the menu copies. */
+        .mx_EventTile,
+        .mx_LeftPanel,
+        .mx_SpacePanel {
+            -webkit-touch-callout: none;
+            user-select: none;
+        }
     }
 }
 

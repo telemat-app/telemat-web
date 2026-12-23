@@ -30,7 +30,7 @@ import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import { mediaFromMxc } from "../../customisations/Media";
 import { DirectoryMember, startDmOnFirstMessage } from "../../utils/direct-messages";
 import DMRoomMap from "../../utils/DMRoomMap";
-import { openSavedMessages, SAVED_MESSAGES_NAME } from "../../telemat/savedMessages";
+import { openSavedMessages, SAVED_MESSAGES_NAME, savedMessagesRoom } from "../../telemat/savedMessages";
 
 type Network = { bridge: string; name: string };
 const MATRIX: Network = { bridge: "matrix", name: "Matrix" };
@@ -201,9 +201,9 @@ export function NewChat({ group, onGroupChange, initialText, groupButton, onOpen
                     >
                         {network.bridge === ALL.bridge ? null : logos[PROTOCOL_BY_BRIDGE[network.bridge]] ? (
                             <img src={logos[PROTOCOL_BY_BRIDGE[network.bridge]]} alt="" />
-                        ) : (
+                        ) : network.bridge === MATRIX.bridge ? (
                             <span className="mx_TelematHome_networkMark">[m]</span>
-                        )}
+                        ) : null}
                         {network.name}
                     </button>
                 ))}
@@ -353,7 +353,14 @@ function PeoplePicker({
     const people = useMemo(() => {
         const term = query.trim();
         // Before anything is typed: the frequent people, i.e. the recent private chats, on this messenger or all.
-        if (!term) return privateChats.filter(inNetwork).slice(0, FREQUENT_COUNT).map(fromChat);
+        // Saved messages has its own button below.
+        if (!term) {
+            const saved = savedMessagesRoom(client);
+            return privateChats
+                .filter((chat) => inNetwork(chat) && chat.room !== saved)
+                .slice(0, FREQUENT_COUNT)
+                .map(fromChat);
+        }
         const chats = allChats
             .filter((chat) => inNetwork(chat) && matchesQuery(chat.room.name, term))
             .slice(0, 20)

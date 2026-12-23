@@ -29,6 +29,7 @@ import { type ActiveRoomChangedPayload } from "../../dispatcher/payloads/ActiveR
 import { type OpenDocumentViewerPayload } from "../../dispatcher/payloads/OpenDocumentViewerPayload";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
+import { isPhone } from "../../telemat/phone";
 
 /**
  * @see RightPanelStore#generateHistoryForPhase
@@ -328,10 +329,13 @@ export default class RightPanelStore extends ReadyWatchingStore {
                     this.global ??
                     convertToStatePanel(SettingsStore.getValue("RightPanel.phasesGlobal"), room) ??
                     undefined;
-                this.byRoom[this.viewedRoomId] =
-                    this.byRoom[this.viewedRoomId] ??
+                const cached = this.byRoom[this.viewedRoomId];
+                const panel =
+                    cached ??
                     convertToStatePanel(SettingsStore.getValue("RightPanel.phases", this.viewedRoomId), room) ??
                     undefined;
+                if (panel && !cached && isPhone()) panel.isOpen = false;
+                this.byRoom[this.viewedRoomId] = panel;
             } else {
                 logger.warn(
                     "Could not restore the right panel after load because there was no associated room object.",
@@ -453,6 +457,9 @@ export default class RightPanelStore extends ReadyWatchingStore {
 
     private handleViewedRoomChange(oldRoomId: string | null, newRoomId: string | null): void {
         if (!this.mxClient) return; // not ready, onReady will handle the first room
+        // Telemat: on a phone the panel covers the chat, so a chat always opens without it.
+        const oldPanel = this.byRoom[oldRoomId ?? ""];
+        if (oldPanel && oldRoomId !== newRoomId && isPhone()) oldPanel.isOpen = false;
         this.viewedRoomId = newRoomId;
         // load values from byRoomCache with the viewedRoomId.
         this.loadCacheFromSettings();

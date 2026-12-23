@@ -26,7 +26,7 @@ import HelpIcon from "@vector-im/compound-design-tokens/assets/web/icons/help";
 import ExtensionsIcon from "@vector-im/compound-design-tokens/assets/web/icons/extensions";
 import { ToastContext, useActiveToast } from "@element-hq/web-shared-components";
 
-import TabbedView, { Tab, useActiveTabWithDefault } from "../../structures/TabbedView";
+import TabbedView, { Tab, useActiveTabWithDefault, usePhoneTabs } from "../../structures/TabbedView";
 import { _t, _td } from "../../../languageHandler";
 import AccountUserSettingsTab from "../settings/tabs/user/AccountUserSettingsTab";
 import SettingsStore from "../../../settings/SettingsStore";
@@ -287,6 +287,7 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
     };
 
     const [activeTabId, _setActiveTabId] = useActiveTabWithDefault(getTabs(), UserTab.Account, props.initialTabId);
+    const phoneTabs = usePhoneTabs(!props.initialTabId);
     const setActiveTabId = (tabId: UserTab): void => {
         _setActiveTabId(tabId);
         // Clear these so switching away from the tab and back to it will not show the QR code again
@@ -307,7 +308,7 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                     className="mx_UserSettingsDialog"
                     hasCancel={true}
                     onFinished={props.onFinished}
-                    title={titleForTabID(activeTabId)}
+                    title={phoneTabs?.listOpen ? _t("common|settings") : titleForTabID(activeTabId)}
                     titleClass="mx_UserSettingsDialog_title"
                 >
                     <div className="mx_SettingsDialog_content">
@@ -317,6 +318,7 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                             screenName="UserSettings"
                             onChange={setActiveTabId}
                             responsive={true}
+                            phoneTabs={phoneTabs}
                         />
                     </div>
                     <div className="mx_SettingsDialog_toastContainer">
