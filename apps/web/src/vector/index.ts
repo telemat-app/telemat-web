@@ -135,6 +135,12 @@ async function start(): Promise<void> {
 
         const parsedUrl = parseAppUrl(window.location);
 
+        // Telemat: lets the welcome page show iPhones how to add Telemat to the home screen, and not the Android app.
+        const isIosDevice =
+            /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+            (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+        document.documentElement.classList.toggle("mx_telemat_ios", isIosDevice);
+
         // don't try to redirect to the native apps if we're
         // verifying a 3pid (but after we've loaded the config)
         // or if the user is following a deep link
