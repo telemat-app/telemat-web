@@ -7,14 +7,34 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { autoTranscriptText, bridgedCallPreview, bridgedMediaFailurePreview } from "../../../telemat/bridgeNotices";
-import { type MatrixEvent, MsgType, RelationType } from "matrix-js-sdk/src/matrix";
+import { type IContent, type MatrixEvent, MsgType, RelationType } from "matrix-js-sdk/src/matrix";
 
 import { type Preview } from "./Preview";
 import { type TagID } from "../../room-list-v3/skip-list/tag";
 import { _t, sanitizeForTranslation } from "../../../languageHandler";
 import { getSenderName, isSelf, shouldPrefixMessagesIn } from "./utils";
 import { sanitizeHtmlText } from "../../../HtmlUtils";
+import { CIRCLE_KEY } from "../../../telemat/transcripts";
 import { stripHTMLReply, stripPlainReply } from "../../../utils/Reply";
+
+/** Telemat: media by what it is and its caption, as a messenger would, not by a file name like "0198f2….mp4". */
+function mediaPreview(msgtype: string, content: IContent): string | undefined {
+    const caption = content.filename && content.filename !== content.body ? content.body : undefined;
+    switch (msgtype) {
+        case MsgType.Image:
+            return `📷 ${caption ?? "Photo"}`;
+        case MsgType.Video:
+            return content[CIRCLE_KEY] === true ? "📹 Video message" : `📹 ${caption ?? "Video"}`;
+        case MsgType.Audio:
+            return content["org.matrix.msc3245.voice"] ? "🎤 Voice message" : `🎵 ${content.body}`;
+        case MsgType.File:
+            return `📎 ${content.body}`;
+        case MsgType.Location:
+            return "📍 Location";
+        default:
+            return undefined;
+    }
+}
 
 export class MessageEventPreview implements Preview {
     public getTextFor(event: MatrixEvent, tagId?: TagID, isThread?: boolean): string | null {
@@ -65,6 +85,8 @@ export class MessageEventPreview implements Preview {
                 bridgedMediaFailurePreview(eventContent) ??
                 (transcript !== undefined ? `🎤 ${transcript}` : body);
         }
+
+        body = mediaPreview(msgtype, eventContent) ?? body;
 
         body = sanitizeForTranslation(body);
 

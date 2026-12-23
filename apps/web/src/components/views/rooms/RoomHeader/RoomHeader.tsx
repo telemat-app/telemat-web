@@ -7,7 +7,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { nativeChatLink, roomSubtitle } from "../../../../telemat/nativeChats";
+import { nativeCallLink, roomSubtitle } from "../../../../telemat/nativeChats";
+import { bridgedChatId } from "../../../../telemat/origin";
 import { useIsPhone } from "../../../../telemat/phone";
 import { Action } from "../../../../dispatcher/actions";
 import { useTopic } from "../../../../hooks/room/useTopic";
@@ -337,7 +338,7 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
         : undefined;
     const topic = useTopic(room)?.text;
     if (network) {
-        const link = nativeChatLink(network, topic);
+        const link = nativeCallLink(network, topic, bridgedChatId(room));
         videoCallButton = undefined;
         pipButton = undefined;
         voiceCallButton = link ? (

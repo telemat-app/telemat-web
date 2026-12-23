@@ -1,0 +1,124 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+// @vitest-environment happy-dom
+
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ClientEvent, type MatrixClient, SyncState } from "matrix-js-sdk/src/matrix";
+
+import { allChatsLoaded, installQuickStart, lighterFilter, toSavedSync } from "./quickStart";
+
+const state = (type: string, stateKey = ""): never =>
+    ({ type, state_key: stateKey, content: {}, sender: "@a:x", event_id: "$" + type, origin_server_ts: 1 }) as never;
+
+const RESPONSE = {
+    rooms: {
+        "!chat:x": {
+            required_state: [state("m.room.create"), state("m.room.member", "@me:x")],
+            timeline: [{ type: "m.room.message" } as never],
+            prev_batch: "older",
+            limited: true,
+            heroes: [{ user_id: "@anna:x", displayname: "Anna" }],
+            joined_count: 2,
+            notification_count: 3,
+        },
+        "!invite:x": { invite_state: [state("m.room.name")] },
+        "!nothing:x": {},
+    },
+    extensions: {
+        account_data: {
+            global: [{ type: "m.direct", content: {} }],
+            rooms: { "!chat:x": [{ type: "m.tag", content: {} }] },
+        },
+        receipts: { rooms: { "!chat:x": { type: "m.receipt", content: {} } } },
+    },
+};
+
+function fakeClient(answer: () => Promise<unknown>, token: string | null = null) {
+    const authedRequest = vi.fn().mockImplementation(answer);
+    const setSyncToken = vi.fn();
+    const handlers = new Set<(state: SyncState) => void>();
+    const client = {
+        isGuest: () => false,
+        http: { authedRequest },
+        store: { getSavedSyncToken: async () => token, getSavedSync: async () => null, setSyncToken },
+        on: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.add(handler),
+        off: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.delete(handler),
+    } as unknown as MatrixClient;
+    const sync = (syncState: SyncState): void => handlers.forEach((handler) => handler(syncState));
+    return { client, authedRequest, setSyncToken, sync };
+}
+
+describe("quickStart", () => {
+    afterEach(() => window.localStorage.clear());
+
+    it("turns the sliding sync answer into a saved sync", () => {
+        const saved = toSavedSync(RESPONSE as never);
+        const chat = saved.roomsData.join["!chat:x"];
+        expect(Object.keys(saved.roomsData.join)).toEqual(["!chat:x"]);
+        expect(chat.timeline).toEqual({ events: [{ type: "m.room.message" }], limited: true, prev_batch: "older" });
+        expect(chat.state_after!.events.at(-1)).toMatchObject({
+            type: "m.room.member",
+            state_key: "@anna:x",
+            content: { membership: "join", displayname: "Anna" },
+        });
+        expect(chat.summary["m.heroes"]).toEqual(["@anna:x"]);
+        expect(chat.unread_notifications.notification_count).toBe(3);
+        expect(chat.ephemeral.events).toHaveLength(1);
+        expect(chat.account_data.events).toHaveLength(1);
+        expect(Object.keys(saved.roomsData.invite)).toEqual(["!invite:x"]);
+        expect(saved.accountData).toHaveLength(1);
+    });
+
+    it("keeps the rest of the filter when making it lighter", () => {
+        const filter = JSON.parse(
+            lighterFilter('{"room":{"timeline":{"limit":20,"x":1},"state":{"not_types":["a"]}}}'),
+        );
+        expect(filter.room.timeline).toEqual({ limit: 6, x: 1 });
+        expect(filter.room.state.not_types).toContain("a");
+        expect(filter.room.state.lazy_load_members).toBe(true);
+        expect(JSON.parse(lighterFilter("2")).room.timeline.limit).toBe(6);
+    });
+
+    it("gives the recent chats first, then waits for the full sync", async () => {
+        const { client, authedRequest, setSyncToken, sync } = fakeClient(async () => RESPONSE);
+        await installQuickStart(client);
+        expect(await client.store.getSavedSyncToken()).toBeNull();
+        const saved = await client.store.getSavedSync();
+        client.store.setSyncToken(saved!.nextBatch);
+        expect(setSyncToken).not.toHaveBeenCalled();
+        client.store.setSyncToken("real");
+        expect(setSyncToken).toHaveBeenCalledWith("real");
+
+        let done = false;
+        const all = allChatsLoaded().then(() => (done = true));
+        sync(SyncState.Prepared);
+        await Promise.resolve();
+        expect(done).toBe(false);
+        sync(SyncState.Syncing);
+        await all;
+
+        await client.http.authedRequest("GET" as never, "/sync", { filter: "2" }, undefined, { localTimeoutMs: 80000 });
+        expect(authedRequest.mock.lastCall![2].filter).toContain('"limit":6');
+        expect(authedRequest.mock.lastCall![4].localTimeoutMs).toBe(600000);
+        await client.http.authedRequest("GET" as never, "/sync", { filter: "2", since: "s" });
+        expect(authedRequest.mock.lastCall![2].filter).toBe("2");
+    });
+
+    it("falls back to the full sync when the quick part fails", async () => {
+        const { client } = fakeClient(() => Promise.reject(new Error("no")));
+        await installQuickStart(client);
+        expect(await client.store.getSavedSync()).toBeNull();
+        await allChatsLoaded();
+    });
+
+    it("leaves a device which has its chats alone", async () => {
+        const { client, authedRequest } = fakeClient(async () => RESPONSE, "token");
+        await installQuickStart(client);
+        expect(await client.store.getSavedSyncToken()).toBe("token");
+        expect(authedRequest).not.toHaveBeenCalled();
+    });
+});

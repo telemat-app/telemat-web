@@ -15,6 +15,7 @@ import {
     SettingsIcon,
     LinkIcon,
     PlusIcon,
+    QrCodeIcon,
     UserAddIcon,
     UserProfileIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
@@ -83,6 +84,8 @@ export interface UserMenuViewSnapshot {
         openFeedback: boolean;
         /** Telemat: for the server's admins, a link to make an account on it. */
         inviteToServer?: boolean;
+        /** Telemat: the user's QR code and link, for others to start a chat with them. */
+        shareContact?: boolean;
         openSettings: boolean;
     }>;
 }
@@ -132,6 +135,10 @@ export declare interface UserMenuViewActions {
      * Telemat: called to make an invite link to the homeserver.
      */
     inviteToServer?: () => void;
+    /**
+     * Telemat: called to show the user's QR code and link.
+     */
+    shareContact?: () => void;
     /**
      * Called to open the settings dialog.
      */
@@ -280,6 +287,9 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                     )}
                     {actions.openSecurity && (
                         <MenuItem Icon={LockIcon} label={_t("user_menu|open_security")} onSelect={vm.openSecurity} />
+                    )}
+                    {actions.shareContact && vm.shareContact && (
+                        <MenuItem Icon={QrCodeIcon} label="My QR code" onSelect={vm.shareContact} />
                     )}
                     {actions.inviteToServer && vm.inviteToServer && (
                         <MenuItem Icon={UserAddIcon} label="Invite to Telemat" onSelect={vm.inviteToServer} />

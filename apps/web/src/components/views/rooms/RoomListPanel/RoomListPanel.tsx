@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { useState, useCallback, useContext } from "react";
+import { InlineSpinner } from "@vector-im/compound-web";
 import { Flex, RoomListHeaderView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
 
 import { shouldShowComponent } from "../../../../customisations/helpers/UIComponents";
@@ -20,6 +21,7 @@ import { type IState as IRovingTabIndexState } from "../../../../accessibility/R
 import { RoomListHeaderViewModel } from "../../../../viewmodels/room-list/RoomListHeaderViewModel";
 import { useMatrixClientContext } from "../../../../contexts/MatrixClientContext";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { useLoadingChats } from "../../../../telemat/quickStart";
 
 type RoomListPanelProps = {
     /**
@@ -61,6 +63,7 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
         [focusedElement],
     );
 
+    const loadingChats = useLoadingChats();
     const matrixClient = useMatrixClientContext();
     const vm = useCreateAutoDisposedViewModel(
         () =>
@@ -84,6 +87,12 @@ export const RoomListPanel: React.FC<RoomListPanelProps> = ({ activeSpace }) => 
         >
             {displayRoomSearch && <RoomListSearch activeSpace={activeSpace} />}
             <RoomListHeaderView vm={vm} />
+            {loadingChats && (
+                <div className="mx_TelematLoadingChats" role="status">
+                    <InlineSpinner size={16} />
+                    Loading the rest of your chats…
+                </div>
+            )}
             <RoomListView />
         </Flex>
     );

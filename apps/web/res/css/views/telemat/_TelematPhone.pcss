@@ -443,6 +443,52 @@ Please see LICENSE files in the repository root for full details.
         border-radius: var(--cpd-space-6x);
     }
 
+    /* "Confirm your digital identity": the card is in a frame of its own here. */
+    .mx_AuthPage_modal .mx_AuthPage_modalContent,
+    .mx_AuthPage_modalContent > .mx_Dialog_border,
+    .mx_CompleteSecurityBody {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .mx_AuthPage_modalContent > .mx_Dialog_border {
+        flex: 1 1 auto;
+        width: auto;
+    }
+
+    .mx_CompleteSecurityBody .mx_EncryptionCard,
+    .mx_Dialog .mx_EncryptionCard {
+        padding: 24px 0 12px;
+        gap: var(--cpd-space-6x);
+        border: 0;
+        box-shadow: none;
+
+        .mx_EncryptionCard_header > h2 {
+            text-align: center;
+        }
+    }
+
+    .mx_CompleteSecurityBody {
+        width: 100%;
+        padding: 20px;
+        overflow-wrap: anywhere;
+
+        .mx_CompleteSecurity_header {
+            margin: 0;
+        }
+
+        .mx_SetupEncryptionBody {
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .mx_EncryptionCard_buttons > * {
+            max-width: 100%;
+            white-space: normal;
+        }
+    }
+
     .mx_AuthFooter {
         display: flex;
         flex-wrap: wrap;

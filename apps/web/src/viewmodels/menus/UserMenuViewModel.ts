@@ -16,6 +16,8 @@ import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../../components/views/dialogs/UserTab";
 import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbackDialog";
 import TelematInviteDialog from "../../components/views/dialogs/TelematInviteDialog";
+import { ShareDialog } from "../../components/views/dialogs/ShareDialog";
+import { makeUserPermalink } from "../../utils/permalinks/Permalinks";
 import { canInviteToServer } from "../../telemat/serverInvites";
 import { getHomePageUrl } from "../../utils/pages";
 import SdkConfig from "../../SdkConfig";
@@ -74,6 +76,7 @@ export class UserMenuViewModel
                 openAccounts: isAuthenticated,
                 // Telemat: bug reports and ideas go to the homeserver's admins.
                 openFeedback: true,
+                shareContact: isAuthenticated,
                 openSettings: true,
             },
         };
@@ -156,6 +159,15 @@ export class UserMenuViewModel
     public readonly openFeedback = (): void => {
         this.setOpen(false);
         Modal.createDialog(TelematFeedbackDialog);
+    };
+
+    /** Telemat: the user's own QR code and link, for others to start a chat with them. */
+    public readonly shareContact = (): void => {
+        this.setOpen(false);
+        Modal.createDialog(ShareDialog, {
+            target: new URL(makeUserPermalink(this.client.getSafeUserId())),
+            customTitle: "My QR code",
+        });
     };
 
     public readonly inviteToServer = (): void => {

@@ -6,8 +6,8 @@ Please see LICENSE files in the repository root for full details.
 
 // Bridged private chats carry the other person's details in their topic, e.g. "Telegram private chat · @name · +420…"
 // or "WhatsApp private chat · +420…".
-const BRIDGED_DM_TOPIC_PREFIX = /^\w+ private chat(?: · |$)/;
-const TOPIC_PHONE = /· \+(\d+)/;
+const BRIDGED_DM_TOPIC_PREFIX = /^\w+ private chat(?: · | with |$)/;
+const TOPIC_PHONE = /(?:· |with )\+(\d+)/;
 const TOPIC_USERNAME = /· @(\w+)/;
 
 /**
@@ -24,20 +24,45 @@ export function roomSubtitle(topic: string | undefined): string | undefined {
     return subtitle?.trim() ? subtitle : undefined;
 }
 
+// Where the messengers without a link to the chat open: their app, or its web version.
+const APP_LINKS: Record<string, string> = {
+    "telegram": "tg://",
+    "whatsapp": "whatsapp://",
+    "signal": "sgnl://",
+    "instagram": "https://www.instagram.com/direct/inbox/",
+    "facebook messenger": "https://www.facebook.com/messages/",
+};
+
 /**
  * Where to open a bridged chat in its messenger, since calls can't be bridged: Telegram resolves a username or a phone
- * number, WhatsApp a phone number. Undefined for networks and chats without a link.
+ * number, WhatsApp and Signal a phone number, and Instagram and Facebook the chat's ID, which is the bridge's too.
+ * Undefined for other networks and for chats without a link of their own.
  */
-export function nativeChatLink(network: string | undefined, topic: string | undefined): string | undefined {
-    if (!network || !topic) return undefined;
-    const base = network.split(" · ")[0].toLowerCase();
-    const phone = TOPIC_PHONE.exec(topic)?.[1];
-    if (base === "telegram") {
-        const username = TOPIC_USERNAME.exec(topic)?.[1];
-        if (username) return `tg://resolve?domain=${username}`;
-        if (phone) return `tg://resolve?phone=${phone}`;
-        return undefined;
+export function nativeChatLink(network: string | undefined, topic?: string, chatId?: string): string | undefined {
+    const base = network?.split(" · ")[0].toLowerCase();
+    const phone = TOPIC_PHONE.exec(topic ?? "")?.[1];
+    const username = TOPIC_USERNAME.exec(topic ?? "")?.[1];
+    const numericId = /^\d+$/.test(chatId ?? "") ? chatId : undefined;
+    // A group's topic is its description, where a name or number isn't the chat's.
+    const isPrivate = BRIDGED_DM_TOPIC_PREFIX.test(topic ?? "");
+    switch (base) {
+        case "telegram":
+            if (isPrivate && username) return `tg://resolve?domain=${username}`;
+            return isPrivate && phone ? `tg://resolve?phone=${phone}` : undefined;
+        case "whatsapp":
+            return isPrivate && phone ? `https://wa.me/${phone}` : undefined;
+        case "signal":
+            return isPrivate && phone ? `https://signal.me/#p/+${phone}` : undefined;
+        case "instagram":
+            return numericId && `https://www.instagram.com/direct/t/${numericId}/`;
+        case "facebook messenger":
+            return numericId && `https://www.facebook.com/messages/t/${numericId}/`;
+        default:
+            return undefined;
     }
-    if (base === "whatsapp" && phone) return `https://wa.me/${phone}`;
-    return undefined;
+}
+
+/** Where a bridged chat's call button goes: the chat in its messenger, or just the messenger's app. */
+export function nativeCallLink(network: string, topic?: string, chatId?: string): string | undefined {
+    return nativeChatLink(network, topic, chatId) ?? APP_LINKS[network.split(" · ")[0].toLowerCase()];
 }

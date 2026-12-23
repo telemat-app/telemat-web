@@ -809,7 +809,12 @@ Please see LICENSE files in the repository root for full details.
 .mx_TelematHome_newChatButtons {
     display: flex;
     justify-content: flex-end;
+    align-items: center;
     gap: var(--cpd-space-2x);
+
+    .mx_TelematHome_personDetail {
+        margin-right: auto;
+    }
 }
 
 .mx_TelematHome_button {
@@ -1101,14 +1106,6 @@ Please see LICENSE files in the repository root for full details.
     color: var(--cpd-color-bg-canvas-default);
 }
 
-.mx_TelematHome_newChatButtons {
-    align-items: center;
-
-    .mx_TelematHome_personDetail {
-        margin-right: auto;
-    }
-}
-
 .mx_TelematHome_button:disabled {
     opacity: 0.5;
     cursor: default;
@@ -1230,4 +1227,14 @@ Please see LICENSE files in the repository root for full details.
 .mx_TelematInviteDialog .mx_CopyableText {
     overflow: hidden;
     overflow-wrap: anywhere;
+}
+
+/* The recent chats are there, the others are still coming. */
+.mx_TelematLoadingChats {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1-5x) var(--cpd-space-4x);
+    font: var(--cpd-font-body-sm-regular);
+    color: var(--cpd-color-text-secondary);
 }

@@ -9,6 +9,7 @@ import { KnownMembership, type MatrixClient, Preset, type Room, Visibility } fro
 import { Action } from "../dispatcher/actions";
 import { type ViewRoomPayload } from "../dispatcher/payloads/ViewRoomPayload";
 import dis from "../dispatcher/dispatcher";
+import { allChatsLoaded } from "./quickStart";
 
 /**
  * "Saved messages", like Telegram's: a chat with only the user, for notes and things to keep. Which chat it is lives
@@ -27,6 +28,10 @@ export function savedMessagesRoom(client: MatrixClient): Room | null {
 /** Opens the saved messages chat, making it the first time. */
 export async function openSavedMessages(client: MatrixClient): Promise<string> {
     let roomId = savedMessagesRoom(client)?.roomId;
+    if (!roomId) {
+        await allChatsLoaded();
+        roomId = savedMessagesRoom(client)?.roomId;
+    }
     if (!roomId) {
         roomId = (
             await client.createRoom({

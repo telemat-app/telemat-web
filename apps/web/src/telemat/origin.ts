@@ -37,6 +37,12 @@ function bridgeState(room: Room): Record<string, any> | undefined {
     return event?.getContent();
 }
 
+/** The chat's ID on its messenger, from the bridge, or undefined for a Matrix chat. */
+export function bridgedChatId(room: Room): string | undefined {
+    const id = bridgeState(room)?.channel?.id;
+    return typeof id === "string" ? id : undefined;
+}
+
 /** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
 export function networkLogo(room: Room): string | null {
     const avatarUrl = bridgeState(room)?.protocol?.avatar_url;

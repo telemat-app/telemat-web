@@ -54,6 +54,7 @@ import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadFailureDialog from "./components/views/dialogs/UploadFailureDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
 import { createThumbnail } from "./utils/image-media";
+import { CIRCLE_KEY } from "./telemat/transcripts";
 import { attachMentions, attachRelation } from "./utils/messages.ts";
 import { doMaybeLocalRoomAction } from "./utils/local-room";
 import { blobIsAnimated, blobIsHiDpiPng } from "./utils/Image.ts";
@@ -583,6 +584,8 @@ export default class ContentMessages {
      *
      * @param stripMetadata - whether to remove metadata such as location from images and audio first.
      *     If it cannot be removed then the file is not sent. Defaults to whether the labs feature is enabled.
+     * @param circleDuration - Telemat: for a round video message, its length in milliseconds, which browsers leave out
+     *     of the files they record.
      */
     public async sendContentToRoom(
         file: File,
@@ -592,6 +595,7 @@ export default class ContentMessages {
         replyToEvent: MatrixEvent | undefined,
         promBefore?: Promise<any>,
         stripMetadata: boolean = SettingsStore.getValue("feature_strip_upload_metadata"),
+        circleDuration?: number,
     ): Promise<void> {
         const fileName = file.name || _t("common|attachment");
         const content: Omit<MediaEventContent, "info"> & { info: Partial<MediaEventInfo> } = {
@@ -664,6 +668,7 @@ export default class ContentMessages {
                 try {
                     const videoInfo = await infoForVideoFile(matrixClient, roomId, file);
                     Object.assign(content.info, videoInfo);
+                    if (circleDuration) Object.assign(content.info, { duration: circleDuration });
                 } catch (e) {
                     // Failed to thumbnail, fall back to uploading an m.file
                     logger.error(e);
@@ -672,6 +677,8 @@ export default class ContentMessages {
             } else {
                 content.msgtype = MsgType.File;
             }
+
+            if (circleDuration) Object.assign(content, { [CIRCLE_KEY]: true });
 
             if (upload.cancelled) throw new UploadCanceledError();
             const result = await uploadFile(matrixClient, roomId, file, onProgress, upload.abortController);

@@ -29,6 +29,7 @@ import SdkConfig from "./SdkConfig";
 import { setDeviceIsolationMode } from "./settings/controllers/DeviceIsolationModeController.ts";
 import { initialiseDehydrationIfEnabled } from "./utils/device/dehydration";
 import { LegacyCryptoStoreError } from "./utils/LegacyCryptoStoreError.ts";
+import { installQuickStart } from "./telemat/quickStart";
 
 export interface MatrixClientPegAssignOpts {
     /**
@@ -350,6 +351,11 @@ class MatrixClientPegClass implements IMatrixClientPeg {
      */
     public async start(assignOpts?: MatrixClientPegAssignOpts): Promise<void> {
         const opts = await this.assign(assignOpts);
+
+        // Telemat: show the recent chats first, and load the rest in the background.
+        if (!opts.slidingSync) {
+            await installQuickStart(this.matrixClient!).catch((e) => logger.warn("Telemat: no quick start", e));
+        }
 
         logger.log(`MatrixClientPeg: really starting MatrixClient`);
         await this.matrixClient!.startClient(opts);

@@ -21,6 +21,7 @@ import { createDmLocalRoom } from "./dm/createDmLocalRoom";
 import { startDm } from "./dm/startDm";
 import { resolveThreePids } from "./threepids";
 import { openSavedMessages } from "../telemat/savedMessages";
+import { allChatsLoaded } from "../telemat/quickStart";
 
 export async function startDmOnFirstMessage(client: MatrixClient, targets: Member[]): Promise<string | null> {
     let resolvedTargets = targets;
@@ -36,7 +37,12 @@ export async function startDmOnFirstMessage(client: MatrixClient, targets: Membe
         return await openSavedMessages(client);
     }
 
-    const existingRoom = findDMRoom(client, resolvedTargets);
+    let existingRoom = findDMRoom(client, resolvedTargets);
+    if (!existingRoom) {
+        // Telemat: it may be among the chats still being loaded.
+        await allChatsLoaded();
+        existingRoom = findDMRoom(client, resolvedTargets);
+    }
 
     if (existingRoom) {
         dis.dispatch<ViewRoomPayload>({
