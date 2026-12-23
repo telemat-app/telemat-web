@@ -503,4 +503,31 @@ Please see LICENSE files in the repository root for full details.
             margin: 0;
         }
     }
+
+    .mx_LocationViewDialog_wrapper .mx_Dialog_border .mx_Dialog {
+        padding: 0;
+        overflow: hidden;
+    }
+
+    .mx_LocationViewDialog,
+    .mx_LocationViewDialog_map {
+        width: 100%;
+        border-radius: 0;
+    }
+
+    /* The credits, beside the close button. */
+    .mx_LocationViewDialog_map .maplibregl-ctrl-top-right {
+        left: 56px;
+    }
+
+    .mx_CopyableText {
+        box-sizing: border-box;
+    }
+}
+
+/* Fingers don't hover: a tooltip only shows there when a button gets the focus, and covers the buttons next to it. */
+@media (hover: none) and (max-width: 640px) {
+    body [role="tooltip"] {
+        display: none;
+    }
 }

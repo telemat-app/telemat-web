@@ -1,0 +1,86 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { GenericToast } from "@element-hq/web-shared-components";
+
+import Modal from "../Modal";
+import ToastStore from "../stores/ToastStore";
+import TelematWhatsNewDialog from "../components/views/dialogs/TelematWhatsNewDialog";
+
+const SEEN_KEY = "telemat_whats_new_seen";
+const TOAST_KEY = "telemat_whats_new";
+
+export interface News {
+    /** The day it came out, which also orders the entries. */
+    date: string;
+    items: string[];
+}
+
+/** Newest first. An entry added on top is announced once on every device. */
+export const NEWS: News[] = [
+    {
+        date: "2026-12-23",
+        items: [
+            "Your recent chats show within seconds; the rest load in the background.",
+            "Record round video messages: More options → Video message. On phones, voice messages have a button too.",
+            "Search looks in the messenger or community you have open first. Remove its label to search everywhere.",
+            "Locations show on a map.",
+            "The call button opens the chat in Signal, Instagram and Messenger too.",
+            "My QR code, in the menu under your picture, for others to add you.",
+        ],
+    },
+    {
+        date: "2026-12-18",
+        items: [
+            "Telemat fits phones: tabs on top, one chat on the whole screen, a New chat button. Add it to the home screen from the browser's menu to use it as an app.",
+            "Drafts follow you to your other devices.",
+            "Scheduled messages can be changed before they're sent; Saved messages keep notes to yourself.",
+            "“typing…” in the chat list.",
+        ],
+    },
+];
+
+/** What to announce, given the newest entry already seen; nothing on a device that's new to Telemat. */
+export function unseenNews(seen: string | null, news = NEWS): News[] {
+    return seen === null ? [] : news.filter((n) => n.date > seen);
+}
+
+function markSeen(): void {
+    localStorage.setItem(SEEN_KEY, NEWS[0].date);
+}
+
+export function showWhatsNew(news = NEWS): void {
+    ToastStore.sharedInstance().dismissToast(TOAST_KEY);
+    markSeen();
+    Modal.createDialog(TelematWhatsNewDialog, { news });
+}
+
+/** Announces what came out since the last visit. */
+export function announceWhatsNew(): void {
+    let seen = localStorage.getItem(SEEN_KEY);
+    // Signing in starts with an empty storage: no chat was opened on this device yet.
+    if (seen === null && !localStorage.getItem("mx_last_room_id")) return markSeen();
+    // Used from before there were announcements.
+    seen ??= "2026-12-18";
+    const news = unseenNews(seen);
+    if (!news.length) return;
+    ToastStore.sharedInstance().addOrReplaceToast({
+        key: TOAST_KEY,
+        title: "What's new in Telemat",
+        props: {
+            description: news[0].items[0],
+            primaryLabel: "See all",
+            onPrimaryClick: () => showWhatsNew(news),
+            secondaryLabel: "Dismiss",
+            onSecondaryClick: () => {
+                markSeen();
+                ToastStore.sharedInstance().dismissToast(TOAST_KEY);
+            },
+        },
+        component: GenericToast,
+        priority: 10,
+    });
+}

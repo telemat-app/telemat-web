@@ -29,6 +29,7 @@ describe("MessageComposerButtons", () => {
         isStickerPickerOpen: false,
         menuPosition: undefined,
         onRecordStartEndClick: () => {},
+        onVideoMessageClick: () => {},
         setStickerPickerOpen: () => {},
         toggleButtonMenu: () => {},
     };
@@ -116,10 +117,10 @@ describe("MessageComposerButtons", () => {
             true,
         );
 
-        expect(getButtonLabels()).toEqual(["Emoji", "More options"]);
+        expect(getButtonLabels()).toEqual(["Emoji", "Voice Message", "More options"]);
     });
 
-    it("Renders other buttons in menu (except voice messages) in narrow mode", () => {
+    it("Renders other buttons in menu in narrow mode", () => {
         wrapAndRender(
             <MessageComposerButtons
                 {...mockProps}
@@ -131,7 +132,12 @@ describe("MessageComposerButtons", () => {
             true,
         );
 
-        expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+        expect(getButtonLabels()).toEqual([
+            "Emoji",
+            "Voice Message",
+            "More options",
+            ["Attachment", "Sticker", "Poll", "Location"],
+        ]);
     });
 
     describe("polls button", () => {
@@ -147,7 +153,12 @@ describe("MessageComposerButtons", () => {
                 true,
             );
 
-            expect(getButtonLabels()).toEqual(["Emoji", "More options", ["Attachment", "Sticker", "Poll", "Location"]]);
+            expect(getButtonLabels()).toEqual([
+                "Emoji",
+                "Voice Message",
+                "More options",
+                ["Attachment", "Sticker", "Poll", "Location"],
+            ]);
         });
 
         it("should not render when asked not to", () => {
@@ -164,6 +175,7 @@ describe("MessageComposerButtons", () => {
 
             expect(getButtonLabels()).toEqual([
                 "Emoji",
+                "Voice Message",
                 "More options",
                 [
                     "Attachment",

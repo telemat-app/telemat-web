@@ -27,6 +27,12 @@ class MockMap extends EventEmitter {
         this.canvas ??= document.createElement("canvas");
         return this.canvas;
     }
+
+    private container?: HTMLElement;
+    public getContainer(): HTMLElement {
+        this.container ??= document.createElement("div");
+        return this.container;
+    }
 }
 const mockMapInstance = new MockMap();
 

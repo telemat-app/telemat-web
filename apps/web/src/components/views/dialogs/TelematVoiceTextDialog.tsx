@@ -5,11 +5,19 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX, useEffect, useState } from "react";
-import { type MatrixClient, type IContent } from "matrix-js-sdk/src/matrix";
+import {
+    type IContent,
+    type IEventRelation,
+    type MatrixClient,
+    type Room,
+    THREAD_RELATION_TYPE,
+} from "matrix-js-sdk/src/matrix";
 
 import BaseDialog from "./BaseDialog";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
+import Modal from "../../../Modal";
+import { getTelematSettings } from "../../../telemat/settings";
 import { transcribe } from "../../../telemat/transcripts";
 
 interface Props {
@@ -89,4 +97,20 @@ export function TelematVoiceTextDialog({ client, roomId, audio, threadRootId, on
             />
         </BaseDialog>
     );
+}
+
+/**
+ * "Send voice messages with text": the text of the voice or video message just sent, for the user to check before it's
+ * sent after it. In an encrypted room the recording only goes to the server's speech-to-text with the user's leave.
+ */
+export function offerToSendText(room: Room, audio: Blob, relation?: IEventRelation): void {
+    const settings = getTelematSettings();
+    if (!settings.send_voice_transcript) return;
+    if (room.hasEncryptionStateEvent() && !settings.server_transcription) return;
+    Modal.createDialog(TelematVoiceTextDialog, {
+        client: room.client,
+        roomId: room.roomId,
+        audio,
+        threadRootId: relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id : undefined,
+    });
 }

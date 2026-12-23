@@ -43,6 +43,14 @@ export const createMap = (
             },
         });
         map.addControl(new maplibregl.AttributionControl(), "top-right");
+        // Telemat: on a map in a message the credits would cover much of it, so they start folded under their button.
+        if (!interactive) {
+            map.once("idle", () => {
+                const credits = map.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+                credits?.classList.remove("maplibregl-compact-show");
+                credits?.removeAttribute("open");
+            });
+        }
 
         // Mark the map region busy while it loads data, until maplibre reports every tile loaded and drawn, so a
         // half-drawn map can be told apart from a finished one.

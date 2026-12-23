@@ -64,10 +64,14 @@ import { MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
+import { offerToSendText } from "../dialogs/TelematVoiceTextDialog";
+import TelematCircleDialog from "../dialogs/TelematCircleDialog";
 import TelematScheduleDialog from "../dialogs/TelematScheduleDialog";
 import Modal from "../../../Modal";
 import ErrorDialog from "../dialogs/ErrorDialog";
 import { ModuleApi } from "../../../modules/Api";
+import ContentMessages from "../../../ContentMessages";
+import { doMaybeLocalRoomAction } from "../../../utils/local-room";
 
 // The prefix used when persisting editor drafts to localstorage.
 export const WYSIWYG_EDITOR_STATE_STORAGE_PREFIX = "mx_wysiwyg_state_";
@@ -560,10 +564,35 @@ export class MessageComposer extends React.Component<IProps, IState> {
 
     private onRecordStartEndClick = (): void => {
         void this.voiceRecordingButton.current?.onRecordStartEndClick();
+        // On a wide screen the button is in the menu.
+        if (this.state.isMenuOpen) this.toggleButtonMenu();
+    };
 
-        if (this.context.narrow) {
-            this.toggleButtonMenu();
-        }
+    private onVideoMessageClick = (): void => {
+        if (this.state.isMenuOpen) this.toggleButtonMenu();
+        const { room, relation, replyToEvent } = this.props;
+        const context = this.context.timelineRenderingType;
+        Modal.createDialog(TelematCircleDialog, {
+            onSend: ({ file, durationMs }) => {
+                const client = MatrixClientPeg.safeGet();
+                void doMaybeLocalRoomAction(
+                    room.roomId,
+                    (roomId) =>
+                        ContentMessages.sharedInstance().sendContentToRoom(
+                            file,
+                            roomId,
+                            relation,
+                            client,
+                            replyToEvent,
+                            undefined,
+                            false,
+                            durationMs,
+                        ),
+                    client,
+                ).then(() => offerToSendText(room, file, relation));
+                if (replyToEvent) dis.dispatch({ action: "reply_to_event", event: null, context });
+            },
+        });
     };
 
     public render(): React.ReactNode {
@@ -738,6 +767,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     relation={this.props.relation}
                                     replyToEvent={this.props.replyToEvent}
                                     onRecordStartEndClick={this.onRecordStartEndClick}
+                                    onVideoMessageClick={this.onVideoMessageClick}
                                     setStickerPickerOpen={this.setStickerPickerOpen}
                                     showLocationButton={
                                         !window.electron && SettingsStore.getValue(UIFeature.LocationSharing)

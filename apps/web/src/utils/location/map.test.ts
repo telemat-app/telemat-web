@@ -40,4 +40,14 @@ describe("createMap", () => {
         emitter.emit("idle");
         expect(canvas).not.toHaveAttribute("aria-busy");
     });
+
+    it("folds the credits on a map in a message, not on a full one", () => {
+        for (const interactive of [false, true]) {
+            const map = createMap(client, interactive, "map-id");
+            map.getContainer().innerHTML =
+                '<details class="maplibregl-ctrl-attrib maplibregl-compact maplibregl-compact-show" open></details>';
+            (map as unknown as EventEmitter).emit("idle");
+            expect(map.getContainer().querySelector("details")!.hasAttribute("open")).toBe(interactive);
+        }
+    });
 });

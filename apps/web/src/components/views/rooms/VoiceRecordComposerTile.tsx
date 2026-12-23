@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type ReactNode } from "react";
 import { MediaBody } from "@element-hq/web-shared-components";
-import { type Room, type IEventRelation, type MatrixEvent, THREAD_RELATION_TYPE } from "matrix-js-sdk/src/matrix";
+import { type Room, type IEventRelation, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 import { DeleteIcon, StopSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -36,8 +36,7 @@ import RoomContext from "../../../contexts/RoomContext";
 import { type IUpload, type VoiceMessageRecording } from "../../../audio/VoiceMessageRecording";
 import { createVoiceMessageContent } from "../../../utils/createVoiceMessageContent";
 import AccessibleButton from "../elements/AccessibleButton";
-import { getTelematSettings } from "../../../telemat/settings";
-import { TelematVoiceTextDialog } from "../dialogs/TelematVoiceTextDialog";
+import { offerToSendText } from "../dialogs/TelematVoiceTextDialog";
 
 interface IProps {
     room: Room;
@@ -141,7 +140,11 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
                 (actualRoomId: string) => MatrixClientPeg.safeGet().sendMessage(actualRoomId, content),
                 this.props.room.client,
             );
-            this.offerToSendText(new Blob([audio as Uint8Array<ArrayBuffer>], { type: audioType }));
+            offerToSendText(
+                this.props.room,
+                new Blob([audio as Uint8Array<ArrayBuffer>], { type: audioType }),
+                this.props.relation,
+            );
         } catch (e) {
             logger.error("Error sending voice message:", e);
 
@@ -150,23 +153,6 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
             // disposal.
         }
         await this.disposeRecording();
-    }
-
-    /**
-     * "Send voice messages with text": the text of the voice message just sent, for the user to check before it's
-     * sent after it. In an encrypted room the audio only goes to the server's speech-to-text with the user's leave.
-     */
-    private offerToSendText(audio: Blob): void {
-        const settings = getTelematSettings();
-        if (!settings.send_voice_transcript) return;
-        if (this.props.room.hasEncryptionStateEvent() && !settings.server_transcription) return;
-        const { relation } = this.props;
-        Modal.createDialog(TelematVoiceTextDialog, {
-            client: MatrixClientPeg.safeGet(),
-            roomId: this.props.room.roomId,
-            audio,
-            threadRootId: relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id : undefined,
-        });
     }
 
     private async disposeRecording(): Promise<void> {

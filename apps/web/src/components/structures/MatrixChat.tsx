@@ -86,6 +86,7 @@ import ThreepidInviteStore, {
 import { UIComponent, UIFeature } from "../../settings/UIFeature";
 import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
 import DialPadModal from "../views/voip/DialPadModal";
+import { announceWhatsNew } from "../../telemat/whatsNew";
 import { showToast as showMobileGuideToast } from "../../toasts/MobileGuideToast";
 import { shouldUseLoginForWelcome } from "../../utils/pages";
 import Spinner from "../views/elements/Spinner";
@@ -1800,6 +1801,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             if (this.stores.notifier.shouldShowPrompt() && !MatrixClientPeg.userRegisteredWithinLastHours(24)) {
                 showNotificationsToast(this.stores.notifier, false);
             }
+            announceWhatsNew();
 
             dis.fire(Action.FocusSendMessageComposer);
         });

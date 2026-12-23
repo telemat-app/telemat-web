@@ -23,6 +23,7 @@ import {
     PollsIcon,
     StickerIcon,
     TextFormattingIcon,
+    VideoCallIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { UploadButton, useViewModel } from "@element-hq/web-shared-components";
 
@@ -44,6 +45,7 @@ import { filterBoolean } from "../../../utils/arrays";
 import { useSettingValue } from "../../../hooks/useSettings";
 import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
+import { canRecordCircles } from "../../../telemat/circleRecorder";
 import { useRoomUploadViewModel } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 
 interface IProps {
@@ -53,6 +55,7 @@ interface IProps {
     isStickerPickerOpen: boolean;
     menuPosition?: MenuProps;
     onRecordStartEndClick: () => void;
+    onVideoMessageClick: () => void;
     relation?: IEventRelation;
     /** The event the composer is replying to, if any */
     replyToEvent?: MatrixEvent;
@@ -90,6 +93,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             ) : (
                 emojiButton(props)
             ),
+            voiceRecordingButton(props),
         ];
         moreButtons = [
             // This a textual list of buttons, so we can't use the UploadButton here.
@@ -102,7 +106,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
                 />
             )),
             showStickersButton(props),
-            voiceRecordingButton(props, narrow),
+            videoMessageButton(props),
             props.showPollsButton ? pollButton(room, props.relation) : null,
             showLocationButton(props, room, matrixClient),
         ];
@@ -121,7 +125,8 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
         ];
         moreButtons = [
             showStickersButton(props),
-            voiceRecordingButton(props, narrow),
+            voiceRecordingButton(props),
+            videoMessageButton(props),
             props.showPollsButton ? pollButton(room, props.relation) : null,
             showLocationButton(props, room, matrixClient),
         ];
@@ -189,9 +194,8 @@ function showStickersButton(props: IProps): ReactElement | null {
     ) : null;
 }
 
-function voiceRecordingButton(props: IProps, narrow: boolean): ReactElement | null {
-    // XXX: recording UI does not work well in narrow mode, so hide for now
-    return narrow ? null : (
+function voiceRecordingButton(props: IProps): ReactElement {
+    return (
         <CollapsibleButton
             key="voice_message_send"
             className="mx_MessageComposer_button"
@@ -201,6 +205,19 @@ function voiceRecordingButton(props: IProps, narrow: boolean): ReactElement | nu
             <MicOnIcon />
         </CollapsibleButton>
     );
+}
+
+function videoMessageButton(props: IProps): ReactElement | null {
+    return canRecordCircles() ? (
+        <CollapsibleButton
+            key="video_message_send"
+            className="mx_MessageComposer_button"
+            onClick={props.onVideoMessageClick}
+            title="Video message"
+        >
+            <VideoCallIcon />
+        </CollapsibleButton>
+    ) : null;
 }
 
 function pollButton(room: Room, relation?: IEventRelation): ReactElement {

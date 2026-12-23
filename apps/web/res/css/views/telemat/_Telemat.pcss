@@ -1238,3 +1238,65 @@ Please see LICENSE files in the repository root for full details.
     font: var(--cpd-font-body-sm-regular);
     color: var(--cpd-color-text-secondary);
 }
+
+/* Recording a round video message */
+.mx_TelematCircleDialog {
+    .mx_TelematCircleDialog_circle {
+        --telemat-circle-progress: 0deg;
+
+        box-sizing: border-box;
+        width: min(300px, 70vw);
+        aspect-ratio: 1;
+        margin: 0 auto var(--cpd-space-3x);
+        padding: 5px;
+        border-radius: 50%;
+        background: conic-gradient(
+            var(--cpd-color-icon-critical-primary) var(--telemat-circle-progress),
+            var(--cpd-color-bg-subtle-primary) 0
+        );
+    }
+
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    /* One's own face as in a mirror; it's sent the right way round. */
+    .mx_TelematCircleDialog_mirrored {
+        transform: scaleX(-1);
+    }
+
+    .mx_TelematCircleDialog_status {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--cpd-space-3x);
+        height: 40px;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .mx_TelematCircleDialog_switch {
+        display: flex;
+        padding: var(--cpd-space-2x);
+    }
+}
+
+.mx_TelematWhatsNewDialog {
+    h3 {
+        margin: var(--cpd-space-4x) 0 var(--cpd-space-2x);
+        font: var(--cpd-font-body-md-semibold);
+    }
+
+    ul {
+        margin: 0;
+        padding-inline-start: var(--cpd-space-5x);
+    }
+
+    li {
+        margin-bottom: var(--cpd-space-2x);
+    }
+}

@@ -75,7 +75,7 @@ import { type RoomNotificationState } from "../../../../stores/notifications/Roo
 import { RoomNotificationStateStore } from "../../../../stores/notifications/RoomNotificationStateStore";
 import { compareRoomsByRecency } from "../../../../utils/room/sortRoomsByRecency";
 import { SDKContextClass } from "../../../../contexts/SDKContextClass";
-import { getMetaSpaceName, MetaSpace } from "../../../../stores/spaces";
+import { getMetaSpaceName, isMetaSpace, MetaSpace, type SpaceKey } from "../../../../stores/spaces";
 import { DirectoryMember, type Member, startDmOnFirstMessage } from "../../../../utils/direct-messages";
 import DMRoomMap from "../../../../utils/DMRoomMap";
 import { makeUserPermalink } from "../../../../utils/permalinks/Permalinks";
@@ -336,6 +336,27 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         inputRef.current?.focus();
         scrollContainerRef.current?.scrollTo?.({ top: 0 });
     }, []);
+    // Telemat: the open tab, i.e. a messenger, an account or a community, is searched first, until its label is removed.
+    const [scope, setScopeInternal] = useState<SpaceKey | null>(() => {
+        const { activeSpace } = SDKContextClass.instance.spaceStore;
+        return activeSpace === MetaSpace.Home ? null : activeSpace;
+    });
+    const clearScope = useCallback(() => {
+        setScopeInternal(null);
+        inputRef.current?.focus();
+        scrollContainerRef.current?.scrollTo?.({ top: 0 });
+    }, []);
+    // Looking for people and public groups isn't about the chats in a tab.
+    const activeScope = filter === null ? scope : null;
+    const scopeRoomIds = useMemo(
+        () => (activeScope ? SDKContextClass.instance.spaceStore.getSpaceFilteredRoomIds(activeScope) : undefined),
+        [activeScope],
+    );
+    const scopeName =
+        activeScope &&
+        (isMetaSpace(activeScope)
+            ? getMetaSpaceName(activeScope, SDKContextClass.instance.spaceStore.allRoomsInHome)
+            : cli.getRoom(activeScope)?.name);
     const memberComparator = useMemo(() => {
         const activityScores = buildActivityScores(cli);
         const memberScores = buildMemberScores(cli);
@@ -394,7 +415,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         filter === Filter.PublicRooms || filter === Filter.PublicSpaces ? publicRooms : NO_PUBLIC_ROOMS;
 
     const possibleResults = useMemo<Result[]>(() => {
-        const visibleRooms = findVisibleRooms(cli);
+        const visibleRooms = findVisibleRooms(cli).filter((room) => scopeRoomIds?.has(room.roomId) ?? true);
         const roomResults = visibleRooms.map(toRoomResult);
         const userResults: IMemberResult[] = [];
 
@@ -431,7 +452,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         }
 
         return [
-            ...SDKContextClass.instance.spaceStore.enabledMetaSpaces.map((spaceKey) => ({
+            ...(scopeRoomIds ? [] : SDKContextClass.instance.spaceStore.enabledMetaSpaces).map((spaceKey) => ({
                 section: Section.Spaces,
                 filter: [] as Filter[],
                 avatar: <div className="mx_SpotlightDialog_metaspaceResult">{metaspaceToIcon(spaceKey)}</div>,
@@ -444,7 +465,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             ...userResults,
             ...shownPublicRooms.map(toPublicRoomResult),
         ].filter((result) => filter === null || result.filter.includes(filter));
-    }, [cli, userDirectorySearchResults, profile, shownPublicRooms, filter]);
+    }, [cli, userDirectorySearchResults, profile, shownPublicRooms, filter, scopeRoomIds]);
 
     const results = useMemo<Record<Section, Result[]>>(() => {
         const results: Record<Section, Result[]> = {
@@ -619,6 +640,12 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                         : _t("spotlight_dialog|heading_without_query")}
                 </h4>
                 <div>
+                    {activeScope && (
+                        <Option id="mx_SpotlightDialog_button_searchAllChats" onClick={clearScope}>
+                            <ChatIcon />
+                            Search all chats
+                        </Option>
+                    )}
                     {filter !== Filter.PublicSpaces && supportsSpaceFiltering && (
                         <Option
                             id="mx_SpotlightDialog_button_explorePublicSpaces"
@@ -1096,7 +1123,8 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
         );
     } else {
         let recentSearchesSection: JSX.Element | undefined;
-        if (recentSearches.length) {
+        const shownRecentSearches = recentSearches.filter((room) => scopeRoomIds?.has(room.roomId) ?? true);
+        if (shownRecentSearches.length) {
             recentSearchesSection = (
                 <div
                     className="mx_SpotlightDialog_section mx_SpotlightDialog_recentSearches"
@@ -1115,7 +1143,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                         </AccessibleButton>
                     </h4>
                     <div>
-                        {recentSearches.map((room) => {
+                        {shownRecentSearches.map((room) => {
                             const notification = RoomNotificationStateStore.instance.getRoomState(room);
                             const unreadLabel = roomAriaUnreadLabel(room, notification);
                             const ariaProperties = {
@@ -1273,6 +1301,10 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                     ev.stopPropagation();
                     ev.preventDefault();
                     setFilter(null);
+                } else if (!query && activeScope) {
+                    ev.stopPropagation();
+                    ev.preventDefault();
+                    clearScope();
                 }
                 break;
             case KeyBindingAction.Enter:
@@ -1333,6 +1365,20 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                                 })}
                                 className="mx_SpotlightDialog_filter--close"
                                 onClick={() => setFilter(null)}
+                            >
+                                <CloseIcon />
+                            </AccessibleButton>
+                        </div>
+                    )}
+                    {activeScope && (
+                        <div className="mx_SpotlightDialog_filter">
+                            {isMetaSpace(activeScope) ? metaspaceToIcon(activeScope) : <SpaceIcon />}
+                            <span>{scopeName}</span>
+                            <AccessibleButton
+                                tabIndex={-1}
+                                title="Search all chats"
+                                className="mx_SpotlightDialog_filter--close"
+                                onClick={clearScope}
                             >
                                 <CloseIcon />
                             </AccessibleButton>
