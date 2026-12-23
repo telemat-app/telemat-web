@@ -79,6 +79,7 @@ import { UserMenuViewModel } from "../../../viewmodels/menus/UserMenuViewModel.t
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore.ts";
 import { useIsPhone } from "../../../telemat/phone";
+import { MessengerIcon } from "../../../telemat/MessengerIcon";
 import { PhoneChatListHeader } from "../rooms/RoomListPanel/ChatListHeader";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass.ts";
 
@@ -200,6 +201,7 @@ const MatrixIcon: React.FC = () => (
 
 const BotsButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed }) => {
     const sdkContext = useContext(SDKContext);
+    const isPhone = useIsPhone();
     return (
         <MetaSpaceButton
             spaceKey={MetaSpace.Bots}
@@ -208,13 +210,14 @@ const BotsButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed
             label={getMetaSpaceName(MetaSpace.Bots)}
             notificationState={sdkContext.spaceStore.getNotificationState(MetaSpace.Bots)}
             size="32px"
-            icon={<ExtensionsSolidIcon />}
+            icon={isPhone ? <span className="mx_TelematPhone_all">Bots</span> : <ExtensionsSolidIcon />}
         />
     );
 };
 
 const OrphansButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollapsed }) => {
     const sdkContext = useContext(SDKContext);
+    const isPhone = useIsPhone();
     return (
         <MetaSpaceButton
             spaceKey={MetaSpace.Orphans}
@@ -223,7 +226,7 @@ const OrphansButton: React.FC<MetaSpaceButtonProps> = ({ selected, isPanelCollap
             label={getMetaSpaceName(MetaSpace.Orphans)}
             notificationState={sdkContext.spaceStore.getNotificationState(MetaSpace.Orphans)}
             size="32px"
-            icon={<MatrixIcon />}
+            icon={isPhone ? <MessengerIcon network="Matrix" /> : <MatrixIcon />}
         />
     );
 };

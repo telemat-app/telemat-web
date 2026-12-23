@@ -72,6 +72,7 @@ import { type MessageComposerUrlPreviewViewModel } from "../../../viewmodels/com
 import { linksIn } from "../../../utils/UrlUtils";
 import { scheduledMessages } from "../../../telemat/scheduled";
 import { type MessageComposerUrlPreviewSnapshot } from "@element-hq/web-shared-components";
+import { isPhone } from "../../../telemat/phone";
 
 // The prefix used when persisting editor drafts to localstorage.
 export const EDITOR_STATE_STORAGE_PREFIX = "mx_cider_state_";
@@ -162,10 +163,11 @@ interface ISendMessageComposerState {
     /** Telemat: the text is long, so the box can be opened bigger, like Telegram's. */
     overflowing: boolean;
     expanded: boolean;
+    hasText: boolean;
 }
 
 export class SendMessageComposer extends React.Component<ISendMessageComposerProps, ISendMessageComposerState> {
-    public state: ISendMessageComposerState = { overflowing: false, expanded: false };
+    public state: ISendMessageComposerState = { overflowing: false, expanded: false, hasText: false };
     private rootRef = createRef<HTMLDivElement>();
 
     public static contextType = RoomContext;
@@ -250,6 +252,8 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         const action = getKeyBindingsManager().getMessageComposerAction(event);
         switch (action) {
             case KeyBindingAction.SendMessage: {
+                // Telemat: on phones the text stays focused while recording, see BasicMessageComposer.
+                if (this.props.disabled) return event.preventDefault();
                 const urlPreviewSnapshot = this.props.urlPreviewVm.getSnapshotForSending();
                 void this.sendMessage({ urlPreviewSnapshot });
                 event.preventDefault();
@@ -737,18 +741,23 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
         this.props.onChange?.(this.model);
         if (!this.isThreadComposer) draftSync.publish(this.props.room.roomId, textSerialize(this.model));
-        requestAnimationFrame(() => this.measureOverflow());
+        requestAnimationFrame(() => this.measureOverflow(!!inputType));
     };
 
-    private measureOverflow(): void {
+    private measureOverflow(byTyping = false): void {
         const input = this.rootRef.current?.querySelector<HTMLElement>(".mx_BasicMessageComposer_input");
         if (!input) return;
         // From about six lines, like Telegram's, before the box starts to scroll.
         const overflowing = input.scrollHeight > LONG_TEXT_HEIGHT_PX || input.scrollHeight > input.clientHeight + 4;
-        // An emptied box closes again.
-        const expanded = this.state.expanded && !this.model.isEmpty;
-        if (overflowing !== this.state.overflowing || expanded !== this.state.expanded) {
-            this.setState({ overflowing, expanded });
+        // Once sent, the box closes again.
+        const expanded = this.state.expanded && (byTyping || !this.model.isEmpty);
+        const hasText = !this.model.isEmpty;
+        if (
+            overflowing !== this.state.overflowing ||
+            expanded !== this.state.expanded ||
+            hasText !== this.state.hasText
+        ) {
+            this.setState({ overflowing, expanded, hasText });
         }
     }
 
@@ -756,9 +765,13 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         ev.stopPropagation();
         this.setState({ expanded: !this.state.expanded }, () => {
             this.editorRef.current?.focus();
-            this.measureOverflow();
+            this.measureOverflow(true);
         });
     };
+
+    public openFullScreen(): void {
+        this.setState({ expanded: true }, () => this.editorRef.current?.focus());
+    }
 
     private focusComposer = (): void => {
         this.editorRef.current?.focus();
@@ -774,12 +787,13 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
                 onClick={this.focusComposer}
                 onKeyDown={this.onKeyDown}
             >
-                {(this.state.overflowing || this.state.expanded) && (
+                {(this.state.overflowing || this.state.expanded || (isPhone() && this.state.hasText)) && (
                     <button
                         type="button"
                         className="mx_SendMessageComposer_expand"
                         aria-label={this.state.expanded ? "Make the text box smaller" : "Make the text box bigger"}
                         title={this.state.expanded ? "Smaller" : "Bigger"}
+                        onMouseDown={(ev) => ev.preventDefault()}
                         onClick={this.toggleExpanded}
                     >
                         {this.state.expanded ? <CollapseIcon /> : <ExpandIcon />}

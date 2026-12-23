@@ -66,6 +66,9 @@ import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
 import { offerToSendText } from "../dialogs/TelematVoiceTextDialog";
 import TelematCircleDialog from "../dialogs/TelematCircleDialog";
+import { type CircleRecording } from "../../../telemat/circleRecorder";
+import { isPhone } from "../../../telemat/phone";
+import { TelematRecordButton, type VoiceRecorder } from "./TelematRecordButton";
 import TelematScheduleDialog from "../dialogs/TelematScheduleDialog";
 import Modal from "../../../Modal";
 import ErrorDialog from "../dialogs/ErrorDialog";
@@ -568,31 +571,48 @@ export class MessageComposer extends React.Component<IProps, IState> {
         if (this.state.isMenuOpen) this.toggleButtonMenu();
     };
 
+    private sendVideoMessage = ({ file, durationMs }: CircleRecording): void => {
+        const { room, relation, replyToEvent } = this.props;
+        const client = MatrixClientPeg.safeGet();
+        void doMaybeLocalRoomAction(
+            room.roomId,
+            (roomId) =>
+                ContentMessages.sharedInstance().sendContentToRoom(
+                    file,
+                    roomId,
+                    relation,
+                    client,
+                    replyToEvent,
+                    undefined,
+                    false,
+                    durationMs,
+                ),
+            client,
+        ).then(() => offerToSendText(room, file, relation));
+        if (replyToEvent) {
+            dis.dispatch({ action: "reply_to_event", event: null, context: this.context.timelineRenderingType });
+        }
+    };
+
     private onVideoMessageClick = (): void => {
         if (this.state.isMenuOpen) this.toggleButtonMenu();
-        const { room, relation, replyToEvent } = this.props;
-        const context = this.context.timelineRenderingType;
-        Modal.createDialog(TelematCircleDialog, {
-            onSend: ({ file, durationMs }) => {
-                const client = MatrixClientPeg.safeGet();
-                void doMaybeLocalRoomAction(
-                    room.roomId,
-                    (roomId) =>
-                        ContentMessages.sharedInstance().sendContentToRoom(
-                            file,
-                            roomId,
-                            relation,
-                            client,
-                            replyToEvent,
-                            undefined,
-                            false,
-                            durationMs,
-                        ),
-                    client,
-                ).then(() => offerToSendText(room, file, relation));
-                if (replyToEvent) dis.dispatch({ action: "reply_to_event", event: null, context });
-            },
-        });
+        Modal.createDialog(TelematCircleDialog, { onSend: this.sendVideoMessage });
+    };
+
+    private onFullScreenClick = (): void => {
+        if (this.state.isMenuOpen) this.toggleButtonMenu();
+        this.messageComposerInput.current?.openFullScreen();
+    };
+
+    private heldVoice: VoiceRecorder = {
+        start: async () => (await this.voiceRecordingButton.current?.startHeld()) ?? false,
+        send: async () => this.voiceRecordingButton.current?.send(),
+        cancel: async () => this.voiceRecordingButton.current?.onCancel(),
+    };
+
+    /** On phones the composer's buttons leave the focus in the text box, so that the keyboard stays open. */
+    private onActionsMouseDown = (ev: React.MouseEvent): void => {
+        if (isPhone()) ev.preventDefault();
     };
 
     public render(): React.ReactNode {
@@ -755,7 +775,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                     <div className="mx_MessageComposer_row">
                         {leftIcon}
                         {composer}
-                        <div className="mx_MessageComposer_actions">
+                        <div className="mx_MessageComposer_actions" onMouseDown={this.onActionsMouseDown}>
                             {controls}
                             {canSendMessages && (
                                 <MessageComposerButtons
@@ -768,6 +788,9 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     replyToEvent={this.props.replyToEvent}
                                     onRecordStartEndClick={this.onRecordStartEndClick}
                                     onVideoMessageClick={this.onVideoMessageClick}
+                                    onFullScreenClick={
+                                        this.state.isWysiwygLabEnabled ? undefined : this.onFullScreenClick
+                                    }
                                     setStickerPickerOpen={this.setStickerPickerOpen}
                                     showLocationButton={
                                         !window.electron && SettingsStore.getValue(UIFeature.LocationSharing)
@@ -787,6 +810,13 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                 >
                                     <TimeIcon />
                                 </AccessibleButton>
+                            )}
+                            {canSendMessages && (
+                                <TelematRecordButton
+                                    voice={this.heldVoice}
+                                    onVideo={this.sendVideoMessage}
+                                    hidden={showSendButton}
+                                />
                             )}
                             {showSendButton && (
                                 <SendButton

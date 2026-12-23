@@ -114,12 +114,11 @@ async function fetchTranscript(
  */
 export async function transcribe(client: MatrixClient, blob: Blob, eventId?: string): Promise<string | null> {
     const base = client.getHomeserverUrl().replace(/\/$/, "");
-    const response = await authedFetch(client, `${base}/_synapse/client/stt/transcribe`, {
+    // Not in a header: the homeserver doesn't let browsers send one it doesn't know.
+    const query = eventId ? `?event_id=${encodeURIComponent(eventId)}` : "";
+    const response = await authedFetch(client, `${base}/_synapse/client/stt/transcribe${query}`, {
         method: "POST",
-        headers: {
-            ...(eventId ? { "X-Event-Id": eventId } : {}),
-            "Content-Type": blob.type || "application/octet-stream",
-        },
+        headers: { "Content-Type": blob.type || "application/octet-stream" },
         body: blob,
     });
     if (!response.ok) throw new Error(`The server couldn't transcribe it (${response.status})`);

@@ -39,6 +39,7 @@ import type AutocompleteWrapperModel from "../../../editor/autocomplete";
 import type DocumentPosition from "../../../editor/position";
 import { type ICompletion } from "../../../autocomplete/Autocompleter";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
+import { isPhone } from "../../../telemat/phone";
 import { ALTERNATE_KEY_NAME, KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import { _t } from "../../../languageHandler";
 import { Landmark, LandmarkNavigation } from "../../../accessibility/LandmarkNavigation";
@@ -367,6 +368,8 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
     };
 
     private onBeforeInput = (event: InputEvent): void => {
+        if (this.props.disabled) return event.preventDefault();
+
         // ignore any input while doing IME compositions
         if (this.isIMEComposing) {
             return;
@@ -876,7 +879,8 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
                 />
                 <div
                     className={classes}
-                    contentEditable={this.props.disabled ? undefined : true}
+                    // Telemat: on phones the keyboard would close with it.
+                    contentEditable={this.props.disabled && !isPhone() ? undefined : true}
                     tabIndex={0}
                     onBlur={this.onBlur}
                     onFocus={this.onFocus}

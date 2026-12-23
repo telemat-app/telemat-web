@@ -211,7 +211,16 @@ describe("RoomNotifs test", () => {
             });
 
             it("and there is a predecessor in the create event, it should count predecessor highlight", async () => {
-                await room.addLiveEvents([mkCreateEvent(OLD_ROOM_ID)], { addToState: true });
+                const mkMessage = (): MatrixEvent =>
+                    mkEvent({
+                        event: true,
+                        type: "m.room.message",
+                        room: ROOM_ID,
+                        user: "@zoe:localhost",
+                        content: { msgtype: "m.text", body: "Hello" },
+                        ts: Date.now(),
+                    });
+                await room.addLiveEvents([mkCreateEvent(OLD_ROOM_ID), mkMessage(), mkMessage()], { addToState: true });
 
                 expect(getUnreadNotificationCount(room, NotificationCountType.Total, false)).toBe(8);
                 expect(getUnreadNotificationCount(room, NotificationCountType.Highlight, false)).toBe(7);

@@ -13,24 +13,11 @@ import DialogButtons from "../elements/DialogButtons";
 import AccessibleButton from "../elements/AccessibleButton";
 import { formatSeconds } from "../../../DateUtils";
 import { PlaybackManager } from "../../../audio/PlaybackManager";
-import { CircleRecorder, type CircleRecording, MAX_CIRCLE_MS } from "../../../telemat/circleRecorder";
+import { cameraError, CircleRecorder, type CircleRecording, MAX_CIRCLE_MS } from "../../../telemat/circleRecorder";
 
 interface Props {
     onSend: (recording: CircleRecording) => void;
     onFinished: () => void;
-}
-
-function cameraError(e: unknown): string {
-    switch ((e as Error)?.name) {
-        case "NotAllowedError":
-            return "Telemat may not use the camera and the microphone. Allow them for this site in the browser.";
-        case "NotFoundError":
-            return "No camera or microphone found.";
-        case "NotReadableError":
-            return "The camera is in use by another app.";
-        default:
-            return "Couldn't open the camera.";
-    }
 }
 
 /** Records a round video message: a minute at most, watched once more before it's sent. */

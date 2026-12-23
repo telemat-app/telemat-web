@@ -48,6 +48,9 @@ import SpaceContextMenu from "../context_menus/SpaceContextMenu";
 import { useRovingTabIndex } from "../../../accessibility/RovingTabIndex";
 import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { bridgeSpaceNetwork } from "../../../telemat/inboxes";
+import { hasMessengerIcon, MessengerIcon } from "../../../telemat/MessengerIcon";
+import { useIsPhone } from "../../../telemat/phone";
 
 type ButtonProps<T extends keyof HTMLElementTagNameMap> = Omit<
     AccessibleButtonProps<T>,
@@ -88,6 +91,7 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
     const [menuDisplayed, handle, openMenu, closeMenu] = useContextMenu<HTMLDivElement>(innerRef);
     const [onFocus, isActive, ref] = useRovingTabIndex<HTMLDivElement>(handle);
     const tabIndex = isActive ? 0 : -1;
+    const isPhone = useIsPhone();
 
     const spaceKey = _spaceKey ?? space?.roomId;
 
@@ -96,7 +100,11 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
             <div className="mx_SpaceButton_icon">{icon}</div>
         </div>
     );
-    if (space) {
+    // Telemat: on a phone the messengers' tabs have icons like in Telemat for Android.
+    const network = isPhone && space ? bridgeSpaceNetwork(space) : undefined;
+    if (network && hasMessengerIcon(network)) {
+        avatar = <MessengerIcon network={network} />;
+    } else if (space) {
         avatar = <RoomAvatar size={size} room={space} type="square" />;
     }
 

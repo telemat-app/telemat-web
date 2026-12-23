@@ -18,6 +18,7 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import React, { type JSX, type ReactElement, type ReactNode, useContext } from "react";
 import {
+    ExpandIcon,
     MicOnIcon,
     OverflowHorizontalIcon,
     PollsIcon,
@@ -46,6 +47,7 @@ import { useSettingValue } from "../../../hooks/useSettings";
 import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
 import { canRecordCircles } from "../../../telemat/circleRecorder";
+import { useIsPhone } from "../../../telemat/phone";
 import { useRoomUploadViewModel } from "../../../viewmodels/room/RoomUploadViewModel.tsx";
 
 interface IProps {
@@ -56,6 +58,8 @@ interface IProps {
     menuPosition?: MenuProps;
     onRecordStartEndClick: () => void;
     onVideoMessageClick: () => void;
+    /** Telemat: opens the text box over the whole screen, on phones. */
+    onFullScreenClick?: () => void;
     relation?: IEventRelation;
     /** The event the composer is replying to, if any */
     replyToEvent?: MatrixEvent;
@@ -76,6 +80,8 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
 
     const isWysiwygLabEnabled = useSettingValue("feature_wysiwyg_composer");
 
+    const phone = useIsPhone();
+
     if (!matrixClient || !room || props.haveRecording) {
         return null;
     }
@@ -93,7 +99,8 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             ) : (
                 emojiButton(props)
             ),
-            voiceRecordingButton(props),
+            // Telemat: on phones it's in the send button's place (TelematRecordButton).
+            phone ? null : voiceRecordingButton(props),
         ];
         moreButtons = [
             // This a textual list of buttons, so we can't use the UploadButton here.
@@ -106,9 +113,11 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
                 />
             )),
             showStickersButton(props),
-            videoMessageButton(props),
+            // Telemat: on phones the record button takes them.
+            phone ? null : videoMessageButton(props),
             props.showPollsButton ? pollButton(room, props.relation) : null,
             showLocationButton(props, room, matrixClient),
+            phone ? fullScreenButton(props) : null,
         ];
     } else {
         mainButtons = [
@@ -216,6 +225,19 @@ function videoMessageButton(props: IProps): ReactElement | null {
             title="Video message"
         >
             <VideoCallIcon />
+        </CollapsibleButton>
+    ) : null;
+}
+
+function fullScreenButton(props: IProps): ReactElement | null {
+    return props.onFullScreenClick ? (
+        <CollapsibleButton
+            key="full_screen"
+            className="mx_MessageComposer_button"
+            onClick={props.onFullScreenClick}
+            title="Full-screen editor"
+        >
+            <ExpandIcon />
         </CollapsibleButton>
     ) : null;
 }

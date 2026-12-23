@@ -4,6 +4,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { logger } from "matrix-js-sdk/src/logger";
+
 /** The side of a recorded round video, as Telegram's own. */
 export const CIRCLE_SIZE = 384;
 /** The longest round video that Telegram and WhatsApp take. */
@@ -41,7 +43,61 @@ export interface CircleRecording {
     durationMs: number;
 }
 
+/** The camera or the microphone couldn't be opened; `cause` is the browser's own error. */
+export class DeviceError extends Error {
+    public constructor(
+        public readonly device: "camera" | "microphone",
+        cause: unknown,
+    ) {
+        super(`Couldn't open the ${device}: ${cause}`, { cause });
+        this.name = (cause as Error)?.name ?? "Error";
+    }
+}
+
+/** What to tell the user when `open` failed. */
+export function cameraError(e: unknown): string {
+    const device = e instanceof DeviceError ? e.device : "camera";
+    const name = (e as Error)?.name;
+    switch (name) {
+        case "NotAllowedError":
+            return `Telemat may not use the ${device}. Allow it for this site in the browser, and for the browser in the phone's settings.`;
+        case "NotFoundError":
+            return `No ${device} found.`;
+        case "NotReadableError":
+            return `The ${device} is in use by another app.`;
+        default:
+            return `Couldn't open the ${device}${name ? ` (${name})` : ""}.`;
+    }
+}
+
 type Facing = "user" | "environment";
+
+/**
+ * Opens the camera and the microphone. Where the browser refuses both at once, maybe without having asked, it's asked
+ * for one after the other, so that the error is about the one that's really missing.
+ */
+export async function openBoth(video: MediaTrackConstraints): Promise<MediaStream> {
+    try {
+        return await navigator.mediaDevices.getUserMedia({ video, audio: true });
+    } catch (e) {
+        logger.warn("Telemat: no camera and microphone at once, trying one by one", e);
+    }
+    const open = async (device: "camera" | "microphone", constraints: MediaStreamConstraints): Promise<MediaStream> => {
+        try {
+            return await navigator.mediaDevices.getUserMedia(constraints);
+        } catch (e) {
+            throw new DeviceError(device, e);
+        }
+    };
+    const stream = await open("camera", { video });
+    try {
+        (await open("microphone", { audio: true })).getTracks().forEach((track) => stream.addTrack(track));
+    } catch (e) {
+        stream.getTracks().forEach((track) => track.stop());
+        throw e;
+    }
+    return stream;
+}
 
 /** The camera cut to a square on a canvas, so that it can be switched while recording. */
 export class CircleRecorder {
@@ -57,6 +113,8 @@ export class CircleRecorder {
 
     public constructor() {
         this.canvas.width = this.canvas.height = CIRCLE_SIZE;
+        // Firefox doesn't capture a canvas that has no context yet.
+        this.canvas.getContext("2d");
         this.video.muted = true;
         this.video.playsInline = true;
     }
@@ -83,10 +141,10 @@ export class CircleRecorder {
     }
 
     private async openCamera(withMicrophone: boolean): Promise<void> {
-        const stream = await navigator.mediaDevices.getUserMedia({
-            video: { facingMode: this.facing, width: { ideal: 640 }, height: { ideal: 640 } },
-            audio: withMicrophone,
-        });
+        const video = { facingMode: this.facing, width: { ideal: 640 }, height: { ideal: 640 } };
+        const stream = withMicrophone
+            ? await openBoth(video)
+            : await navigator.mediaDevices.getUserMedia({ video, audio: false });
         if (withMicrophone) this.microphone = stream.getAudioTracks()[0];
         this.camera = stream;
         // Closed while the browser was asking for leave.

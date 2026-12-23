@@ -1,0 +1,48 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import { describe, expect, it } from "vitest";
+import { type Room } from "matrix-js-sdk/src/matrix";
+
+import { capUnreadCount } from "./unreadCount";
+
+/** A chat from a line of events: "a" is another's message, "m" the user's own, "s" someone joining, "c" its start. */
+function chat(line: string, readUpTo?: number): Room {
+    const events = [...line].map((kind, i) => ({
+        getId: () => `$${i}`,
+        getSender: () => (kind === "m" ? "@me:x" : "@a:x"),
+        getType: () => (kind === "c" ? "m.room.create" : "m.room.message"),
+        isState: () => "sc".includes(kind),
+    }));
+    return {
+        myUserId: "@me:x",
+        client: { getUserId: () => "@me:x" },
+        getLiveTimeline: () => ({ getEvents: () => events }),
+        getEventReadUpTo: () => (readUpTo === undefined ? null : `$${readUpTo}`),
+    } as unknown as Room;
+}
+
+describe("capUnreadCount", () => {
+    it("counts nothing before the user's own last message", () => {
+        expect(capUnreadCount(chat("aam"), 2)).toBe(0);
+        expect(capUnreadCount(chat("aamsa"), 3)).toBe(1);
+    });
+
+    it("counts nothing before the last one read", () => {
+        expect(capUnreadCount(chat("aaaa", 2), 4)).toBe(1);
+        expect(capUnreadCount(chat("aaaa", 3), 4)).toBe(0);
+    });
+
+    it("counts nothing in a chat without messages", () => {
+        expect(capUnreadCount(chat("css"), 1)).toBe(0);
+    });
+
+    it("believes the server where not enough is loaded, or when it counts less", () => {
+        expect(capUnreadCount(chat("aa"), 17)).toBe(17);
+        expect(capUnreadCount(chat("maaa"), 1)).toBe(1);
+        expect(capUnreadCount(chat(""), 2)).toBe(2);
+    });
+});

@@ -130,7 +130,7 @@ describe("RoomNotificationStateStore", function () {
             expect(store.emit).not.toHaveBeenCalled();
         });
 
-        it("Counts a low priority room once it actually notifies", async () => {
+        it("Leaves a low priority room out of the global state also when it notifies", async () => {
             // Given a joined low priority room with 2 notifying messages
             const room = fakeRoom(2);
             room.tags = { [DefaultTagID.LowPriority]: {} };
@@ -140,8 +140,8 @@ describe("RoomNotificationStateStore", function () {
             vi.mocked(client.getVisibleRooms).mockReturnValue([room]);
             client.emit(ClientEvent.Sync, SyncState.Syncing, SyncState.Syncing);
 
-            // Then the summary still reports it
-            expect(store.emit).toHaveBeenCalledWith(UPDATE_STATUS_INDICATOR, expect.anything(), "SYNCING");
+            // Then the summary stays quiet, like the space badges
+            expect(store.emit).not.toHaveBeenCalled();
         });
 
         it("Keeps activity from a room that is not low priority", async () => {

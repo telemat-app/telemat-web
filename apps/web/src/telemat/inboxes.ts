@@ -23,6 +23,12 @@ export const NOT_ARCHIVED_FILTER: FilterKey = "telemat.not_archived";
 
 export const INBOXES_UPDATE_EVENT = "telemat.inboxes_update";
 
+/** The network of a bridge's personal space, e.g. "Telegram", or undefined for another space. */
+export function bridgeSpaceNetwork(space: Room): string | undefined {
+    const topic = space.currentState.getStateEvents(EventType.RoomTopic, "")?.getContent()?.topic;
+    return typeof topic === "string" ? BRIDGE_SPACE_TOPIC.exec(topic)?.[1] : undefined;
+}
+
 /**
  * Splits the rooms by messenger, like Telemat for Android: a bridged room is found from the bridge's personal space,
  * which every mautrix bridge (Telegram, WhatsApp, Signal, Messenger...) fills with the rooms it bridges for the user.

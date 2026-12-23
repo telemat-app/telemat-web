@@ -179,10 +179,10 @@ export function VideoBodyFactory({
     if (!circle || forExport) return body;
     // A round video message, played like Telegram's, with its transcript like a voice message's.
     return (
-        <>
+        <div className="mx_TelematVoiceMessage">
             <TelematCirclePlayer durationMs={mxEvent.getContent().info?.duration}>{body}</TelematCirclePlayer>
             <TelematTranscript mxEvent={mxEvent} mediaEventHelper={mediaEventHelper} />
-        </>
+        </div>
     );
 }
 

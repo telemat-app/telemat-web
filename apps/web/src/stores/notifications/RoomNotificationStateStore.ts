@@ -152,7 +152,10 @@ export class RoomNotificationStateStore extends AsyncStoreWithClient<EmptyObject
                 // The space badges leave a low priority room's activity out, so the summary must
                 // too — otherwise Home and the tab badge light up for a room that no space badge
                 // admits to (https://github.com/vector-im/element-web/issues/20372).
-                if (!state.isLowPriorityActivity) globalState.add(state);
+                // Telemat: nor the archived chats that notify, nor the spaces themselves, like the tabs' badges and
+                // Telemat for Android, so that the browser's tab and the app's icon say the same number.
+                const isCounted = !room.isSpaceRoom() && !room.tags[DefaultTagID.LowPriority];
+                if (isCounted) globalState.add(state);
 
                 if (room.tags[DefaultTagID.Favourite] && !room.getType()) numFavourites++;
             }

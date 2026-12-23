@@ -63,7 +63,13 @@ export default class MessageComposerFormatBar extends React.PureComponent<IProps
             mx_MessageComposerFormatBar_shown: this.state.visible,
         });
         return (
-            <Toolbar className={classes} ref={this.formatBarRef} aria-label={_t("composer|formatting_toolbar_label")}>
+            <Toolbar
+                className={classes}
+                ref={this.formatBarRef}
+                aria-label={_t("composer|formatting_toolbar_label")}
+                // The text stays selected, and the keyboard open.
+                onMouseDown={(ev) => ev.preventDefault()}
+            >
                 <FormatButton
                     label={_t("composer|format_bold")}
                     onClick={() => this.props.onAction(Formatting.Bold)}

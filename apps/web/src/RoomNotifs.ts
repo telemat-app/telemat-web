@@ -23,6 +23,7 @@ import { doesRoomHaveUnreadMessages, doesRoomOrThreadHaveUnreadMessages } from "
 import { EffectiveMembership, getEffectiveMembership, isKnockDenied } from "./utils/membership";
 import SettingsStore from "./settings/SettingsStore";
 import { getMarkedUnreadState } from "./utils/notifications";
+import { capUnreadCount } from "./telemat/unreadCount";
 
 /**
  * Gets all pending events in a room that have a status of `EventStatus.NOT_SENT`
@@ -109,6 +110,11 @@ export function getUnreadNotificationCount(
     let notificationCount = !!threadId
         ? room.getThreadUnreadNotificationCount(threadId, type)
         : getCountShownForRoom(room, type);
+    if (!threadId) {
+        // Telemat: the server keeps counting what came before the user's own reply.
+        const inRoom = room.getRoomUnreadNotificationCount(type);
+        notificationCount -= inRoom - capUnreadCount(room, inRoom);
+    }
 
     // Check notification counts in the old room just in case there's some lost
     // there. We only go one level down to avoid performance issues, and theory

@@ -73,7 +73,11 @@ export class SpaceNotificationState extends NotificationState {
                 // We ignore unreads in LowPriority rooms, see https://github.com/vector-im/element-web/issues/16836
                 if (state.isLowPriorityActivity) continue;
 
-                this._count += state.count;
+                // Telemat: the chats with unread messages are counted, not the messages, like in Telemat for Android,
+                // and a chat that doesn't notify, e.g. a muted one, puts no dot on its tab.
+                if (state.level <= NotificationLevel.Activity) continue;
+
+                this._count += 1;
                 this._level = Math.max(this.level, state.level);
             }
 

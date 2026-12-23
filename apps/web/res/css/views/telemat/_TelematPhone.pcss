@@ -168,11 +168,10 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 
-    /* As many as fit share the width; more than that scroll. */
+    /* Like in Telemat for Android: the icon with its count beside it, the picked one on a tinted pill. */
     .mx_SpacePanel .mx_SpaceItem {
-        flex: 1 0 44px;
-        align-self: stretch;
-        max-width: 72px;
+        flex: none;
+        margin: 0 2px;
 
         /* A community's own spaces are in the list's filter. */
         .mx_SpaceTreeLevel,
@@ -183,77 +182,101 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_SpacePanel .mx_SpaceItem > .mx_SpaceButton,
     .mx_SpacePanel .mx_SpaceItem:not(.hasSubSpaces) > .mx_SpaceButton {
-        justify-content: center;
         margin: 0;
         padding: 0;
         min-width: 0;
-        border-radius: 0;
+        border-radius: 18px;
     }
 
     .mx_SpacePanel .mx_SpaceButton.mx_SpaceButton_narrow .mx_SpaceButton_selectionWrapper {
         justify-content: center;
-        width: 100%;
-        height: 44px;
+        width: auto;
+        height: 42px;
         box-sizing: border-box;
-        padding: 0;
+        padding: 0 10px 3px;
         border: none;
-        border-radius: 0;
+        border-radius: 18px;
+        overflow: hidden;
     }
 
-    /* The picked one is underlined. */
     .mx_SpacePanel .mx_SpaceButton.mx_SpaceButton_active.mx_SpaceButton_narrow .mx_SpaceButton_selectionWrapper {
-        padding: 0;
+        padding: 0 10px 3px;
         border: none;
+        background-color: var(--cpd-color-bg-accent-selected);
 
         &::after {
             content: "";
             position: absolute;
             bottom: 0;
             left: 50%;
-            width: 28px;
+            width: 24px;
             height: 3px;
             border-radius: 3px 3px 0 0;
-            background-color: var(--cpd-color-bg-action-primary-rest);
+            background-color: var(--cpd-color-icon-accent-primary);
             transform: translateX(-50%);
         }
     }
 
-    .mx_SpacePanel .mx_SpaceButton .mx_SpaceButton_icon {
-        width: 22px;
-        height: 22px;
-        padding: 0;
-        background: none;
-
-        &:has(.mx_TelematPhone_all) {
-            width: auto;
-        }
+    .mx_SpacePanel .mx_SpaceButton_avatarWrapper {
+        display: flex;
+        align-items: center;
+        gap: 5px;
     }
 
-    .mx_SpaceButton_active .mx_SpaceButton_icon svg {
-        color: var(--cpd-color-icon-primary);
+    .mx_SpacePanel .mx_SpaceButton .mx_SpaceButton_avatarPlaceholder,
+    .mx_SpacePanel .mx_SpaceButton .mx_SpaceButton_icon {
+        width: auto;
+        min-width: 0;
+        height: 26px;
+        padding: 0;
+        background: none;
+    }
+
+    .mx_SpacePanel .mx_SpaceButton_icon {
+        display: flex;
+        align-items: center;
+    }
+
+    .mx_SpacePanel .mx_SpaceButton .mx_TelematMessengerIcon {
+        display: block;
+        flex: none;
+        width: 26px;
+        height: 26px;
+    }
+
+    .mx_SpaceButton_avatarWrapper .mx_BaseAvatar {
+        --cpd-avatar-size: 26px !important;
+    }
+
+    .mx_SpaceButton:not(.mx_SpaceButton_active) :is(.mx_TelematMessengerIcon, .mx_BaseAvatar) {
+        opacity: 0.6;
     }
 
     .mx_TelematPhone_all {
         color: var(--cpd-color-text-secondary);
-        font: var(--cpd-font-body-md-semibold);
-        line-height: 22px;
+        font: var(--cpd-font-body-md-medium);
+        line-height: 26px;
     }
 
     .mx_SpaceButton_active .mx_TelematPhone_all {
-        color: var(--cpd-color-text-primary);
-    }
-
-    .mx_SpaceButton_avatarWrapper .mx_BaseAvatar {
-        --cpd-avatar-size: 24px !important;
+        color: var(--cpd-color-text-action-accent);
     }
 
     .mx_SpacePanel .mx_SpacePanel_badgeContainer {
-        top: -8px;
-        right: -10px;
+        position: static;
+
+        &:empty {
+            display: none;
+        }
+
+        .mx_SpacePanel_notificationBadge.mx_SpacePanel_notificationBadge {
+            margin: 0;
+            border: none;
+        }
     }
 
-    .mx_SpaceButton_avatarWrapper:has(.mx_TelematPhone_all) .mx_SpacePanel_badgeContainer {
-        right: -18px;
+    .mx_SpaceButton_active .mx_SpacePanel_notificationBadge:not([data-badge-type="none"]) {
+        background-color: var(--cpd-color-icon-accent-primary);
     }
 
     /* No room for the chips when none is picked. */
@@ -302,6 +325,38 @@ Please see LICENSE files in the repository root for full details.
             width: 24px;
             height: 24px;
         }
+    }
+}
+
+/* The arrow that comes down with the finger (see telemat/pullToRefresh.ts). */
+.mx_TelematPull {
+    position: fixed;
+    left: calc(50% - 20px);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background-color: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-icon-accent-primary);
+    box-shadow: 0 2px 8px rgb(0, 0, 0, 0.25);
+    pointer-events: none;
+
+    svg {
+        width: 22px;
+        height: 22px;
+    }
+}
+
+.mx_TelematPull_refreshing svg {
+    animation: mx_TelematPull_spin 0.8s linear infinite;
+}
+
+@keyframes mx_TelematPull_spin {
+    to {
+        transform: rotate(360deg);
     }
 }
 
@@ -649,5 +704,330 @@ Please see LICENSE files in the repository root for full details.
 @media (hover: none) and (max-width: 640px) {
     body [role="tooltip"] {
         display: none;
+    }
+}
+
+/* The composer's record button: tap for voice or video, hold to record (see TelematRecordButton.tsx). */
+.mx_TelematRecordButton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--cpd-color-icon-secondary);
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+
+    &[hidden] {
+        display: none;
+    }
+
+    svg {
+        width: 24px;
+        height: 24px;
+    }
+}
+
+.mx_TelematHoldRecorder {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    touch-action: none;
+    user-select: none;
+
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: none;
+    }
+
+    .mx_TelematHoldRecorder_bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        box-sizing: border-box;
+        padding: 0 72px 0 20px;
+        background-color: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-lg-medium);
+        font-variant-numeric: tabular-nums;
+        /* Down to the screen's edge. */
+        box-shadow: 0 40px 0 var(--cpd-color-bg-canvas-default);
+    }
+
+    .mx_TelematHoldRecorder_dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background-color: var(--cpd-color-icon-critical-primary);
+        animation: mx_TelematHoldRecorder_blink 0.6s ease-in-out infinite alternate;
+    }
+
+    .mx_TelematHoldRecorder_hint,
+    .mx_TelematHoldRecorder_cancel {
+        flex: 1 1 0;
+        background: none;
+        text-align: center;
+        white-space: nowrap;
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-regular);
+    }
+
+    .mx_TelematHoldRecorder_cancel {
+        height: 100%;
+        color: var(--cpd-color-text-critical-primary);
+        font: var(--cpd-font-body-lg-medium);
+    }
+
+    .mx_TelematHoldRecorder_lock {
+        position: absolute;
+        right: 12px;
+        bottom: calc(100% + 32px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 44px;
+        padding: 10px 0;
+        border-radius: 22px;
+        background-color: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-icon-secondary);
+        box-shadow: 0 2px 8px rgb(0, 0, 0, 0.25);
+    }
+
+    .mx_TelematHoldRecorder_button {
+        position: absolute;
+        right: -8px;
+        top: calc(50% - 42px);
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        background-color: var(--cpd-color-icon-accent-primary);
+        color: var(--cpd-color-icon-on-solid-primary);
+
+        svg {
+            width: 32px;
+            height: 32px;
+        }
+    }
+
+    /* The camera's picture, in the room above the composer and the keyboard. */
+    .mx_TelematHoldRecorder_picture {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        container-type: size;
+    }
+
+    .mx_TelematHoldRecorder_circle {
+        box-sizing: border-box;
+        width: clamp(120px, min(100cqw - 32px, 100cqh - 96px), 360px);
+        aspect-ratio: 1;
+        padding: 5px;
+        border-radius: 50%;
+        background: conic-gradient(#fff var(--telemat-circle-progress), rgb(255, 255, 255, 0.2) 0);
+    }
+
+    video {
+        display: block;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+        background-color: #000;
+    }
+
+    .mx_TelematHoldRecorder_mirrored {
+        transform: scaleX(-1);
+    }
+
+    .mx_TelematHoldRecorder_camera {
+        position: absolute;
+        left: 12px;
+        margin-top: calc(100cqh - 60px);
+        top: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background-color: rgb(0, 0, 0, 0.4);
+        color: #fff;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+}
+
+.mx_TelematHoldRecorder_video {
+    background-color: rgb(0, 0, 0, 0.85);
+}
+
+@keyframes mx_TelematHoldRecorder_blink {
+    to {
+        opacity: 0.2;
+    }
+}
+
+@media (max-width: 640px) {
+    /* The selected text has the phone's own menu over it; the formatting is in the full-screen editor. */
+    .mx_SendMessageComposer:not(.mx_SendMessageComposer_expanded) .mx_MessageComposerFormatBar {
+        display: none;
+    }
+
+    /* The tapped message's actions are in the header, like a selection in Telegram, not over the messages around it. */
+    .mx_EventTile .mx_EventTile_line > :has(> .mx_MessageActionBar) {
+        position: fixed;
+        inset: 0 0 auto 48px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        height: 64px;
+        padding-right: var(--cpd-space-2x);
+        background-color: var(--cpd-color-bg-canvas-default);
+
+        &::before {
+            content: none;
+        }
+
+        .mx_MessageActionBar {
+            border: none;
+            box-shadow: none;
+            background: none;
+        }
+    }
+
+    /* Otherwise the "fixed" actions would scroll with the messages. */
+    .mx_RoomView_body .mx_ScrollPanel .mx_RoomView_MessageList {
+        content-visibility: visible;
+    }
+
+    .mx_EventTile:has(.mx_MessageActionBar) {
+        background-color: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    /* The player is as wide as the bubble, not wider. */
+    .mx_TelematVoiceMessage {
+        max-width: 100%;
+
+        .mx_MVoiceMessageBody {
+            max-width: 100%;
+        }
+
+        .mx_VoiceMessagePrimaryContainer {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+    }
+
+    /* The bubble's time is in its corner, under the end of the transcript's buttons. */
+    .mx_TelematVoiceMessage .mx_TelematFoldable_actions {
+        flex-wrap: wrap;
+        column-gap: var(--cpd-space-3x);
+        padding-right: 56px;
+    }
+
+    .mx_SendMessageComposer .mx_SendMessageComposer_expand {
+        top: calc(50% - 16px);
+        width: 32px;
+        height: 32px;
+    }
+
+    .mx_SendMessageComposer:has(> .mx_SendMessageComposer_expand) .mx_BasicMessageComposer_input {
+        padding-right: 34px;
+    }
+
+    /* Nothing over the full-screen editor. */
+    .mx_MatrixChat_wrapper:has(.mx_SendMessageComposer_expanded) .mx_ToastContainer {
+        display: none;
+    }
+
+    /* The full-screen editor: the text, the formatting under it, then the composer's buttons. */
+    .mx_MessageComposer:has(.mx_SendMessageComposer_expanded) {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background-color: var(--cpd-color-bg-canvas-default);
+
+        .mx_MessageComposer_wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-sizing: border-box;
+            padding: 0 var(--cpd-space-4x);
+            border-top: none;
+        }
+
+        .mx_MessageComposer_e2eIconWrapper {
+            top: 20px;
+        }
+
+        .mx_MessageComposer_row {
+            flex: 1 1 0;
+            flex-direction: column;
+            align-items: stretch;
+            min-height: 0;
+        }
+
+        .mx_MessageComposer_actions {
+            justify-content: flex-end;
+            height: 56px;
+        }
+
+        .mx_SendMessageComposer {
+            flex: 1 1 0;
+            min-height: 0;
+            margin: 0;
+            padding-top: 48px;
+        }
+
+        .mx_SendMessageComposer .mx_SendMessageComposer_expand {
+            top: 8px;
+        }
+
+        .mx_BasicMessageComposer {
+            min-height: 0;
+        }
+
+        .mx_SendMessageComposer .mx_BasicMessageComposer .mx_BasicMessageComposer_input {
+            flex: 1 1 0;
+            min-height: 0;
+            max-height: none;
+            margin: 0;
+            padding-right: 0;
+            font-size: 16px;
+            line-height: 24px;
+        }
+
+        .mx_MessageComposerFormatBar {
+            position: static;
+            order: 1;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            height: 44px;
+            box-sizing: border-box;
+            border: none;
+            border-top: 1px solid var(--cpd-color-separator-secondary);
+            border-radius: 0;
+            z-index: auto;
+        }
+
+        .mx_MessageComposerFormatBar_button {
+            width: 36px;
+            height: 36px;
+
+            svg {
+                padding: 6px;
+            }
+        }
     }
 }

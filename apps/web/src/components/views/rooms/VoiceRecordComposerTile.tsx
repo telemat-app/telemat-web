@@ -162,7 +162,14 @@ export default class VoiceRecordComposerTile extends React.PureComponent<IProps,
         this.setState({ recorder: undefined, recordingPhase: undefined, didUploadFail: false });
     }
 
-    private onCancel = async (): Promise<void> => {
+    /** Telemat: for the phone's hold-to-record button. False when it couldn't start, which the user was told. */
+    public async startHeld(): Promise<boolean> {
+        if (this.state.recorder) return false;
+        await this.onRecordStartEndClick();
+        return !!VoiceRecordingStore.instance.getActiveRecording(this.voiceRecordingId)?.isRecording;
+    }
+
+    public onCancel = async (): Promise<void> => {
         await this.disposeRecording();
     };
 

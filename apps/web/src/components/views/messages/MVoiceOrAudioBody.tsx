@@ -18,10 +18,10 @@ export default class MVoiceOrAudioBody extends React.PureComponent<IBodyProps> {
     public render(): React.ReactNode {
         if (!this.props.forExport && isVoiceMessage(this.props.mxEvent)) {
             return (
-                <>
+                <div className="mx_TelematVoiceMessage">
                     <MVoiceMessageBody {...this.props} />
                     <TelematTranscript mxEvent={this.props.mxEvent} mediaEventHelper={this.props.mediaEventHelper} />
-                </>
+                </div>
             );
         } else {
             return <MAudioBody {...this.props} />;
