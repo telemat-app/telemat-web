@@ -89,7 +89,7 @@ export function RoomListView(): JSX.Element {
         }
     }, []);
 
-    // Telemat: the "Archived chats" row, above the list.
+    // Telemat: the "Archived chats" row, the first of the list, which scrolls with it.
     const [showArchived, setShowArchived] = useState(vm.showArchived);
     const onShowArchived = useCallback(
         (show: boolean) => {
@@ -103,8 +103,12 @@ export function RoomListView(): JSX.Element {
         <>
             <ChatFilters />
             <AccountChips />
-            <ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />
-            <SharedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />
+            <SharedRoomListView
+                vm={vm}
+                renderAvatar={renderAvatar}
+                onKeyDown={onKeyDown}
+                listHeader={<ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />}
+            />
         </>
     );
 }

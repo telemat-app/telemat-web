@@ -906,6 +906,8 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
             this.switchSpaceIfNeeded();
         }
 
+        // Telemat: Home with all the chats has no set of its own to differ, and its badge counts them too.
+        if (this.allRoomsInHome) changeSet.add(MetaSpace.Home);
         this.updateNotificationStates(visibleRooms, [...changeSet]);
     };
 

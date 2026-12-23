@@ -5,16 +5,24 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, useCallback } from "react";
-import { Virtuoso, type VirtuosoHandle } from "react-virtuoso";
+import React, { type JSX, type ReactNode, useCallback } from "react";
+import { type Components, Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import { useVirtualizedList, type VirtualizedListContext, type VirtualizedListProps } from "../virtualized-list";
+import { ListHeader, ListHeaderContext } from "../ListHeader";
+
+const HEADER_COMPONENTS: Components<any, any> = { Header: ListHeader };
 
 export interface FlatVirtualizedListProps<Item, Context> extends VirtualizedListProps<Item, Context> {
     /**
      * Optional ref to the underlying Virtuoso handle, for imperative scrolling.
      */
     scrollHandleRef?: React.RefCallback<VirtuosoHandle>;
+
+    /**
+     * Telemat: content above the first item, which scrolls with the list.
+     */
+    listHeader?: ReactNode;
 
     /**
      * Function that renders each list item as a JSX element.
@@ -40,7 +48,7 @@ export interface FlatVirtualizedListProps<Item, Context> extends VirtualizedList
  * @template Context - The type of additional context data passed to items
  */
 export function FlatVirtualizedList<Item, Context>(props: FlatVirtualizedListProps<Item, Context>): React.ReactElement {
-    const { getItemComponent, scrollHandleRef, ...restProps } = props;
+    const { getItemComponent, scrollHandleRef, listHeader, ...restProps } = props;
     const { onFocusForGetItemComponent, ...virtuosoProps } = useVirtualizedList<Item, Context>(
         restProps,
         scrollHandleRef,
@@ -52,7 +60,7 @@ export function FlatVirtualizedList<Item, Context>(props: FlatVirtualizedListPro
         [getItemComponent, onFocusForGetItemComponent],
     );
 
-    return (
+    const list = (
         <Virtuoso
             // note that either the container of direct children must be focusable to be axe
             // compliant, so we leave tabIndex as the default so the container can be focused
@@ -61,6 +69,9 @@ export function FlatVirtualizedList<Item, Context>(props: FlatVirtualizedListPro
             itemContent={getItemComponentInternal}
             data={props.items}
             {...virtuosoProps}
+            {...(listHeader !== undefined ? { components: HEADER_COMPONENTS } : {})}
         />
     );
+    if (listHeader === undefined) return list;
+    return <ListHeaderContext.Provider value={listHeader}>{list}</ListHeaderContext.Provider>;
 }

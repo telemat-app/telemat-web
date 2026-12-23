@@ -93,7 +93,7 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
-/* The spaces as tabs with their names, a row above the list, with the account's avatar before them. */
+/* A header with the account's avatar and the picked tab's name, then the spaces as a row of icons, then the list. */
 .mx_MatrixChat--phoneList {
     flex-direction: column;
     position: relative;
@@ -114,20 +114,16 @@ Please see LICENSE files in the repository root for full details.
 
     .mx_SpacePanel,
     .mx_SpacePanel.collapsed {
-        flex-direction: row;
+        flex-flow: row wrap;
         align-items: center;
         width: 100%;
-        height: 56px;
         box-sizing: border-box;
         border-right: none;
+        border-bottom: 1px solid var(--cpd-color-separator-secondary);
     }
 
     .mx_SpacePanel_toggleCollapse {
         display: none;
-    }
-
-    .mx_SpacePanel .mx_ThreadsActivityCentreButton {
-        margin: 0;
     }
 
     .mx_UserMenu {
@@ -135,12 +131,33 @@ Please see LICENSE files in the repository root for full details.
         margin: 0;
     }
 
-    .mx_SpacePanel > .mx_SpaceTreeLevel {
+    .mx_TelematPhone_header {
         flex: 1 1 0;
-        flex-direction: row;
+        display: flex;
         align-items: center;
+        gap: var(--cpd-space-2x);
+        min-width: 0;
+        height: 52px;
+        padding-right: var(--cpd-space-3x);
+
+        > header {
+            flex: 1 1 0;
+            min-width: 0;
+            min-height: 0;
+            padding: 0;
+
+            > div {
+                padding-bottom: 0;
+            }
+        }
+    }
+
+    .mx_SpacePanel > .mx_SpaceTreeLevel {
+        flex: 1 0 100%;
+        flex-direction: row;
         max-width: none;
-        padding: 0;
+        padding: 0 var(--cpd-space-2x);
+        box-sizing: border-box;
         overflow: auto hidden;
         scrollbar-gutter: auto;
         scrollbar-width: none;
@@ -151,8 +168,11 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 
-    .mx_SpaceItem {
-        flex: 0 0 auto;
+    /* As many as fit share the width; more than that scroll. */
+    .mx_SpacePanel .mx_SpaceItem {
+        flex: 1 0 44px;
+        align-self: stretch;
+        max-width: 72px;
 
         /* A community's own spaces are in the list's filter. */
         .mx_SpaceTreeLevel,
@@ -161,40 +181,84 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 
-    .mx_SpaceItem > .mx_SpaceButton,
-    .mx_SpaceItem:not(.hasSubSpaces) > .mx_SpaceButton {
+    .mx_SpacePanel .mx_SpaceItem > .mx_SpaceButton,
+    .mx_SpacePanel .mx_SpaceItem:not(.hasSubSpaces) > .mx_SpaceButton {
+        justify-content: center;
         margin: 0;
         padding: 0;
         min-width: 0;
+        border-radius: 0;
     }
 
-    .mx_SpaceButton .mx_SpaceButton_selectionWrapper {
-        width: auto;
-        height: 40px;
+    .mx_SpacePanel .mx_SpaceButton.mx_SpaceButton_narrow .mx_SpaceButton_selectionWrapper {
+        justify-content: center;
+        width: 100%;
+        height: 44px;
         box-sizing: border-box;
-        padding: 0 var(--cpd-space-3x) 0 var(--cpd-space-2x);
-        border-radius: 999px;
+        padding: 0;
+        border: none;
+        border-radius: 0;
     }
 
-    .mx_SpaceButton .mx_SpaceButton_name {
-        flex: 0 0 auto;
-        max-width: 160px !important;
-        margin-left: var(--cpd-space-1-5x);
-        color: var(--cpd-color-text-secondary);
-        font: var(--cpd-font-body-md-medium);
+    /* The picked one is underlined. */
+    .mx_SpacePanel .mx_SpaceButton.mx_SpaceButton_active.mx_SpaceButton_narrow .mx_SpaceButton_selectionWrapper {
+        padding: 0;
+        border: none;
+
+        &::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 28px;
+            height: 3px;
+            border-radius: 3px 3px 0 0;
+            background-color: var(--cpd-color-bg-action-primary-rest);
+            transform: translateX(-50%);
+        }
     }
 
-    .mx_SpaceButton_active .mx_SpaceButton_name {
-        color: var(--cpd-color-text-primary);
-    }
-
-    .mx_SpaceButton .mx_SpaceButton_icon {
+    .mx_SpacePanel .mx_SpaceButton .mx_SpaceButton_icon {
+        width: 22px;
+        height: 22px;
+        padding: 0;
         background: none;
-        padding: 3px;
+
+        &:has(.mx_TelematPhone_all) {
+            width: auto;
+        }
+    }
+
+    .mx_SpaceButton_active .mx_SpaceButton_icon svg {
+        color: var(--cpd-color-icon-primary);
+    }
+
+    .mx_TelematPhone_all {
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-semibold);
+        line-height: 22px;
+    }
+
+    .mx_SpaceButton_active .mx_TelematPhone_all {
+        color: var(--cpd-color-text-primary);
     }
 
     .mx_SpaceButton_avatarWrapper .mx_BaseAvatar {
         --cpd-avatar-size: 24px !important;
+    }
+
+    .mx_SpacePanel .mx_SpacePanel_badgeContainer {
+        top: -8px;
+        right: -10px;
+    }
+
+    .mx_SpaceButton_avatarWrapper:has(.mx_TelematPhone_all) .mx_SpacePanel_badgeContainer {
+        right: -18px;
+    }
+
+    /* No room for the chips when none is picked. */
+    .mx_RoomListPanel [data-testid="primary-filters"]:not(:has(button, [role="option"])) {
+        padding: 0;
     }
 
     .mx_SpaceButton .mx_SpaceButton_menuButton {
@@ -351,6 +415,40 @@ Please see LICENSE files in the repository root for full details.
 
         .mx_SettingsTab_subsectionText {
             margin-inline-end: 0;
+        }
+    }
+
+    /* Devices: the details as wide as the screen, and not a table's fixed column for their names. */
+    .mx_FilteredDeviceList_list {
+        padding: 0;
+    }
+
+    .mx_FilteredDeviceList_deviceDetails {
+        margin-left: 0;
+    }
+
+    .mx_DeviceTile_info {
+        min-width: 0;
+        overflow-wrap: anywhere;
+
+        .mx_Heading_h4 {
+            font: var(--cpd-font-body-md-semibold);
+        }
+    }
+
+    .mx_SelectableDeviceTile .mx_DeviceTile_actions {
+        gap: var(--cpd-space-1x);
+    }
+
+    .mx_DeviceDetails {
+        padding: var(--cpd-space-4x);
+
+        .mxDeviceDetails_metadataLabel {
+            width: 110px;
+        }
+
+        .mxDeviceDetails_metadataValue {
+            overflow-wrap: anywhere;
         }
     }
 

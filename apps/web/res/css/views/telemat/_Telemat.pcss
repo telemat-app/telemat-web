@@ -9,6 +9,8 @@ Please see LICENSE files in the repository root for full details.
     display: flex;
     align-items: center;
     gap: var(--cpd-space-3x);
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--cpd-space-2x));
     margin: var(--cpd-space-1x) var(--cpd-space-2x) 0;
     padding: var(--cpd-space-2x);
     border: none;
@@ -19,8 +21,10 @@ Please see LICENSE files in the repository root for full details.
     cursor: pointer;
 }
 
-.mx_TelematArchived:hover {
-    background: var(--cpd-color-bg-action-tertiary-hovered);
+@media (hover: hover) {
+    .mx_TelematArchived:hover {
+        background: var(--cpd-color-bg-action-tertiary-hovered);
+    }
 }
 
 .mx_TelematArchived_icon {
@@ -74,6 +78,8 @@ Please see LICENSE files in the repository root for full details.
     display: flex;
     align-items: center;
     gap: var(--cpd-space-3x);
+    box-sizing: border-box;
+    width: calc(100% - 2 * var(--cpd-space-2x));
     margin: var(--cpd-space-1x) var(--cpd-space-2x) 0;
     padding: var(--cpd-space-2x) var(--cpd-space-3x);
     border: none;

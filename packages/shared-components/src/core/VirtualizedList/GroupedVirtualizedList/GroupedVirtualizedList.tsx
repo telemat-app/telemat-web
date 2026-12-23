@@ -18,6 +18,7 @@ import React, {
 import { type Components, type ListItem, Virtuoso, type VirtuosoHandle } from "react-virtuoso";
 
 import { useVirtualizedList, type VirtualizedListContext, type VirtualizedListProps } from "../virtualized-list";
+import { LIST_HEADER_ATTRIBUTE, ListHeader, ListHeaderContext } from "../ListHeader";
 import styles from "./GroupedVirtualizedList.module.css";
 
 /**
@@ -41,6 +42,9 @@ const StickyRowItem: Components["Item"] = React.forwardRef(function StickyRowIte
         </div>
     );
 });
+
+const COMPONENTS: Components<any, any> = { Item: StickyRowItem };
+const COMPONENTS_WITH_HEADER: Components<any, any> = { Item: StickyRowItem, Header: ListHeader };
 
 /**
  * A group of items for the grouped virtualized list.
@@ -71,6 +75,11 @@ export interface GroupedVirtualizedListProps<Header, Item, Context> extends Omit
      * Optional ref to the underlying Virtuoso handle, for imperative scrolling.
      */
     scrollHandleRef?: React.RefCallback<VirtuosoHandle>;
+
+    /**
+     * Telemat: content above the first group, which scrolls with the list.
+     */
+    listHeader?: ReactNode;
 
     /**
      * The groups to display in the virtualized list.
@@ -186,6 +195,7 @@ export function GroupedVirtualizedList<Header, Item, Context>(
         getHeaderKey,
         scrollHandleRef,
         renderStickyHeader,
+        listHeader,
         ...restProps
     } = props;
 
@@ -321,13 +331,18 @@ export function GroupedVirtualizedList<Header, Item, Context>(
     // driven by Virtuoso's `onScroll` prop — so no effect needs to re-subscribe when it mounts.
     const scrollerElRef = useRef<HTMLElement | null>(null);
     const [currentGroupIndex, setCurrentGroupIndex] = useState(0);
+    // Telemat: while the list's header is in view, no section is at the top yet.
+    const [isListHeaderShown, setListHeaderShown] = useState(false);
 
     // Recompute which section the overlay backstop should mirror. Runs on every scroll frame, but
     // it's cheap — it only reads scrollTop + the cached item offsets and updates a single state value.
     const updateSticky = useCallback((): void => {
         const scroller = scrollerElRef.current;
         if (!scroller || flatIndexToGroupIndex.length === 0) return;
-        const scrollTop = scroller.scrollTop;
+        // The items' offsets don't count the list's header.
+        const listHeaderHeight = scroller.querySelector<HTMLElement>(`[${LIST_HEADER_ATTRIBUTE}]`)?.offsetHeight ?? 0;
+        const scrollTop = scroller.scrollTop - listHeaderHeight;
+        setListHeaderShown(scrollTop < 0);
         const rendered = renderedItemsRef.current;
 
         // Find the top-most rendered item: the greatest measured offset that's still at or above the
@@ -388,10 +403,15 @@ export function GroupedVirtualizedList<Header, Item, Context>(
             ? renderStickyHeader(stickyGroupIndex, groups[stickyGroupIndex].header, virtuosoProps.context)
             : null;
 
-    return (
+    const list = (
         <div className={styles.stickyRoot}>
             {stickyHeader != null && (
-                <div className={styles.stickyHeader} ref={overlayRef} onWheel={handleOverlayWheel}>
+                <div
+                    className={styles.stickyHeader}
+                    style={isListHeaderShown ? { visibility: "hidden" } : undefined}
+                    ref={overlayRef}
+                    onWheel={handleOverlayWheel}
+                >
                     {stickyHeader}
                 </div>
             )}
@@ -403,12 +423,7 @@ export function GroupedVirtualizedList<Header, Item, Context>(
                 itemContent={itemContent}
                 data={flatEntries}
                 {...virtuosoProps}
-                components={
-                    { Item: StickyRowItem } as Components<
-                        NavigationEntry<Header, Item>,
-                        VirtualizedListContext<Context>
-                    >
-                }
+                components={listHeader !== undefined ? COMPONENTS_WITH_HEADER : COMPONENTS}
                 scrollerRef={handleScrollerRef}
                 itemsRendered={handleItemsRendered}
                 // Keep the overlay backstop's section current as you scroll. The cover/reveal
@@ -418,4 +433,6 @@ export function GroupedVirtualizedList<Header, Item, Context>(
             />
         </div>
     );
+    if (listHeader === undefined) return list;
+    return <ListHeaderContext.Provider value={listHeader}>{list}</ListHeaderContext.Provider>;
 }

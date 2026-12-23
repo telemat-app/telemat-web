@@ -36,6 +36,7 @@ import {
 } from ".";
 import DMRoomMap from "../../../src/utils/DMRoomMap";
 import defaultDispatcher, { MatrixDispatcher } from "../../../src/dispatcher/dispatcher";
+import { SpaceNotificationState } from "../notifications/SpaceNotificationState";
 import SettingsStore from "../../../src/settings/SettingsStore";
 import { SettingLevel } from "../../settings/SettingLevel";
 import { Action } from "../../dispatcher/actions";
@@ -1451,6 +1452,17 @@ describe("SpaceStore", () => {
     });
 
     describe("notification states", () => {
+        it("counts all the chats in Home when it shows them all", async () => {
+            [fav1, dm1].forEach(mkRoom);
+            const setRooms = vi.spyOn(SpaceNotificationState.prototype, "setRooms");
+            await SettingsStore.setValue("Spaces.allRoomsInHome", null, SettingLevel.DEVICE, true);
+            await run();
+            const home = store.getNotificationState(MetaSpace.Home);
+            const counted = setRooms.mock.calls.filter((_, i) => setRooms.mock.contexts[i] === home).pop()?.[0];
+            expect(counted?.map((r) => r.roomId)).toEqual(expect.arrayContaining([fav1, dm1]));
+            setRooms.mockRestore();
+        });
+
         it("destroys the notification states it handed out when the store is destroyed", async () => {
             const store = new SpaceStore(defaultDispatcher, sdkContext);
             await setupAsyncStoreWithClient(store, client);

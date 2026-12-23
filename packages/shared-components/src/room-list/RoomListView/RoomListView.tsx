@@ -123,21 +123,35 @@ export interface RoomListViewProps {
     renderAvatar: (room: Room) => ReactNode;
     /** Optional callback for keyboard events on the room list */
     onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+    /** Telemat: content above the first chat, which scrolls with the list */
+    listHeader?: ReactNode;
 }
 
 /**
  * Room list view component that manages filters, loading states, empty states, and the room list.
  */
-export const RoomListView: React.FC<RoomListViewProps> = ({ vm, renderAvatar, onKeyDown }): JSX.Element => {
+export const RoomListView: React.FC<RoomListViewProps> = ({ vm, renderAvatar, onKeyDown, listHeader }): JSX.Element => {
     const snapshot = useViewModel(vm);
     let listBody: ReactNode;
 
     if (snapshot.isLoadingRooms) {
         listBody = <RoomListLoadingSkeleton />;
     } else if (snapshot.isRoomListEmpty) {
-        listBody = <RoomListEmptyStateView vm={vm} />;
+        listBody = (
+            <>
+                {listHeader}
+                <RoomListEmptyStateView vm={vm} />
+            </>
+        );
     } else {
-        listBody = <VirtualizedRoomListView vm={vm} renderAvatar={renderAvatar} onKeyDown={onKeyDown} />;
+        listBody = (
+            <VirtualizedRoomListView
+                vm={vm}
+                renderAvatar={renderAvatar}
+                onKeyDown={onKeyDown}
+                listHeader={listHeader}
+            />
+        );
     }
 
     return (

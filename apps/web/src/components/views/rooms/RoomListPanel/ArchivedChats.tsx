@@ -10,7 +10,10 @@ import { type Room } from "matrix-js-sdk/src/matrix";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { LISTS_UPDATE_EVENT } from "../../../../stores/room-list-v3/RoomListStoreV3";
 import { DefaultTagID } from "../../../../stores/room-list-v3/skip-list/tag";
-import { RoomNotificationStateStore, UPDATE_STATUS_INDICATOR } from "../../../../stores/notifications/RoomNotificationStateStore";
+import {
+    RoomNotificationStateStore,
+    UPDATE_STATUS_INDICATOR,
+} from "../../../../stores/notifications/RoomNotificationStateStore";
 import { UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 
 interface ArchivedChatsProps {
@@ -27,7 +30,7 @@ interface Archived {
 }
 
 /**
- * Telemat's "Archived chats" row above the room list, like Telegram's and WhatsApp's: the archived chats of the
+ * Telemat's "Archived chats" row, the first of the room list, like Telegram's and WhatsApp's: the archived chats of the
  * selected space, with how many have unread messages; once opened, a row to go back.
  */
 export function ArchivedChats({ showArchived, onShowArchived }: ArchivedChatsProps): JSX.Element | null {

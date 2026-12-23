@@ -27,6 +27,7 @@ import SettingsTab from "../SettingsTab";
 import LoginWithQRSection from "../../devices/LoginWithQRSection";
 import { Mode } from "../../../auth/LoginWithQR-types";
 import { useAsyncMemo } from "../../../../../hooks/useAsyncMemo";
+import ErrorDialog from "../../../dialogs/ErrorDialog";
 import QuestionDialog from "../../../dialogs/QuestionDialog";
 import { type FilterVariation } from "../../devices/filter";
 import { OtherSessionsSectionHeading } from "../../devices/OtherSessionsSectionHeading";
@@ -34,6 +35,7 @@ import { SettingsSection } from "../../shared/SettingsSection";
 import { getManageDeviceUrl } from "../../../../../utils/oauth/urls.ts";
 import { SDKContext } from "../../../../../contexts/SDKContext";
 import Spinner from "../../../elements/Spinner";
+import { canLogOutDevices, logOutDevices } from "../../../../../telemat/deviceLogout";
 
 // We import `LoginWithQR` asynchronously to avoid importing the entire Rust Crypto WASM into the main bundle.
 const LoginWithQR = lazy(() => import("../../../auth/LoginWithQR"));
@@ -63,6 +65,7 @@ const useSignOut = (
     onSignoutResolvedCallback: () => Promise<void>,
     accountManagementEndpoint?: string,
     accountManagementActionsSupported?: string[],
+    removesOnServer?: boolean,
 ): {
     onSignOutCurrentDevice: () => void;
     onSignOutOtherDevices: (deviceIds: ExtendedDevice["device_id"][]) => Promise<void>;
@@ -101,7 +104,21 @@ const useSignOut = (
         try {
             setSigningOutDeviceIds((signingOutDeviceIds) => [...signingOutDeviceIds, ...deviceIds]);
 
-            if (accountManagementEndpoint) {
+            if (removesOnServer) {
+                // Telemat: right here, not on the account page of the server.
+                try {
+                    await logOutDevices(matrixClient, deviceIds);
+                } catch (error) {
+                    Modal.createDialog(ErrorDialog, {
+                        title: "Couldn't remove the device",
+                        description: error instanceof Error ? error.message : undefined,
+                    });
+                    throw error;
+                } finally {
+                    // Some may be gone also when it failed.
+                    await onSignoutResolvedCallback();
+                }
+            } else if (accountManagementEndpoint) {
                 const [deviceId] = deviceIds;
                 const url = getManageDeviceUrl(accountManagementEndpoint, accountManagementActionsSupported, deviceId);
                 window.open(url, "_blank");
@@ -161,6 +178,10 @@ const SessionManagerTab: React.FC<{
      */
     const accountManagement = useAsyncMemo(async () => {
         const authMetadata = await matrixClient.getAuthMetadata().catch(() => {});
+        // Telemat: where the homeserver can remove devices for the app, they're managed here like without MAS.
+        if (authMetadata?.account_management_uri && (await canLogOutDevices(matrixClient))) {
+            return { removesOnServer: true };
+        }
         return {
             endpoint: authMetadata?.account_management_uri,
             actionsSupported: authMetadata?.account_management_actions_supported,
@@ -236,6 +257,7 @@ const SessionManagerTab: React.FC<{
         onSignoutResolvedCallback,
         accountManagement?.endpoint,
         accountManagement?.actionsSupported,
+        accountManagement?.removesOnServer,
     );
 
     useEffect(
@@ -284,11 +306,6 @@ const SessionManagerTab: React.FC<{
         <SettingsTab>
             <SettingsSection>
                 <LoginWithQRSection onShowQr={onShowQrClicked} isCrossSigningReady={isCrossSigningReady} />
-                <SecurityRecommendations
-                    devices={devices}
-                    goToFilteredList={onGoToFilteredList}
-                    currentDeviceId={currentDeviceId}
-                />
                 <CurrentDeviceSection
                     device={currentDevice}
                     localNotificationSettings={localNotificationSettings.get(currentDeviceId)}
@@ -340,6 +357,12 @@ const SessionManagerTab: React.FC<{
                         />
                     </SettingsSubsection>
                 )}
+                {/* Telemat: after the devices, which the screen is for */}
+                <SecurityRecommendations
+                    devices={devices}
+                    goToFilteredList={onGoToFilteredList}
+                    currentDeviceId={currentDeviceId}
+                />
             </SettingsSection>
         </SettingsTab>
     );

@@ -58,6 +58,9 @@ import SettingsStore from "../../../../../settings/SettingsStore";
 import { getClientInformationEventType } from "../../../../../utils/device/clientInformation";
 import { SDKContext } from "../../../../../contexts/SDKContext";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
+import { canLogOutDevices, logOutDevices } from "../../../../../telemat/deviceLogout";
+
+vi.mock("../../../../../telemat/deviceLogout");
 
 vi.mock("../../../auth/LoginWithQR", () => ({
     default: () => <div data-testid="login-with-qr" />,
@@ -1182,6 +1185,7 @@ describe("<SessionManagerTab />", () => {
 
         describe("for an OIDC-aware server", () => {
             beforeEach(() => {
+                vi.mocked(canLogOutDevices).mockResolvedValue(false);
                 // just do an ugly mock here to avoid mocking initialisation
                 mockClient.getAuthMetadata.mockResolvedValue({
                     ...makeDelegatedAuthMetadata(),
@@ -1253,6 +1257,30 @@ describe("<SessionManagerTab />", () => {
                         "href",
                         `https://issuer.org/account?action=org.matrix.session_view&device_id=${alicesMobileDevice.device_id}`,
                     );
+                });
+
+                it("removes a device in the app where the homeserver can", async () => {
+                    vi.mocked(canLogOutDevices).mockResolvedValue(true);
+                    vi.mocked(logOutDevices).mockResolvedValue();
+                    mockClient.getDevices.mockResolvedValue({
+                        devices: [alicesDevice, alicesMobileDevice, alicesOlderMobileDevice],
+                    });
+
+                    const { getByTestId } = render(getComponent());
+
+                    await act(async () => {
+                        await flushPromises();
+                    });
+                    mockClient.getDevices.mockResolvedValue({ devices: [alicesDevice, alicesOlderMobileDevice] });
+
+                    fireEvent.click(getByTestId(`device-remove-${alicesMobileDevice.device_id}`));
+                    await confirmSignout(getByTestId);
+                    await act(async () => {
+                        await flushPromises();
+                    });
+
+                    expect(logOutDevices).toHaveBeenCalledWith(mockClient, [alicesMobileDevice.device_id]);
+                    expect(screen.queryByTestId(`device-tile-${alicesMobileDevice.device_id}`)).not.toBeInTheDocument();
                 });
 
                 it("does not allow removing multiple devices at once", async () => {

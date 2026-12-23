@@ -68,7 +68,17 @@ export interface VirtualizedRoomListViewProps {
      * Optional callback for keyboard key down events
      */
     onKeyDown?: (e: React.KeyboardEvent<HTMLDivElement>) => void;
+
+    /**
+     * Telemat: content above the first chat, which scrolls with the list.
+     */
+    listHeader?: ReactNode;
 }
+
+/** The first chats, which are in view with the list's header too: for them the list stays at its very top. */
+const ENTRIES_BELOW_LIST_HEADER = 5;
+/** Further up than any header is high. */
+const ABOVE_LIST_HEADER = -10000;
 
 /** Height of a single room list item in pixels (44px item + 8px padding bottom) */
 const ROOM_LIST_ITEM_HEIGHT = 52;
@@ -142,7 +152,12 @@ export function getScrollTargetEntryIndex(sections: { roomIds: string[] }[], roo
  * <VirtualizedRoomListView vm={roomListViewModel} renderAvatar={(room) => <Avatar room={room} />} />
  * ```
  */
-export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: VirtualizedRoomListViewProps): JSX.Element {
+export function VirtualizedRoomListView({
+    vm,
+    renderAvatar,
+    onKeyDown,
+    listHeader,
+}: VirtualizedRoomListViewProps): JSX.Element {
     const { translate: _t } = useI18n();
     const snapshot = useViewModel(vm);
     const { roomListState, sections, isFlatList } = snapshot;
@@ -512,6 +527,9 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
         return isFlatList ? activeRoomIndex : getScrollTargetEntryIndex(sections, activeRoomIndex);
     }, [activeRoomIndex, isFlatList, sections]);
 
+    // Telemat: an entry scrolled to the top hides the list's header.
+    const isListTop = listHeader !== undefined && (activeEntryIndex ?? 0) < ENTRIES_BELOW_LIST_HEADER;
+
     /**
      * Determine if we should scroll the active index into view
      * This happens when the space or filters change
@@ -529,6 +547,12 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
             lastFilterKeys.current = filterKeys;
             lastSpaceId.current = spaceId;
 
+            if (shouldScrollIndexIntoView && isListTop) {
+                return {
+                    index: 0,
+                    calculateViewLocation: () => ({ index: 0, align: "start", offset: ABOVE_LIST_HEADER }),
+                };
+            }
             if (shouldScrollIndexIntoView) {
                 return {
                     align: "start",
@@ -538,7 +562,7 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
             }
             return false;
         },
-        [activeEntryIndex],
+        [activeEntryIndex, isListTop],
     );
 
     // Imperatively scroll to a newly created section header.
@@ -581,7 +605,7 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
         scrollIntoViewOnChange,
         // If fixedItemHeight is not set and initialTopMostItemIndex=undefined, virtuoso crashes
         // If we don't set it, it works
-        ...(activeEntryIndex !== undefined ? { initialTopMostItemIndex: activeEntryIndex } : {}),
+        ...(activeEntryIndex !== undefined && !isListTop ? { initialTopMostItemIndex: activeEntryIndex } : {}),
         ["data-testid"]: "room-list",
         ["aria-label"]: _t("room_list|list_title"),
         getItemKey,
@@ -591,6 +615,7 @@ export function VirtualizedRoomListView({ vm, renderAvatar, onKeyDown }: Virtual
         onKeyDown,
         increaseViewportBy,
         className: styles.roomList,
+        ...(listHeader !== undefined ? { listHeader } : {}),
     };
 
     if (isFlatList) {

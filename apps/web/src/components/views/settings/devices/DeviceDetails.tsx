@@ -195,7 +195,8 @@ const DeviceDetails: React.FC<Props> = ({
                         data-testid="device-detail-sign-out-cta"
                     >
                         <span className="mx_DeviceDetails_signOutButtonContent">
-                            {_t("settings|sessions|sign_out")}
+                            {/* Telemat: "device", like everywhere else on the screen */}
+                            {_t("action|sign_out")}
                             {isSigningOut && <Spinner size={16} />}
                         </span>
                     </AccessibleButton>
