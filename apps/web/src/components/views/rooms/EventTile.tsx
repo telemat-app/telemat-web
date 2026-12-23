@@ -45,6 +45,7 @@ import { Layout } from "../../../settings/enums/Layout";
 import SettingsStore from "../../../settings/SettingsStore";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import RoomAvatar from "../avatars/RoomAvatar";
+import { isOwnSender } from "../../../telemat/ownAccounts";
 import { isPhone } from "../../../telemat/phone";
 import MessageContextMenu from "../context_menus/MessageContextMenu";
 import { aboveRightOf } from "../../structures/ContextMenu";
@@ -863,7 +864,7 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         const hasReactionsRow = !isRedacted;
         const threadState = this.threadState;
         // Use `getSender()` because searched events might not have a proper `sender`.
-        const isOwnEvent = this.props.mxEvent?.getSender() === MatrixClientPeg.safeGet().getUserId();
+        const isOwnEvent = isOwnSender(MatrixClientPeg.safeGet(), this.props.mxEvent?.getSender());
 
         return {
             hasPinnedMessageBadge,

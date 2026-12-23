@@ -67,6 +67,7 @@ import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
 import { fitAboveKeyboard, isPhone, sendLongPressOnIos, watchPhone } from "../../telemat/phone";
 import { closeWithPhoneBack } from "../../telemat/phoneBack";
+import { swipeBetweenTabs } from "../../telemat/swipeTabs";
 import AccessibleButton from "../views/elements/AccessibleButton";
 
 // We need to fetch each pinned message individually (if we don't already have it)
@@ -158,7 +159,7 @@ class LoggedInView extends React.Component<IProps, IState> {
     private undoPhoneInput: (() => void)[] = [];
 
     public componentDidMount(): void {
-        this.undoPhoneInput = [fitAboveKeyboard(), sendLongPressOnIos(), closeWithPhoneBack()];
+        this.undoPhoneInput = [fitAboveKeyboard(), sendLongPressOnIos(), closeWithPhoneBack(), swipeBetweenTabs()];
         this.unwatchPhone = watchPhone(() => this.setState({ isPhone: isPhone() }));
         document.addEventListener("keydown", this.onNativeKeyDown, false);
         this.context.legacyCallHandler.addListener(LegacyCallHandlerEvent.CallState, this.onCallState);

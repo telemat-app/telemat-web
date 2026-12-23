@@ -17,6 +17,7 @@ import {
     bridgedMediaFailure,
 } from "../../../telemat/bridgeNotices";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
+import { isOwnSender } from "../../../telemat/ownAccounts";
 
 /**
  * Notices, e.g. from a bridge (Telemat): calls bridged from Telegram and WhatsApp show as calls, media a bridge
@@ -27,7 +28,7 @@ export function TelematNoticeBody(props: Readonly<IBodyProps>): JSX.Element {
     const content = props.mxEvent.getContent();
     const call = bridgedCall(content);
     if (call) {
-        const isOutgoing = props.mxEvent.getSender() === MatrixClientPeg.safeGet().getUserId();
+        const isOutgoing = isOwnSender(MatrixClientPeg.safeGet(), props.mxEvent.getSender());
         return <BridgedCallView call={call} isOutgoing={isOutgoing} />;
     }
     const failure = bridgedMediaFailure(content);

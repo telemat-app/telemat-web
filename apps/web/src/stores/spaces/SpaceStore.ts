@@ -26,6 +26,7 @@ import { AsyncStoreWithClient } from "../AsyncStoreWithClient";
 import { type MatrixDispatcher } from "../../dispatcher/dispatcher.ts";
 import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { isPhone } from "../../telemat/phone";
 import { isBridgeBotRoom } from "../../telemat/bots";
 import { accountGroups } from "../../telemat/accounts";
 import { DefaultTagID } from "../room-list-v3/skip-list/tag";
@@ -245,7 +246,13 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
             // if the space being selected is an invite then always view that invite
             // else if the last viewed room in this space is joined then view that
             // else view space home or home depending on what is being clicked on
-            if (
+            if (isPhone() && cliSpace?.getMyMembership() !== KnownMembership.Invite) {
+                // Telemat: a tab above the chat list, which stays: a chat would cover it.
+                this.dispatcher.dispatch<ViewHomePagePayload>({
+                    action: Action.ViewHomePage,
+                    context_switch: true,
+                });
+            } else if (
                 roomId &&
                 cliSpace?.getMyMembership() !== KnownMembership.Invite &&
                 this.matrixClient.getRoom(roomId)?.getMyMembership() === KnownMembership.Join &&
@@ -1100,7 +1107,6 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
             this.emit(MetaSpace.Home);
         }
-
     }
 
     private onAccountData = (ev: MatrixEvent, prevEv?: MatrixEvent): void => {

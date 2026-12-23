@@ -207,6 +207,14 @@ Please see LICENSE files in the repository root for full details.
         max-width: none;
         min-width: 0;
         min-height: 0;
+        /* A sideways swipe goes to the next tab (see telemat/swipeTabs.ts). */
+        overflow-x: clip;
+        touch-action: pan-y;
+    }
+
+    .mx_LeftPanel_wrapper--user {
+        flex: 1 1 100%;
+        min-width: 0;
     }
 
     /* The last chats can be scrolled above the button. */
@@ -501,6 +509,20 @@ Please see LICENSE files in the repository root for full details.
         a:hover,
         a:visited {
             margin: 0;
+        }
+    }
+
+    /* Recording a voice message: the waveform gives way, not the send button. */
+    .mx_MessageComposer_actions {
+        min-width: 0;
+    }
+
+    .mx_MessageComposer_row .mx_VoiceMessagePrimaryContainer {
+        flex: 1 1 0;
+        min-width: 0;
+
+        .mx_Waveform {
+            overflow: hidden;
         }
     }
 

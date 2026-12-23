@@ -27,6 +27,7 @@ export const NEWS: News[] = [
             "Your recent chats show within seconds; the rest load in the background.",
             "Record round video messages: More options → Video message. On phones, voice messages have a button too.",
             "Search looks in the messenger or community you have open first. Remove its label to search everywhere.",
+            "On phones, swipe the chat list sideways to go to the next tab.",
             "Locations show on a map.",
             "The call button opens the chat in Signal, Instagram and Messenger too.",
             "My QR code, in the menu under your picture, for others to add you.",
