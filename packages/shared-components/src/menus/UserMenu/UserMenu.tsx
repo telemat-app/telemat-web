@@ -10,6 +10,7 @@ import { Avatar, Button, Link, Menu, MenuItem, Separator, Text } from "@vector-i
 import {
     ChatProblemIcon,
     DevicesIcon,
+    DownloadIcon,
     HomeIcon,
     LockIcon,
     SettingsIcon,
@@ -86,6 +87,8 @@ export interface UserMenuViewSnapshot {
         inviteToServer?: boolean;
         /** Telemat: the user's QR code and link, for others to start a chat with them. */
         shareContact?: boolean;
+        /** Telemat: adds it to the home screen, as an app. */
+        install?: boolean;
         openSettings: boolean;
     }>;
 }
@@ -139,6 +142,10 @@ export declare interface UserMenuViewActions {
      * Telemat: called to show the user's QR code and link.
      */
     shareContact?: () => void;
+    /**
+     * Telemat: called to add it to the home screen, as an app.
+     */
+    install?: () => void;
     /**
      * Called to open the settings dialog.
      */
@@ -293,6 +300,9 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                     )}
                     {actions.inviteToServer && vm.inviteToServer && (
                         <MenuItem Icon={UserAddIcon} label="Invite to Telemat" onSelect={vm.inviteToServer} />
+                    )}
+                    {actions.install && vm.install && (
+                        <MenuItem Icon={DownloadIcon} label="Install Telemat" onSelect={vm.install} />
                     )}
                     {actions.openFeedback && (
                         <MenuItem

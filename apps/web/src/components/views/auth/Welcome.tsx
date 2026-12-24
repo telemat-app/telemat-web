@@ -16,6 +16,7 @@ import { UIFeature } from "../../../settings/UIFeature";
 import LanguageSelector from "./LanguageSelector";
 import EmbeddedPage from "../../structures/EmbeddedPage";
 import { MATRIX_LOGO_HTML } from "../../structures/static-page-vars";
+import { TelematInstallButton } from "../../structures/TelematInstall";
 import DefaultWelcome from "./DefaultWelcome.tsx";
 import { type ValidatedServerConfig } from "../../../utils/ValidatedServerConfig.ts";
 
@@ -52,6 +53,8 @@ export default class Welcome extends React.PureComponent<Props> {
                         })}
                     >
                         {body}
+                        {/* Telemat: like an app, from the home screen */}
+                        <TelematInstallButton />
                         <LanguageSelector />
                     </div>
                 </Glass>

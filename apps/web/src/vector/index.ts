@@ -12,6 +12,7 @@ Please see LICENSE files in the repository root for full details.
 
 // Telemat: first, so that everything uses the tab's own storage.
 import "../utils/TabStorage";
+import { watchInstall } from "../telemat/install";
 import { logger } from "matrix-js-sdk/src/logger";
 import { shouldPolyfill as shouldPolyFillIntlSegmenter } from "@formatjs/intl-segmenter/should-polyfill.js";
 
@@ -24,6 +25,9 @@ import "./modernizr.cjs";
 // separate webpack entry points; see the themes in webpack.config.ts.
 import "../../res/css/_index.pcss";
 import "katex/dist/katex.css";
+
+// Telemat: the browser offers it once, maybe before the app has loaded.
+watchInstall();
 
 async function settled(...promises: Array<Promise<any>>): Promise<void> {
     for (const prom of promises) {
@@ -135,7 +139,7 @@ async function start(): Promise<void> {
 
         const parsedUrl = parseAppUrl(window.location);
 
-        // Telemat: lets the welcome page show iPhones how to add Telemat to the home screen, and not the Android app.
+        // Telemat: keeps the Android app off the welcome page on iPhones.
         const isIosDevice =
             /iPad|iPhone|iPod/.test(navigator.userAgent) ||
             (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);

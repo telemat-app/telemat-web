@@ -25,6 +25,7 @@ export const NEWS: News[] = [
         date: "2026-12-24",
         items: [
             "A bar above the chats tells when a new version is ready: Update reloads Telemat, with your screen kept until it's done.",
+            "Install Telemat, in the menu under your picture, adds it to the home screen as an app.",
             "A button takes you back to the top of the chat list.",
             "In the filters, a messenger's communities are behind Communities; archived ones are only in Archived chats.",
             "Archived chats only offers the messengers, accounts and communities that have some, and stays open when you reload.",

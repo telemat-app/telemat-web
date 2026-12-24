@@ -18,6 +18,8 @@ import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbac
 import TelematInviteDialog from "../../components/views/dialogs/TelematInviteDialog";
 import { ShareDialog } from "../../components/views/dialogs/ShareDialog";
 import { makeUserPermalink } from "../../utils/permalinks/Permalinks";
+import { installWay, subscribeToInstall } from "../../telemat/install";
+import { install } from "../../telemat/showInstall";
 import { canInviteToServer } from "../../telemat/serverInvites";
 import { getHomePageUrl } from "../../utils/pages";
 import SdkConfig from "../../SdkConfig";
@@ -39,6 +41,7 @@ export class UserMenuViewModel
     implements UserMenuViewActions
 {
     public readonly setStatusVm: SetStatusViewModel;
+    private readonly unsubscribeFromInstall: () => void;
     private static computeSnapshot(
         client: MatrixClient,
         ownProfileStore: OwnProfileStore,
@@ -77,6 +80,8 @@ export class UserMenuViewModel
                 // Telemat: bug reports and ideas go to the homeserver's admins.
                 openFeedback: true,
                 shareContact: isAuthenticated,
+                // Telemat: where the browser can add it to the home screen, and it isn't there yet.
+                install: installWay() !== null,
                 openSettings: true,
             },
         };
@@ -92,6 +97,9 @@ export class UserMenuViewModel
         this.setStatusVm = new UserMenuSetStatusViewModel({ client, ownProfileStore: props.ownProfileStore });
         props.ownProfileStore.on(UPDATE_EVENT, this.recalculateProfile);
         if (!client.isGuest()) void this.offerInvites();
+        this.unsubscribeFromInstall = subscribeToInstall(() =>
+            this.snapshot.merge({ actions: { ...this.snapshot.current.actions, install: installWay() !== null } }),
+        );
     }
 
     /** Telemat: the server's admins can invite people to it. */
@@ -101,6 +109,7 @@ export class UserMenuViewModel
     }
 
     public dispose(): void {
+        this.unsubscribeFromInstall();
         this.props.ownProfileStore.off(UPDATE_EVENT, this.recalculateProfile);
         this.setStatusVm.dispose();
         super.dispose();
@@ -168,6 +177,12 @@ export class UserMenuViewModel
             target: new URL(makeUserPermalink(this.client.getSafeUserId())),
             customTitle: "My QR code",
         });
+    };
+
+    /** Telemat: adds it to the home screen, as an app. */
+    public readonly install = (): void => {
+        this.setOpen(false);
+        install();
     };
 
     public readonly inviteToServer = (): void => {
