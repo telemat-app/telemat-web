@@ -4,9 +4,16 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { EventType, type Room } from "matrix-js-sdk/src/matrix";
+import { EventType, type MatrixEvent, RelationType, type Room } from "matrix-js-sdk/src/matrix";
 
 import { isOwnSender } from "./ownAccounts";
+
+/** Whether it's a message to read, not a reaction, an edit or what's left of a deleted message. */
+function isMessage(event: MatrixEvent): boolean {
+    const type = event.getType();
+    if (type === EventType.Reaction || type === EventType.RoomRedaction) return false;
+    return !event.isRedacted() && !event.isRelation(RelationType.Replace);
+}
 
 /**
  * The server's count of a chat's unread messages, without those the user must have seen: the ones before their own last
@@ -27,6 +34,8 @@ export function capUnreadCount(room: Room, count: number): number {
         // Those who joined, a new name etc.; what the user did to the chat isn't an answer to its messages either.
         if (event.isState()) continue;
         if (isOwnSender(room.client, event.getSender())) return others;
+        // The server may have counted a message deleted since.
+        if (!isMessage(event)) continue;
         others++;
         if (others >= count) return count;
     }
