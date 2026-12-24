@@ -134,7 +134,7 @@ function persistFilter(filterKey: FilterEnum | undefined): void {
  * The filters of the room list: the primary filter, and archived chats (Telemat), which only show when
  * asked for, like WhatsApp's archive.
  */
-function filterKeysFor(activeFilter: FilterEnum | undefined, showArchived: boolean): FilterKey[] {
+export function filterKeysFor(activeFilter: FilterEnum | undefined, showArchived: boolean): FilterKey[] {
     const keys: FilterKey[] = [];
     if (activeFilter !== undefined) keys.push(activeFilter);
     keys.push(showArchived ? FilterEnum.LowPriorityFilter : NOT_ARCHIVED_FILTER);
@@ -260,7 +260,7 @@ export class RoomListViewModel
         // Get initial rooms, with the communities among them (Telemat)
         const communities = new Communities(props.spaceStore);
         const roomsResult = communities.apply(
-            props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, false)),
+            props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, chatFilters.showArchived)),
             chatFilters.communityId,
         );
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
@@ -468,18 +468,19 @@ export class RoomListViewModel
     }
 
     /** Whether the archived chats are shown instead of the others (Telemat). */
-    public showArchived = false;
-
-    /** Shows the archived chats, or the others again (Telemat). */
-    public setShowArchived = (showArchived: boolean): void => {
-        this.showArchived = showArchived;
-        this.refilter();
-    };
+    private showArchived = chatFilters.showArchived;
 
     private readonly onChatFiltersUpdate = (): void => {
-        if (chatFilters.filter === this.activeFilter && chatFilters.communityId === this.communityId) return;
+        if (
+            chatFilters.filter === this.activeFilter &&
+            chatFilters.communityId === this.communityId &&
+            chatFilters.showArchived === this.showArchived
+        ) {
+            return;
+        }
         this.activeFilter = chatFilters.filter;
         this.communityId = chatFilters.communityId;
+        this.showArchived = chatFilters.showArchived;
         this.refilter();
     };
 

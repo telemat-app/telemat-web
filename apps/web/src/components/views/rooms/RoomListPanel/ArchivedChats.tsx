@@ -9,18 +9,17 @@ import { type Room } from "matrix-js-sdk/src/matrix";
 
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { LISTS_UPDATE_EVENT } from "../../../../stores/room-list-v3/RoomListStoreV3";
-import { DefaultTagID } from "../../../../stores/room-list-v3/skip-list/tag";
 import {
     RoomNotificationStateStore,
     UPDATE_STATUS_INDICATOR,
 } from "../../../../stores/notifications/RoomNotificationStateStore";
 import { UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
-
-interface ArchivedChatsProps {
-    /** Whether the archived chats are shown. */
-    showArchived: boolean;
-    onShowArchived: (show: boolean) => void;
-}
+import { UPDATE_EVENT } from "../../../../stores/AsyncStore";
+import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { filterKeysFor } from "../../../../viewmodels/room-list/RoomListViewModel";
+import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chatFilters";
+import { useShowArchived } from "../../../../telemat/offered";
+import { usePhoneBack } from "../../../../telemat/phoneBack";
 
 interface Archived {
     count: number;
@@ -30,23 +29,42 @@ interface Archived {
 }
 
 /**
- * Telemat's "Archived chats" row, the first of the room list, like Telegram's and WhatsApp's: the archived chats of the
- * selected space, with how many have unread messages; once opened, a row to go back.
+ * Above the archived chats: what they are, and the way back to the others, which the phone's back button takes too. It
+ * doesn't scroll away with the list.
  */
-export function ArchivedChats({ showArchived, onShowArchived }: ArchivedChatsProps): JSX.Element | null {
+export function ArchiveHeader(): JSX.Element | null {
+    const { roomViewStore } = useContext(SDKContext);
+    const showArchived = useShowArchived();
+    const isListInView = useEventEmitterState(roomViewStore, UPDATE_EVENT, () => !roomViewStore.getRoomId());
+    usePhoneBack(showArchived && isListInView, () => chatFilters.setShowArchived(false));
+
+    if (!showArchived) return null;
+    return (
+        <button className="mx_TelematArchived_back" onClick={() => chatFilters.setShowArchived(false)}>
+            <span aria-hidden>←</span>
+            <span>Archived chats</span>
+        </button>
+    );
+}
+
+/**
+ * Telemat's "Archived chats" row, the first of the room list, like Telegram's and WhatsApp's: the archived chats that
+ * opening it lists, so those of the selected space which the filters let through, with how many have unread messages.
+ */
+export function ArchivedChats(): JSX.Element | null {
     const sdkContext = useContext(SDKContext);
     const roomListStore = sdkContext.roomListStore;
     const spaceStore = sdkContext.spaceStore;
+    const showArchived = useShowArchived();
     const [archived, setArchived] = useState<Archived>({ count: 0, unread: 0, rooms: [] });
 
     const recount = useCallback(() => {
-        const client = sdkContext.client;
-        if (!client) return;
         const notifications = RoomNotificationStateStore.instance;
         const rooms: { name: string; unread: boolean; ts: number }[] = [];
-        for (const room of client.getVisibleRooms()) {
-            if (room.isSpaceRoom() || !room.tags[DefaultTagID.LowPriority]) continue;
-            if (!spaceStore.isRoomInSpace(spaceStore.activeSpace, room.roomId)) continue;
+        const { sections } = roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(chatFilters.filter, true));
+        const community = chatFilters.communityId && spaceStore.getSpaceFilteredRoomIds(chatFilters.communityId);
+        for (const room of sections.flatMap((section) => section.rooms)) {
+            if (room.isSpaceRoom() || (community && !community.has(room.roomId))) continue;
             rooms.push({ name: room.name, unread: isUnread(room, notifications), ts: room.getLastActiveTimestamp() });
         }
         rooms.sort((a, b) => b.ts - a.ts);
@@ -55,31 +73,25 @@ export function ArchivedChats({ showArchived, onShowArchived }: ArchivedChatsPro
             unread: rooms.filter((r) => r.unread).length,
             rooms: rooms.slice(0, 6),
         });
-    }, [sdkContext.client, spaceStore]);
+    }, [roomListStore, spaceStore]);
 
     useEffect(() => {
         roomListStore.on(LISTS_UPDATE_EVENT, recount);
         spaceStore.on(UPDATE_SELECTED_SPACE, recount);
         RoomNotificationStateStore.instance.on(UPDATE_STATUS_INDICATOR, recount);
+        chatFilters.on(CHAT_FILTERS_UPDATE_EVENT, recount);
         recount();
         return () => {
             roomListStore.off(LISTS_UPDATE_EVENT, recount);
             spaceStore.off(UPDATE_SELECTED_SPACE, recount);
             RoomNotificationStateStore.instance.off(UPDATE_STATUS_INDICATOR, recount);
+            chatFilters.off(CHAT_FILTERS_UPDATE_EVENT, recount);
         };
     }, [roomListStore, spaceStore, recount]);
 
-    if (showArchived) {
-        return (
-            <button className="mx_TelematArchived_back" onClick={() => onShowArchived(false)}>
-                <span aria-hidden>←</span>
-                <span>Archived chats</span>
-            </button>
-        );
-    }
-    if (archived.count === 0) return null;
+    if (showArchived || archived.count === 0) return null;
     return (
-        <button className="mx_TelematArchived" onClick={() => onShowArchived(true)}>
+        <button className="mx_TelematArchived" onClick={() => chatFilters.setShowArchived(true)}>
             <span className="mx_TelematArchived_icon" aria-hidden>
                 <ArchiveIcon />
             </span>

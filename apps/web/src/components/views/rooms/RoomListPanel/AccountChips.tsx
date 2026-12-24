@@ -10,11 +10,13 @@ import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 import { BRIDGE_BY_NETWORK } from "../../../../telemat/accounts";
+import { useOffered } from "../../../../telemat/offered";
 import { getLogins, loginHandle } from "../../../../telemat/bridgeLogin";
 
 /**
  * The accounts of the selected messenger when it has several, e.g. two Instagram profiles, above the room list like
- * in Telemat for Android: all of them, or one, each with its number, the one on its chats' badges.
+ * in Telemat for Android: all of them, or one, each with its number, the one on its chats' badges. Only accounts with
+ * chats in the list are offered, and the picked one.
  */
 export function AccountChips(): JSX.Element | null {
     const spaceStore = useContext(SDKContext).spaceStore;
@@ -41,10 +43,16 @@ export function AccountChips(): JSX.Element | null {
         );
     }, [network]);
 
+    const offered = useOffered(group ?? [], (space) => spaceStore.telematAccountRoomIds(space)) ?? group;
+
     if (!group) return null;
     const leader = group[0];
     // The leader's space is "All" when it's the one picked from the space bar, and its own account from the row.
     const allSelected = activeSpace === leader && !spaceStore.telematShowsOwnAccount;
+    const isSelected = (space: string): boolean =>
+        activeSpace === space && (space !== leader || spaceStore.telematShowsOwnAccount);
+    const shown = group.filter((space) => offered?.includes(space) || isSelected(space));
+    if (allSelected && shown.length < 2) return null;
     return (
         <div className="mx_TelematAccountChips" role="tablist">
             <button
@@ -55,14 +63,17 @@ export function AccountChips(): JSX.Element | null {
             >
                 All
             </button>
-            {group.map((space, index) => {
-                const selected = activeSpace === space && (space !== leader || spaceStore.telematShowsOwnAccount);
+            {shown.map((space) => {
+                const index = group.indexOf(space);
+                const selected = isSelected(space);
                 return (
                     <button
                         key={space}
                         role="tab"
                         aria-selected={selected}
-                        className={"mx_TelematAccountChips_chip" + (selected ? " mx_TelematAccountChips_chip_selected" : "")}
+                        className={
+                            "mx_TelematAccountChips_chip" + (selected ? " mx_TelematAccountChips_chip_selected" : "")
+                        }
                         onClick={() => spaceStore.telematPickAccount(space, space === leader)}
                     >
                         <span className="mx_TelematAccountChips_number">{index + 1}</span>

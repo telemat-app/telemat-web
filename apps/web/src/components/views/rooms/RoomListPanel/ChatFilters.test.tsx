@@ -33,16 +33,26 @@ describe("ChatFilters", () => {
                 tags: id === "!Old Camp chat" ? { "m.lowpriority": {} } : {},
             }),
         };
+        chatFilters.setShowArchived(showArchived);
         render(
-            <SDKContext.Provider value={{ spaceStore, client, roomListStore: new EventEmitter() } as any}>
-                <ChatFilters showArchived={showArchived} />
+            <SDKContext.Provider
+                value={
+                    {
+                        spaceStore,
+                        client,
+                        roomListStore: Object.assign(new EventEmitter(), { isLoadingRooms: false }),
+                    } as any
+                }
+            >
+                <ChatFilters />
             </SDKContext.Provider>,
         );
     }
     beforeEach(() => chatFilters.toggleOpen());
     afterEach(() =>
         act(() => {
-            chatFilters.clearCommunity();
+            chatFilters.clear();
+            chatFilters.setShowArchived(false);
             chatFilters.toggleOpen();
         }),
     );

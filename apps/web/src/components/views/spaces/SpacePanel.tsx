@@ -79,6 +79,7 @@ import { UserMenuViewModel } from "../../../viewmodels/menus/UserMenuViewModel.t
 import { SDKContext } from "../../../contexts/SDKContext.ts";
 import { OwnProfileStore } from "../../../stores/OwnProfileStore.ts";
 import { useIsPhone } from "../../../telemat/phone";
+import { useOffered, useShowArchived } from "../../../telemat/offered";
 import { MessengerIcon } from "../../../telemat/MessengerIcon";
 import { PhoneChatListHeader } from "../rooms/RoomListPanel/ChatListHeader";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass.ts";
@@ -324,6 +325,14 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
             const group = sdkContext.spaceStore.telematGroupOf(s.roomId);
             return !group || group[0] === s.roomId;
         });
+        // Telemat: in the archive, only those with archived chats, and the open one; All, Matrix and Bots always stay.
+        const showArchived = useShowArchived();
+        const offeredSpaces = useOffered(
+            shownSpaces.map((s) => s.roomId),
+            (id) => sdkContext.spaceStore.getSpaceFilteredRoomIds(id),
+        );
+        const isOffered = (s: Room): boolean =>
+            !showArchived || !offeredSpaces || offeredSpaces.includes(s.roomId) || activeSpaces.includes(s.roomId);
 
         const moduleSpaceItems = useModuleSpacePanelItems(ModuleApi.instance.extras);
 
@@ -338,7 +347,7 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
             <IndicatorScrollbar
                 {...props}
                 wrappedRef={innerRef}
-                className="mx_SpaceTreeLevel"
+                className={classNames("mx_SpaceTreeLevel", { mx_TelematSpaces_archive: showArchived })}
                 style={
                     isDraggingOver
                         ? {
@@ -351,7 +360,7 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
                 aria-label={_t("common|spaces")}
             >
                 {metaSpacesSection}
-                {invites.map((s) => (
+                {(showArchived ? [] : invites).map((s) => (
                     <SpaceItem
                         key={s.roomId}
                         space={s}
@@ -360,8 +369,8 @@ const InnerSpacePanel = React.memo<IInnerSpacePanelProps>(
                         onExpand={() => setPanelCollapsed(false)}
                     />
                 ))}
-                {shownSpaces.map((s, i) => (
-                    <Draggable key={s.roomId} draggableId={s.roomId} index={i}>
+                {shownSpaces.filter(isOffered).map((s, i) => (
+                    <Draggable key={s.roomId} draggableId={s.roomId} index={i} isDragDisabled={showArchived}>
                         {(provided, snapshot) => (
                             <SpaceItem
                                 {...provided.draggableProps}

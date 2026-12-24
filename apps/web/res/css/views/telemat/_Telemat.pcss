@@ -94,6 +94,22 @@ Please see LICENSE files in the repository root for full details.
     background: var(--cpd-color-bg-action-tertiary-hovered);
 }
 
+/* The tabs count the unread chats outside the archive. */
+.mx_SpacePanel .mx_TelematSpaces_archive .mx_SpacePanel_badgeContainer {
+    display: none;
+}
+
+.mx_TelematEmptyList {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: 33% var(--cpd-space-6x) 0;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-lg-semibold);
+    text-align: center;
+}
+
 /* Notices, e.g. from a bridge: outlined and grey, so they don't read as something someone wrote. */
 .mx_EventTile .mx_MNoticeBody {
     display: inline-block;

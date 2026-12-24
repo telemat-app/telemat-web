@@ -27,6 +27,7 @@ export const NEWS: News[] = [
             "A bar above the chats tells when a new version is ready: Update reloads Telemat, with your screen kept until it's done.",
             "A button takes you back to the top of the chat list.",
             "In the filters, a messenger's communities are behind Communities; archived ones are only in Archived chats.",
+            "Archived chats only offers the messengers, accounts and communities that have some, and stays open when you reload.",
             "Voice and video messages start recording once you've allowed the microphone or camera.",
         ],
     },

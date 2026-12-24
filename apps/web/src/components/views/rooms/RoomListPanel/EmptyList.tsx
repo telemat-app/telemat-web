@@ -1,0 +1,53 @@
+/*
+Copyright 2026 Vsevolod Hulchuk.
+SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
+Please see LICENSE files in the repository root for full details.
+*/
+
+import React, { type JSX, useContext } from "react";
+import { Button } from "@vector-im/compound-web";
+
+import { SDKContext } from "../../../../contexts/SDKContext.ts";
+import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { FilterEnum } from "../../../../stores/room-list-v3/skip-list/filters";
+import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chatFilters";
+
+const NOTHING: Partial<Record<FilterEnum, string>> = {
+    [FilterEnum.UnreadFilter]: "No unread chats",
+    [FilterEnum.PeopleFilter]: "No chats with people",
+    [FilterEnum.RoomsFilter]: "No groups",
+    [FilterEnum.FavouriteFilter]: "No pinned chats",
+    [FilterEnum.MentionsFilter]: "No mentions",
+};
+
+/**
+ * In place of the chats when the filters, or the archive, leave none: what there's none of, and the way to the others.
+ * Without either, nothing: then the list says itself how to start a chat.
+ */
+export function useEmptyList(): JSX.Element | undefined {
+    const { client } = useContext(SDKContext);
+    const { filter, communityId, showArchived } = useEventEmitterState(chatFilters, CHAT_FILTERS_UPDATE_EVENT, () => ({
+        filter: chatFilters.filter,
+        communityId: chatFilters.communityId,
+        showArchived: chatFilters.showArchived,
+    }));
+    const isFiltering = filter !== undefined || communityId !== undefined;
+    if (!isFiltering && !showArchived) return undefined;
+
+    let title = (filter && NOTHING[filter]) ?? (showArchived ? "No archived chats" : "No chats");
+    const community = communityId && client?.getRoom(communityId)?.name;
+    if (community) title += ` in ${community}`;
+    if (showArchived && filter) title += community ? "'s archive" : " in the archive";
+    return (
+        <div className="mx_TelematEmptyList" data-testid="empty-room-list">
+            <span>{title}</span>
+            <Button
+                kind="tertiary"
+
+                onClick={() => (isFiltering ? chatFilters.clear() : chatFilters.setShowArchived(false))}
+            >
+                {!isFiltering ? "Back to the chats" : showArchived ? "Show all archived chats" : "Show all chats"}
+            </Button>
+        </div>
+    );
+}

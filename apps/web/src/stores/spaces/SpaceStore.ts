@@ -503,6 +503,11 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         return undefined;
     }
 
+    /** The chats of one account of a messenger, also of the one whose space stands for all of them (Telemat). */
+    public telematAccountRoomIds(space: SpaceKey): Set<string> {
+        return this.getOwnSpaceFilteredRoomIds(space);
+    }
+
     public getSpaceFilteredRoomIds = (
         space: SpaceKey,
         includeDescendantSpaces = true,

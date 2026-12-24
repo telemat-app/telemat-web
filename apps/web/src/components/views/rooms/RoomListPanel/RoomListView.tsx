@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { useCallback, type JSX, type ReactNode, useContext, useState } from "react";
+import React, { useCallback, type JSX, type ReactNode, useContext } from "react";
 import {
     RoomListView as SharedRoomListView,
     useCreateAutoDisposedViewModel,
@@ -20,7 +20,8 @@ import { KeyBindingAction } from "../../../../accessibility/KeyboardShortcuts";
 import { Landmark, LandmarkNavigation } from "../../../../accessibility/LandmarkNavigation";
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
-import { ArchivedChats } from "./ArchivedChats";
+import { ArchivedChats, ArchiveHeader } from "./ArchivedChats";
+import { useEmptyList } from "./EmptyList";
 import { AccountChips } from "./AccountChips";
 import { ChatFilters } from "./ChatFilters";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
@@ -89,25 +90,19 @@ export function RoomListView(): JSX.Element {
         }
     }, []);
 
-    // Telemat: the "Archived chats" row, the first of the list, which scrolls with it.
-    const [showArchived, setShowArchived] = useState(vm.showArchived);
-    const onShowArchived = useCallback(
-        (show: boolean) => {
-            setShowArchived(show);
-            vm.setShowArchived(show);
-        },
-        [vm],
-    );
+    const emptyList = useEmptyList();
 
     return (
         <>
-            <ChatFilters showArchived={showArchived} />
+            <ArchiveHeader />
+            <ChatFilters />
             <AccountChips />
             <SharedRoomListView
                 vm={vm}
                 renderAvatar={renderAvatar}
                 onKeyDown={onKeyDown}
-                listHeader={<ArchivedChats showArchived={showArchived} onShowArchived={onShowArchived} />}
+                listHeader={<ArchivedChats />}
+                emptyList={emptyList}
             />
         </>
     );

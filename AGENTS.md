@@ -4,6 +4,11 @@ Instructions for AI coding agents working in this repository. Humans should read
 [CONTRIBUTING.md](./CONTRIBUTING.md) and [code_style.md](./code_style.md) instead — this file summarises those and
 adds the things that are easy to get wrong here.
 
+## Telemat
+
+This is Telemat's fork. Its interface keeps to [docs/telemat-principles.md](./docs/telemat-principles.md): read it before
+changing how something is navigated, filtered, counted or waited for.
+
 ## Repository layout
 
 A pnpm + nx monorepo (`element-web-monorepo`). Workspaces are `apps/*`, `packages/*`, `modules` and `modules/*`.
