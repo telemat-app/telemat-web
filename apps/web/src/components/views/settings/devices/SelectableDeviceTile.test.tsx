@@ -52,15 +52,17 @@ describe("<SelectableDeviceTile />", () => {
         expect(onSelect).toHaveBeenCalled();
     });
 
-    it("calls onClick on device tile info click", () => {
+    it("calls onClick on device tile info click, without selecting", () => {
         const onClick = vi.fn();
-        const { getByText } = render(getComponent({ onClick }));
+        const onSelect = vi.fn();
+        const { getByText } = render(getComponent({ onClick, onSelect }));
 
         act(() => {
             fireEvent.click(getByText(device.display_name!));
         });
 
         expect(onClick).toHaveBeenCalled();
+        expect(onSelect).not.toHaveBeenCalled();
     });
 
     it("does not call onClick when clicking device tiles actions", () => {

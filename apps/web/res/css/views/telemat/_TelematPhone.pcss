@@ -328,6 +328,14 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+@media (max-width: 640px) {
+    /* Above the New chat button, centered on it. */
+    .mx_TelematScrollToTop button {
+        right: 24px;
+        bottom: calc(84px + env(safe-area-inset-bottom));
+    }
+}
+
 /* The arrow that comes down with the finger (see telemat/pullToRefresh.ts). */
 .mx_TelematPull {
     position: fixed;
@@ -1029,5 +1037,34 @@ Please see LICENSE files in the repository root for full details.
                 padding: 6px;
             }
         }
+    }
+}
+
+@media (max-width: 640px) {
+    /* A device's details take the whole width, and its checkbox is easy to hit without opening them. */
+    .mx_FilteredDeviceList_list {
+        padding: 0;
+    }
+
+    .mx_FilteredDeviceList_deviceDetails {
+        margin-left: 0;
+        padding: var(--cpd-space-4x);
+    }
+
+    .mx_SelectableDeviceTile_checkbox {
+        position: relative;
+
+        input {
+            &::after {
+                content: "";
+                position: absolute;
+                inset: -12px;
+            }
+        }
+    }
+
+    .mx_DeviceExpandDetailsButton {
+        width: 40px;
+        height: 40px;
     }
 }

@@ -12,6 +12,7 @@ import { MatrixClientPeg } from "../MatrixClientPeg";
 import PlatformPeg from "../PlatformPeg";
 import { SDKContextClass } from "../contexts/SDKContextClass.ts";
 import { CallStore } from "../stores/CallStore";
+import { preloadApp } from "./lastScreen";
 import { isPhone } from "./phone";
 
 /** The finger has to go this far down before the arrow follows it, and the arrow this far to refresh. */
@@ -75,7 +76,10 @@ async function updateApp(): Promise<void> {
     const response = await fetch("version", { cache: "no-store", signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS) });
     if (!platform || !response.ok) return;
     const newest = (await response.text()).trim().replace(/^v/, "");
-    if (newest && newest !== (await platform.getAppVersion()).replace(/^v/, "")) platform.reload();
+    if (newest && newest !== (await platform.getAppVersion()).replace(/^v/, "")) {
+        await preloadApp();
+        platform.reload();
+    }
 }
 
 async function refresh(): Promise<void> {

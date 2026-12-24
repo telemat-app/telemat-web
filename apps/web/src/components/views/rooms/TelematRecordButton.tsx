@@ -24,6 +24,7 @@ import {
     CircleRecorder,
     type CircleRecording,
     MAX_CIRCLE_MS,
+    mayAskFor,
 } from "../../../telemat/circleRecorder";
 import { CANCEL_DISTANCE, HOLD_MS, holdOutcome, LOCK_DISTANCE, tooShort } from "../../../telemat/holdToRecord";
 import { useIsPhone } from "../../../telemat/phone";
@@ -51,6 +52,8 @@ interface Take {
     /** "held" by the finger or "locked", then "send" or "cancel". */
     phase: "held" | "locked" | "send" | "cancel";
     startedAt?: number;
+    /** The browser may be asking for the camera or the microphone until it's started. */
+    mayAsk: boolean;
     recorder?: CircleRecorder;
 }
 
@@ -116,8 +119,11 @@ function RecordButton({ voice, onVideo, hidden }: Props): JSX.Element {
     };
 
     const begin = async (locked: boolean): Promise<void> => {
-        const current: Take = { kind, phase: locked ? "locked" : "held" };
+        const current: Take = { kind, phase: locked ? "locked" : "held", mayAsk: true };
         take.current = current;
+        void mayAskFor("microphone", ...(kind === "video" ? (["camera"] as const) : [])).then((mayAsk) => {
+            current.mayAsk = mayAsk;
+        });
         const isOver = (): boolean => current.phase === "send" || current.phase === "cancel";
         const row = button.current!.closest(".mx_MessageComposer_row") ?? button.current!;
         const { top, height } = row.getBoundingClientRect();
@@ -238,7 +244,10 @@ function RecordButton({ voice, onVideo, hidden }: Props): JSX.Element {
         window.clearTimeout(down.current.timer);
         down.current = undefined;
         const current = take.current;
-        if (current?.phase === "held") {
+        if (current?.phase === "held" && !current.startedAt && current.mayAsk) {
+            // The finger is needed to answer the browser: the recording starts once it's allowed, and goes on without it.
+            lock();
+        } else if (current?.phase === "held") {
             finish(ev.type === "pointerup" && !tooShort(current.startedAt, Date.now()));
         } else if (!current || current.phase !== "locked") {
             // The rest of a cancelled gesture isn't a tap.
@@ -319,7 +328,11 @@ function RecordButton({ voice, onVideo, hidden }: Props): JSX.Element {
                         )}
                         <div className="mx_TelematHoldRecorder_bar" style={bar}>
                             <span className="mx_TelematHoldRecorder_dot" />
-                            <span role="timer">{time}</span>
+                            {shown.locked && !elapsed ? (
+                                <span>Waiting for the {shown.kind === "video" ? "camera" : "microphone"}…</span>
+                            ) : (
+                                <span role="timer">{time}</span>
+                            )}
                             {shown.locked ? (
                                 <button
                                     type="button"
@@ -352,6 +365,7 @@ function RecordButton({ voice, onVideo, hidden }: Props): JSX.Element {
                                 type="button"
                                 className="mx_TelematHoldRecorder_button"
                                 aria-label={shown.locked ? "Send" : label}
+                                disabled={shown.locked && !elapsed}
                                 style={{ transform: `translate(${drag.x}px, ${drag.y}px)` }}
                                 onClick={() => shown.locked && finish(true)}
                             >

@@ -13,7 +13,8 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import BasePlatform, { UpdateCheckStatus, type UpdateStatus } from "../../BasePlatform";
 import dis from "../../dispatcher/dispatcher";
-import { hideToast as hideUpdateToast, showToast as showUpdateToast } from "../../toasts/UpdateToast";
+// Telemat: a bar above the chat list instead of a toast, which others cover.
+import { hideAppUpdate as hideUpdateToast, showAppUpdate as showUpdateToast } from "../../telemat/appUpdate";
 import { Action } from "../../dispatcher/actions";
 import { type CheckUpdatesPayload } from "../../dispatcher/payloads/CheckUpdatesPayload";
 import { _t } from "../../languageHandler";
@@ -23,8 +24,10 @@ import SdkConfig from "../../SdkConfig.ts";
 import type { ActionPayload } from "../../dispatcher/payloads.ts";
 import * as SessionLock from "../../utils/SessionLock.ts";
 import { tabDatabaseName } from "../../utils/TabStorage.ts";
+import { preloadApp } from "../../telemat/lastScreen";
 
 const POKE_RATE_MS = 10 * 60 * 1000; // 10 min
+const RETURN_POKE_RATE_MS = 60 * 1000;
 
 function getNormalizedAppVersion(version: string): string {
     // if version looks like semver with leading v, strip it (matches scripts/normalize-version.sh)
@@ -40,6 +43,7 @@ export default class WebPlatform extends BasePlatform {
     private static readonly VERSION = process.env.VERSION!; // baked in by Webpack
     private readonly registerServiceWorkerPromise: Promise<void>;
     private updateCheckInterval?: number;
+    private lastUpdateCheck = 0;
 
     public constructor() {
         super();
@@ -184,7 +188,7 @@ export default class WebPlatform extends BasePlatform {
                 console.log("Update reloaded but still on an old version, stopping");
                 // We just reloaded already and are still on the old version!
                 // Show the toast rather than reload in a loop.
-                showUpdateToast(version, newVersion);
+                showUpdateToast();
                 return;
             }
 
@@ -197,12 +201,20 @@ export default class WebPlatform extends BasePlatform {
             () => this.pollForUpdate(showUpdateToast, hideUpdateToast),
             POKE_RATE_MS,
         );
+        document.addEventListener("visibilitychange", this.onVisibilityChange);
     }
 
     public destroy(): void {
         super.destroy();
         clearInterval(this.updateCheckInterval);
+        document.removeEventListener("visibilitychange", this.onVisibilityChange);
     }
+
+    /** Telemat: phones stop the timer while the app is in the background, so it's also checked on coming back. */
+    private onVisibilityChange = (): void => {
+        if (document.hidden || Date.now() - this.lastUpdateCheck < RETURN_POKE_RATE_MS) return;
+        void this.pollForUpdate(showUpdateToast, hideUpdateToast);
+    };
 
     public async canSelfUpdate(): Promise<boolean> {
         return true;
@@ -213,6 +225,7 @@ export default class WebPlatform extends BasePlatform {
         showUpdate: (currentVersion: string, mostRecentVersion: string) => void,
         showNoUpdate?: () => void,
     ): Promise<UpdateStatus> => {
+        this.lastUpdateCheck = Date.now();
         return this.getMostRecentVersion().then(
             (mostRecentVersion) => {
                 const currentVersion = getNormalizedAppVersion(WebPlatform.VERSION);
@@ -253,7 +266,8 @@ export default class WebPlatform extends BasePlatform {
     }
 
     public installUpdate(): void {
-        window.location.reload();
+        // Telemat: the screen stays until the new version is there.
+        void preloadApp().then(() => window.location.reload());
     }
 
     public getDefaultDeviceDisplayName(): string {

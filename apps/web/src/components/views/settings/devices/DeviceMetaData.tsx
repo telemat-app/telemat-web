@@ -16,6 +16,8 @@ import { _t } from "../../../../languageHandler";
 
 interface Props {
     device: ExtendedDevice;
+    /** Telemat: without the IP address and the ID, which the device's details have. */
+    short?: boolean;
 }
 
 const MS_DAY = 24 * 60 * 60 * 1000;
@@ -52,19 +54,19 @@ const getInactiveMetadata = (device: ExtendedDevice): { id: string; value: React
 const DeviceMetaDatum: React.FC<{ value: string | React.ReactNode; id: string }> = ({ value, id }) =>
     value ? <span data-testid={`device-metadata-${id}`}>{value}</span> : null;
 
-export const DeviceMetaData: React.FC<Props> = ({ device }) => {
+export const DeviceMetaData: React.FC<Props> = ({ device, short }) => {
     const inactive = getInactiveMetadata(device);
     const lastActivity =
         device.last_seen_ts && `${_t("settings|sessions|last_activity")} ${formatLastActivity(device.last_seen_ts)}`;
     const verificationStatus = device.isVerified ? _t("common|verified") : _t("common|unverified");
     // if device is inactive, don't display last activity or verificationStatus
     const metadata = inactive
-        ? [inactive, { id: "lastSeenIp", value: device.last_seen_ip }]
+        ? [inactive, { id: "lastSeenIp", value: !short && device.last_seen_ip }]
         : [
               { id: "isVerified", value: verificationStatus },
               { id: "lastActivity", value: lastActivity },
-              { id: "lastSeenIp", value: device.last_seen_ip },
-              { id: "deviceId", value: device.device_id },
+              { id: "lastSeenIp", value: !short && device.last_seen_ip },
+              { id: "deviceId", value: !short && device.device_id },
           ];
 
     return (

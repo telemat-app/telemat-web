@@ -67,6 +67,7 @@ import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
 import { fitAboveKeyboard, isPhone, sendLongPressOnIos, watchPhone } from "../../telemat/phone";
 import { closeWithPhoneBack } from "../../telemat/phoneBack";
+import { keepLastScreen } from "../../telemat/lastScreen";
 import { pullToRefresh } from "../../telemat/pullToRefresh";
 import { swipeBetweenTabs } from "../../telemat/swipeTabs";
 import AccessibleButton from "../views/elements/AccessibleButton";
@@ -166,6 +167,7 @@ class LoggedInView extends React.Component<IProps, IState> {
             closeWithPhoneBack(),
             swipeBetweenTabs(),
             pullToRefresh(),
+            keepLastScreen(),
         ];
         this.unwatchPhone = watchPhone(() => this.setState({ isPhone: isPhone() }));
         document.addEventListener("keydown", this.onNativeKeyDown, false);

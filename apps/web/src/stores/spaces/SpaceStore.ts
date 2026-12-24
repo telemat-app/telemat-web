@@ -1240,6 +1240,11 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
             }
 
             case Action.ViewHomePage:
+                // Telemat: on a phone this is going back from a chat to the chat list, whose tab stays.
+                if (isPhone()) {
+                    window.localStorage.setItem(getSpaceContextKey(this.activeSpace), "");
+                    break;
+                }
                 if (!payload.context_switch && this.enabledMetaSpaces.includes(MetaSpace.Home)) {
                     this.setActiveSpace(MetaSpace.Home, false);
                     window.localStorage.setItem(getSpaceContextKey(this.activeSpace), "");

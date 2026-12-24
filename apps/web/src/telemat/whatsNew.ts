@@ -22,6 +22,15 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2026-12-24",
+        items: [
+            "A bar above the chats tells when a new version is ready: Update reloads Telemat, with your screen kept until it's done.",
+            "A button takes you back to the top of the chat list.",
+            "In the filters, a messenger's communities are behind Communities; archived ones are only in Archived chats.",
+            "Voice and video messages start recording once you've allowed the microphone or camera.",
+        ],
+    },
+    {
         date: "2026-12-23",
         items: [
             "Your recent chats show within seconds; the rest load in the background.",

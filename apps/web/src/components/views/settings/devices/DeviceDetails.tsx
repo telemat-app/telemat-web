@@ -109,6 +109,8 @@ const DeviceDetails: React.FC<Props> = ({
                 section.values.length,
         );
 
+    // Telemat: another device is removed with a button above its details, not a link below them.
+    const isRemovable = !isCurrentDevice && !accountManagementEndpoint;
     const showPushNotificationSection = !!pusher || !!localNotificationSettings;
 
     return (
@@ -121,6 +123,21 @@ const DeviceDetails: React.FC<Props> = ({
                     isCurrentDevice={isCurrentDevice}
                 />
             </section>
+            {isRemovable && (
+                <section className="mx_DeviceDetails_section">
+                    <AccessibleButton
+                        onClick={onSignOutDevice}
+                        kind="danger_outline"
+                        disabled={isSigningOut}
+                        data-testid="device-detail-sign-out-cta"
+                    >
+                        <span className="mx_DeviceDetails_signOutButtonContent">
+                            Remove device
+                            {isSigningOut && <Spinner size={16} />}
+                        </span>
+                    </AccessibleButton>
+                </section>
+            )}
             {!accountManagementEndpoint && (
                 <section className="mx_DeviceDetails_section">
                     <p className="mx_DeviceDetails_sectionHeading">{_t("settings|sessions|details_heading")}</p>
@@ -171,37 +188,41 @@ const DeviceDetails: React.FC<Props> = ({
                     </p>
                 </section>
             )}
-            <section className="mx_DeviceDetails_section">
-                {accountManagementEndpoint && !isCurrentDevice ? (
-                    <AccessibleButton
-                        element="a"
-                        onClick={null}
-                        kind="link_inline"
-                        href={getManageDeviceUrl(
-                            accountManagementEndpoint,
-                            accountManagementActionsSupported,
-                            device.device_id,
-                        )}
-                        target="_blank"
-                        data-testid="device-detail-sign-out-cta"
-                    >
-                        <span className="mx_DeviceDetails_signOutButtonContent">{_t("settings|sessions|manage")}</span>
-                    </AccessibleButton>
-                ) : (
-                    <AccessibleButton
-                        onClick={onSignOutDevice}
-                        kind="danger_inline"
-                        disabled={isSigningOut}
-                        data-testid="device-detail-sign-out-cta"
-                    >
-                        <span className="mx_DeviceDetails_signOutButtonContent">
-                            {/* Telemat: "device", like everywhere else on the screen */}
-                            {_t("action|sign_out")}
-                            {isSigningOut && <Spinner size={16} />}
-                        </span>
-                    </AccessibleButton>
-                )}
-            </section>
+            {!isRemovable && (
+                <section className="mx_DeviceDetails_section">
+                    {accountManagementEndpoint && !isCurrentDevice ? (
+                        <AccessibleButton
+                            element="a"
+                            onClick={null}
+                            kind="link_inline"
+                            href={getManageDeviceUrl(
+                                accountManagementEndpoint,
+                                accountManagementActionsSupported,
+                                device.device_id,
+                            )}
+                            target="_blank"
+                            data-testid="device-detail-sign-out-cta"
+                        >
+                            <span className="mx_DeviceDetails_signOutButtonContent">
+                                {_t("settings|sessions|manage")}
+                            </span>
+                        </AccessibleButton>
+                    ) : (
+                        <AccessibleButton
+                            onClick={onSignOutDevice}
+                            kind="danger_inline"
+                            disabled={isSigningOut}
+                            data-testid="device-detail-sign-out-cta"
+                        >
+                            <span className="mx_DeviceDetails_signOutButtonContent">
+                                {/* Telemat: "device", like everywhere else on the screen */}
+                                {_t("action|sign_out")}
+                                {isSigningOut && <Spinner size={16} />}
+                            </span>
+                        </AccessibleButton>
+                    )}
+                </section>
+            )}
         </div>
     );
 };

@@ -13,6 +13,7 @@ import type ResizeNotifier from "../../utils/ResizeNotifier";
 import { type SpaceKey, UPDATE_SELECTED_SPACE } from "../../stores/spaces";
 import { RoomListPanel } from "../views/rooms/RoomListPanel";
 import { SDKContext } from "../../contexts/SDKContext.ts";
+import { TelematUpdateBar } from "./TelematUpdateBar";
 
 interface IProps {
     isMinimized: boolean;
@@ -56,6 +57,7 @@ export default class LeftPanel extends React.Component<IProps, IState> {
         return (
             <div className={containerClasses}>
                 <div className="mx_LeftPanel_roomListContainer">
+                    <TelematUpdateBar />
                     <RoomListPanel activeSpace={this.state.activeSpace} />
                 </div>
             </div>

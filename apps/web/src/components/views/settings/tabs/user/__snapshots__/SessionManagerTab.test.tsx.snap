@@ -172,12 +172,6 @@ exports[`<SessionManagerTab /> > current session section > renders current sessi
           >
             Verified
           </span>
-           · 
-          <span
-            data-testid="device-metadata-deviceId"
-          >
-            alices_device
-          </span>
         </div>
       </div>
       <div
@@ -346,12 +340,6 @@ exports[`<SessionManagerTab /> > current session section > renders current sessi
             data-testid="device-metadata-isVerified"
           >
             Unverified
-          </span>
-           · 
-          <span
-            data-testid="device-metadata-deviceId"
-          >
-            alices_device
           </span>
         </div>
       </div>

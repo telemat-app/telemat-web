@@ -70,6 +70,18 @@ export function cameraError(e: unknown): string {
     }
 }
 
+/** Whether the browser may ask before it opens these; where it doesn't tell, it may. */
+export async function mayAskFor(...devices: ("camera" | "microphone")[]): Promise<boolean> {
+    try {
+        const states = await Promise.all(
+            devices.map((name) => navigator.permissions.query({ name: name as PermissionName })),
+        );
+        return states.some(({ state }) => state === "prompt");
+    } catch {
+        return true;
+    }
+}
+
 type Facing = "user" | "environment";
 
 /**

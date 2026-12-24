@@ -101,7 +101,7 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
-            <ChatFilters />
+            <ChatFilters showArchived={showArchived} />
             <AccountChips />
             <SharedRoomListView
                 vm={vm}

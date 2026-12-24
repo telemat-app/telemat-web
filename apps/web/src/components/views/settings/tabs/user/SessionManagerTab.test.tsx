@@ -1273,7 +1273,8 @@ describe("<SessionManagerTab />", () => {
                     });
                     mockClient.getDevices.mockResolvedValue({ devices: [alicesDevice, alicesOlderMobileDevice] });
 
-                    fireEvent.click(getByTestId(`device-remove-${alicesMobileDevice.device_id}`));
+                    toggleDeviceDetails(getByTestId, alicesMobileDevice.device_id);
+                    fireEvent.click(getByTestId("device-detail-sign-out-cta"));
                     await confirmSignout(getByTestId);
                     await act(async () => {
                         await flushPromises();

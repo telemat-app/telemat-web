@@ -43,7 +43,7 @@ const DeviceTile: React.FC<DeviceTileProps> = ({ device, children, isSelected, o
             <div className="mx_DeviceTile_info">
                 <DeviceTileName device={device} />
                 <div className="mx_DeviceTile_metadata">
-                    <DeviceMetaData device={device} />
+                    <DeviceMetaData device={device} short />
                 </div>
             </div>
             {/* We break the rule here as this is a mouse-only interaction */}

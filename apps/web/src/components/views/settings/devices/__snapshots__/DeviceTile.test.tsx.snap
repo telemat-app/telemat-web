@@ -58,12 +58,6 @@ exports[`<DeviceTile /> > renders a device with no metadata 1`] = `
         >
           Unverified
         </span>
-         · 
-        <span
-          data-testid="device-metadata-deviceId"
-        >
-          123
-        </span>
       </div>
     </div>
     <div
@@ -131,12 +125,6 @@ exports[`<DeviceTile /> > renders a verified device with no metadata 1`] = `
         >
           Unverified
         </span>
-         · 
-        <span
-          data-testid="device-metadata-deviceId"
-        >
-          123
-        </span>
       </div>
     </div>
     <div
@@ -203,12 +191,6 @@ exports[`<DeviceTile /> > renders display name with a tooltip 1`] = `
           data-testid="device-metadata-isVerified"
         >
           Unverified
-        </span>
-         · 
-        <span
-          data-testid="device-metadata-deviceId"
-        >
-          123
         </span>
       </div>
     </div>
@@ -282,18 +264,6 @@ exports[`<DeviceTile /> > separates metadata with a dot 1`] = `
           data-testid="device-metadata-lastActivity"
         >
           Last activity 15:13
-        </span>
-         · 
-        <span
-          data-testid="device-metadata-lastSeenIp"
-        >
-          1.2.3.4
-        </span>
-         · 
-        <span
-          data-testid="device-metadata-deviceId"
-        >
-          123
         </span>
       </div>
     </div>

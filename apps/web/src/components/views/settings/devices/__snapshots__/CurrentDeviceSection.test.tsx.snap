@@ -270,12 +270,6 @@ exports[`<CurrentDeviceSection /> > renders device and correct security card whe
             >
               Unverified
             </span>
-             · 
-            <span
-              data-testid="device-metadata-deviceId"
-            >
-              alices_device
-            </span>
           </div>
         </div>
         <div
@@ -456,12 +450,6 @@ exports[`<CurrentDeviceSection /> > renders device and correct security card whe
               data-testid="device-metadata-isVerified"
             >
               Unverified
-            </span>
-             · 
-            <span
-              data-testid="device-metadata-deviceId"
-            >
-              alices_device
             </span>
           </div>
         </div>

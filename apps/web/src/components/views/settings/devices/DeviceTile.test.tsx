@@ -57,14 +57,14 @@ describe("<DeviceTile />", () => {
         expect(container).toMatchSnapshot();
     });
 
-    it("renders last seen ip metadata", () => {
+    it("leaves the last seen ip to the details", () => {
         const device: IMyDevice = {
             device_id: "123",
             display_name: "My device",
             last_seen_ip: "1.2.3.4",
         };
-        const { getByTestId } = render(getComponent({ device }));
-        expect(getByTestId("device-metadata-lastSeenIp").textContent).toEqual(device.last_seen_ip);
+        const { queryByTestId } = render(getComponent({ device }));
+        expect(queryByTestId("device-metadata-lastSeenIp")).toBeNull();
     });
 
     it("separates metadata with a dot", () => {

@@ -614,6 +614,7 @@ export default (env: string, argv: Record<string, any>): webpack.Configuration =
                     "res/jitsi_external_api.min.js.LICENSE.txt",
                     "res/manifest.json",
                     "res/telemat-naming.json",
+                    "res/telemat-last-screen.js",
                     { from: "themes/**", context: path.resolve(__dirname, "res") },
                     { from: "vector-icons/**", context: path.resolve(__dirname, "res") },
                     { from: "decoder-ring/**", context: path.resolve(__dirname, "res") },

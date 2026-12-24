@@ -121,13 +121,13 @@ describe("WebPlatform", () => {
         expect(window.location.reload).toHaveBeenCalled();
     });
 
-    it("should call reload to install update", () => {
+    it("should call reload to install update", async () => {
         Object.defineProperty(window, "location", { value: { reload: vi.fn() }, writable: true });
 
         const platform = tearDownAfterTest(new WebPlatform());
         expect(window.location.reload).not.toHaveBeenCalled();
         platform.installUpdate();
-        expect(window.location.reload).toHaveBeenCalled();
+        await vi.waitFor(() => expect(window.location.reload).toHaveBeenCalled());
     });
 
     describe("getDefaultDeviceDisplayName", () => {

@@ -7,7 +7,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { centerSquare, circleMimeType, openBoth } from "./circleRecorder";
+import { centerSquare, circleMimeType, mayAskFor, openBoth } from "./circleRecorder";
 
 describe("circleRecorder", () => {
     it("cuts the middle square of the camera's picture", () => {
@@ -48,5 +48,25 @@ describe("openBoth", () => {
         });
         await expect(openBoth({})).rejects.toMatchObject({ device: "microphone", name: "NotAllowedError" });
         expect(camera.stop).toHaveBeenCalled();
+    });
+});
+
+describe("mayAskFor", () => {
+    const mockStates = (states: Record<string, string>): void => {
+        vi.stubGlobal("navigator", { permissions: { query: async ({ name }: any) => ({ state: states[name] }) } });
+    };
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("is false once all are allowed", async () => {
+        mockStates({ camera: "granted", microphone: "granted" });
+        expect(await mayAskFor("camera", "microphone")).toBe(false);
+        mockStates({ camera: "prompt", microphone: "granted" });
+        expect(await mayAskFor("camera", "microphone")).toBe(true);
+        expect(await mayAskFor("microphone")).toBe(false);
+    });
+
+    it("is true where the browser doesn't tell", async () => {
+        vi.stubGlobal("navigator", {});
+        expect(await mayAskFor("camera")).toBe(true);
     });
 });

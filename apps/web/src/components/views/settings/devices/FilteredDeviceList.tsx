@@ -199,18 +199,6 @@ const DeviceListItem: React.FC<{
     const tileContent = (
         <>
             {isSigningOut && <Spinner size={16} />}
-            {/* Telemat: removed right from the list, without looking for it in the details */}
-            {!isSelectDisabled && (
-                <AccessibleButton
-                    kind="danger_inline"
-                    disabled={isSigningOut}
-                    onClick={onSignOutDevice}
-                    aria-label={`Remove ${device.display_name || device.device_id}`}
-                    data-testid={`device-remove-${device.device_id}`}
-                >
-                    {_t("action|remove")}
-                </AccessibleButton>
-            )}
             <DeviceExpandDetailsButton isExpanded={isExpanded} onClick={onDeviceExpandToggle} />
         </>
     );

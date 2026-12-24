@@ -1138,6 +1138,48 @@ Please see LICENSE files in the repository root for full details.
     display: inline-flex;
     align-items: center;
     gap: var(--cpd-space-1x);
+    max-width: 240px;
+
+    > span:last-child {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+/* As the chips beside it. */
+.mx_TelematChatFilters_more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    padding: var(--cpd-space-1x) var(--cpd-space-2x) var(--cpd-space-1x) var(--cpd-space-3x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: 9999px;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-sm-regular);
+    cursor: pointer;
+
+    svg {
+        width: 16px;
+        height: 16px;
+        color: var(--cpd-color-icon-secondary);
+        transition: transform 0.1s linear;
+    }
+
+    &[aria-expanded="true"] svg {
+        transform: rotate(180deg);
+    }
+}
+
+/* About four rows, then it scrolls: the chats stay in sight. */
+.mx_TelematChatFilters_communities {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--cpd-space-2x);
+    flex-basis: 100%;
+    max-height: 156px;
+    overflow-y: auto;
 }
 
 /* Search results' avatars are small: so is their messenger's logo. */
@@ -1313,5 +1355,55 @@ Please see LICENSE files in the repository root for full details.
 
     li {
         margin-bottom: var(--cpd-space-2x);
+    }
+}
+
+/* Above the chat list: a new version of the app. */
+.mx_TelematUpdateBar {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    flex-shrink: 0;
+    min-height: 32px;
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    background: var(--cpd-color-bg-accent-selected);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-md-medium);
+
+    > span {
+        flex: 1;
+        min-width: 0;
+    }
+}
+
+/* The button over the chat list to go back to its top. */
+.mx_TelematScrollToTop {
+    position: relative;
+    z-index: 2;
+
+    button {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: var(--cpd-color-bg-canvas-default);
+        color: var(--cpd-color-icon-secondary);
+        box-shadow: 0 2px 8px rgb(0, 0, 0, 0.25);
+        cursor: pointer;
+
+        &:hover {
+            color: var(--cpd-color-icon-primary);
+        }
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
     }
 }
