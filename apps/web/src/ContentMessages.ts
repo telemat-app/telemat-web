@@ -396,6 +396,16 @@ export async function uploadFile(
     }
 }
 
+/** Telemat: lets files attached to one message be sent together, see telemat/attachments.ts. */
+export interface AttachmentHooks {
+    /** The file is uploaded, but not sent yet. */
+    onUploaded(): void;
+    /** It wasn't sent, with the reason to show instead of a dialog here; null if the user cancelled it. */
+    onFailed(reason: string | null): void;
+    /** Last changes to the message, right before it's sent. */
+    finish(content: MediaEventContent): void;
+}
+
 export default class ContentMessages {
     private inprogress: RoomUpload[] = [];
     private mediaConfig: IMediaConfig | null = null;
@@ -586,6 +596,7 @@ export default class ContentMessages {
      *     If it cannot be removed then the file is not sent. Defaults to whether the labs feature is enabled.
      * @param circleDuration - Telemat: for a round video message, its length in milliseconds, which browsers leave out
      *     of the files they record.
+     * @param hooks - Telemat: for a file attached to a message.
      */
     public async sendContentToRoom(
         file: File,
@@ -596,6 +607,7 @@ export default class ContentMessages {
         promBefore?: Promise<any>,
         stripMetadata: boolean = SettingsStore.getValue("feature_strip_upload_metadata"),
         circleDuration?: number,
+        hooks?: AttachmentHooks,
     ): Promise<void> {
         const fileName = file.name || _t("common|attachment");
         const content: Omit<MediaEventContent, "info"> & { info: Partial<MediaEventInfo> } = {
@@ -686,12 +698,14 @@ export default class ContentMessages {
             content.url = result.url;
 
             if (upload.cancelled) throw new UploadCanceledError();
+            hooks?.onUploaded();
             // Await previous message being sent into the room
             if (promBefore) await promBefore;
 
             if (upload.cancelled) throw new UploadCanceledError();
             const threadId = relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id : null;
 
+            hooks?.finish(content);
             const response = await matrixClient.sendMessage(roomId, threadId ?? null, content as MediaEventContent);
 
             if (SettingsStore.getValue("Performance.addSendMessageTimingMetadata")) {
@@ -722,15 +736,27 @@ export default class ContentMessages {
                         option: _t("upload_file|strip_metadata"),
                     });
                 }
-                Modal.createDialog(ErrorDialog, {
-                    title: _t("upload_failed_title"),
-                    description: desc,
-                });
+                if (hooks) {
+                    hooks.onFailed(desc);
+                } else {
+                    Modal.createDialog(ErrorDialog, {
+                        title: _t("upload_failed_title"),
+                        description: desc,
+                    });
+                }
                 dis.dispatch<UploadErrorPayload>({ action: Action.UploadFailed, upload, error });
+            } else {
+                hooks?.onFailed(null);
             }
         } finally {
             removeElement(this.inprogress, (e) => e.promise === upload.promise);
         }
+    }
+
+    /** Telemat: the ones of the files that are over the server's size limit. */
+    public async getTooBigFiles(files: File[], matrixClient: MatrixClient): Promise<File[]> {
+        await this.ensureMediaConfigFetched(matrixClient);
+        return files.filter((file) => !this.isFileSizeAcceptable(file));
     }
 
     private isFileSizeAcceptable(file: File): boolean {

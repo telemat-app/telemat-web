@@ -15,6 +15,7 @@ import {
     type AlbumRules,
     canBeInAlbum,
     hasCaption,
+    isReply,
     setAlbum,
     TELEGRAM_ALBUMS,
     WHATSAPP_ALBUMS,
@@ -57,6 +58,8 @@ export class AlbumGrouper extends BaseGrouper {
         return (
             canBeInAlbum(event) &&
             this.items.length < this.rules.maxSize &&
+            // The reply is the last one of an album, the one whose tile is shown.
+            !isReply(previous) &&
             event.getSender() === previous.getSender() &&
             event.getTs() - previous.getTs() >= 0 &&
             event.getTs() - previous.getTs() <= this.rules.maxGapMs &&

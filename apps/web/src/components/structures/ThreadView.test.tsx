@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect, beforeEach } from "vitest";
-import { act, getByTestId, render, type RenderResult, waitFor } from "test-utils-rtl";
+import { act, getByTestId, render, type RenderResult, screen, waitFor } from "test-utils-rtl";
 import userEvent from "@testing-library/user-event";
 import {
     MsgType,
@@ -38,6 +38,7 @@ import { TimelineRenderingType } from "../../contexts/RoomContext.ts";
 import { type ComposerInsertPayload, ComposerType } from "../../dispatcher/payloads/ComposerInsertPayload.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import ContentMessages from "../../ContentMessages.ts";
+import { attachmentsKey, composerAttachments } from "../../telemat/attachments.ts";
 import type { ComposerInsertFilesPayload } from "../../dispatcher/payloads/ComposerInsertFilePayload.ts";
 
 describe("ThreadView", () => {
@@ -195,20 +196,9 @@ describe("ThreadView", () => {
         );
     });
 
-    it("sends a file as a reply to the event being replied to", async () => {
-        const spy = vi.spyOn(ContentMessages.sharedInstance(), "sendContentListToRoom").mockResolvedValue();
+    it("attaches a file to the thread's message", async () => {
+        vi.spyOn(ContentMessages.sharedInstance(), "getTooBigFiles").mockResolvedValue([]);
         await getComponent();
-
-        act(() => {
-            dispatcher.dispatch(
-                {
-                    action: "reply_to_event",
-                    event: rootEvent,
-                    context: TimelineRenderingType.Thread,
-                },
-                true,
-            );
-        });
 
         const file = new File(["hello"], "hello.txt", { type: "text/plain" });
         act(() => {
@@ -222,16 +212,10 @@ describe("ThreadView", () => {
             );
         });
 
-        await waitFor(() =>
-            expect(spy).toHaveBeenCalledWith(
-                [file],
-                ROOM_ID,
-                expect.objectContaining({ rel_type: RelationType.Thread, event_id: rootEvent.getId() }),
-                rootEvent,
-                mockClient,
-                TimelineRenderingType.Thread,
-            ),
-        );
+        const key = attachmentsKey(ROOM_ID, { rel_type: RelationType.Thread, event_id: rootEvent.getId() });
+        await waitFor(() => expect(composerAttachments.get(key).map((a) => a.file)).toEqual([file]));
+        expect(screen.getByText("1 file attached")).toBeInTheDocument();
+        act(() => void composerAttachments.take(key));
     });
 
     it("sets the correct thread in the room view store", async () => {

@@ -70,6 +70,7 @@ import { attachMentions, attachRelation, attachUrlPreviews } from "../../../util
 import { type RoomUploadViewModel, useRoomUploadViewModel } from "../../../viewmodels/room/RoomUploadViewModel";
 import { type MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import { linksIn } from "../../../utils/UrlUtils";
+import { attachmentsKey, composerAttachments, sendAttached } from "../../../telemat/attachments";
 import { scheduledMessages } from "../../../telemat/scheduled";
 import { type MessageComposerUrlPreviewSnapshot } from "@element-hq/web-shared-components";
 import { isPhone } from "../../../telemat/phone";
@@ -179,6 +180,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     private currentlyComposedEditorState: SerializedPart[] | null = null;
     private dispatcherRef?: string;
     private sendHistoryManager: SendHistoryManager;
+    private unmounted = false;
 
     public constructor(props: ISendMessageComposerProps, context: React.ContextType<typeof RoomContext>) {
         super(props, context);
@@ -199,6 +201,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     }
 
     public componentDidMount(): void {
+        this.unmounted = false;
         window.addEventListener("beforeunload", this.saveStoredEditorState);
         this.dispatcherRef = dis.register(this.onAction);
 
@@ -420,8 +423,10 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
     public async sendMessage({ urlPreviewSnapshot }: ISendMessageActionProps): Promise<void> {
         const model = this.model;
+        const hasAttachments = composerAttachments.get(this.attachmentsKey).length > 0;
 
         if (model.isEmpty) {
+            if (hasAttachments) await this.sendWithAttachments();
             return;
         }
 
@@ -495,7 +500,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             }
         }
 
-        if (isQuickReaction(model)) {
+        if (!hasAttachments && isQuickReaction(model)) {
             shouldSend = false;
             this.sendQuickReaction();
         }
@@ -527,13 +532,15 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             }
 
             // don't bother sending an empty message
-            if (!content.body.trim()) return;
+            if (!content.body.trim() && !hasAttachments) return;
 
             // must be read before the composer is cleared out from under us
             const messageHasLinks = linksIn(this.model.contentPlainText).size !== 0;
 
             // clear composer first so the user doesn't actually see the delay of attach URL preview image files
+            const parts = model.serializeParts();
             clearComposerAndPushHistory();
+            if (hasAttachments) return this.sendWithAttachments(content, parts);
             if (
                 await attachUrlPreviews(
                     this.props.mxClient,
@@ -588,7 +595,31 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         }
     }
 
+    private get attachmentsKey(): string {
+        return attachmentsKey(this.props.room.roomId, this.props.relation);
+    }
+
+    /** Sends the attached files, with the text, if any; if none could be sent, everything is back in the composer. */
+    private async sendWithAttachments(text?: RoomMessageEventContent, parts: SerializedPart[] = []): Promise<void> {
+        const { room, relation, replyToEvent, mxClient } = this.props;
+        const context = this.context.timelineRenderingType;
+        const sending = sendAttached({ client: mxClient, roomId: room.roomId, relation, replyToEvent, text });
+        if (replyToEvent) dis.dispatch({ action: "reply_to_event", event: null, context });
+        if (SettingsStore.getValue("scrollToBottomOnMessageSent")) {
+            dis.dispatch({ action: "scroll_to_bottom", timelineRenderingType: context });
+        }
+        if (await sending) return;
+
+        if (this.model.isEmpty) this.model.reset(parts);
+        if (this.unmounted) {
+            this.saveStoredEditorState();
+        } else if (replyToEvent) {
+            dis.dispatch({ action: "reply_to_event", event: replyToEvent, context });
+        }
+    }
+
     public componentWillUnmount(): void {
+        this.unmounted = true;
         draftSync.off(DRAFT_UPDATE_EVENT, this.onRemoteDraft);
         dis.unregister(this.dispatcherRef);
         window.removeEventListener("beforeunload", this.saveStoredEditorState);

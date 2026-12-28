@@ -35,6 +35,10 @@ import type { ComposerApiFileUploadOption } from "@element-hq/element-web-module
 import { useScopedRoomContext } from "../../contexts/ScopedRoomContext";
 import { useMatrixClientContext } from "../../contexts/MatrixClientContext";
 import ContentMessages from "../../ContentMessages";
+import Modal from "../../Modal";
+import ErrorDialog from "../../components/views/dialogs/ErrorDialog";
+import { attachmentsKey, composerAttachments } from "../../telemat/attachments";
+import { fileSize } from "../../utils/FileUtils";
 import { TimelineRenderingType } from "../../contexts/RoomContext";
 import { chromeFileInputFix } from "../../utils/BrowserWorkarounds";
 import type { MatrixDispatcher } from "../../dispatcher/dispatcher";
@@ -135,44 +139,39 @@ export class RoomUploadViewModel
         if (!this.checkCanUpload()) {
             return;
         }
-        const { roomId } = this.room;
-        logger.info("initiateViaInputFiles for", roomId);
+        logger.info("initiateViaInputFiles for", this.room.roomId);
         if (!files?.length) return;
-        try {
-            await ContentMessages.sharedInstance().sendContentListToRoom(
-                Array.from(files),
-                roomId,
-                this.threadRelation,
-                this.replyToEvent,
-                this.client,
-                this.timelineRenderingType,
-            );
-        } catch (ex) {
-            logger.warn("Failed to handle file upload transfer", ex);
-        }
+        await this.attach(Array.from(files));
     };
 
     public initiateViaDataTransfer = async (dataTransfer: DataTransfer): Promise<void> => {
         if (!this.checkCanUpload()) {
             return;
         }
-        const { roomId } = this.room;
-        logger.info("initiateViaDataTransfer for", roomId);
+        logger.info("initiateViaDataTransfer for", this.room.roomId);
         if (!dataTransfer.files?.length) return;
-
-        try {
-            await ContentMessages.sharedInstance().sendContentListToRoom(
-                Array.from(dataTransfer.files),
-                roomId,
-                this.threadRelation,
-                this.replyToEvent,
-                this.client,
-                this.timelineRenderingType,
-            );
-        } catch (ex) {
-            logger.warn("Failed to handle drag and drop data transfer", ex);
-        }
+        await this.attach(Array.from(dataTransfer.files));
     };
+
+    /** Telemat: files wait next to the text being written, and are sent along with it. */
+    private async attach(files: File[]): Promise<void> {
+        const key = attachmentsKey(this.room.roomId, this.threadRelation);
+        const attached = composerAttachments.add(key, files);
+        this.dispatcher.dispatch({ action: Action.FocusSendMessageComposer, context: this.timelineRenderingType });
+
+        const contentMessages = ContentMessages.sharedInstance();
+        const tooBig = await contentMessages.getTooBigFiles(files, this.client);
+        if (!tooBig.length) return;
+        for (const { id, file } of attached) {
+            if (tooBig.includes(file)) composerAttachments.remove(key, id);
+        }
+        Modal.createDialog(ErrorDialog, {
+            title: tooBig.length === 1 ? "This file is too big" : "These files are too big",
+            description: `${tooBig.map((file) => file.name).join(", ")}: files can be up to ${fileSize(
+                contentMessages.getUploadLimit() ?? 0,
+            )}.`,
+        });
+    }
 
     public onUploadOptionSelected = (type: ComposerApiFileUploadOption["type"]): void => {
         const fn = this.uploadSelectFns.get(type);

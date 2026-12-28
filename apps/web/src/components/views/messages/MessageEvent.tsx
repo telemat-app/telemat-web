@@ -271,7 +271,11 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
     }
 
     public render(): React.ReactNode {
-        const album = this.props.telematInAlbum || this.props.forExport ? undefined : getAlbum(this.props.mxEvent);
+        // A reply's preview, which overrides how media is shown, has only the message replied to.
+        const album =
+            this.props.telematInAlbum || this.props.forExport || this.props.overrideBodyTypes
+                ? undefined
+                : getAlbum(this.props.mxEvent);
         if (album) {
             return (
                 <TelematAlbum
@@ -279,6 +283,7 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
                     renderItem={(event) => (
                         <MessageEvent {...this.props} key={event.getId()} mxEvent={event} telematInAlbum={true} />
                     )}
+                    renderCaption={(event) => <TextualBodyFactory {...this.props} ref={undefined} mxEvent={event} />}
                 />
             );
         }
@@ -348,7 +353,8 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
             inhibitInteraction: this.props.inhibitInteraction,
             id: this.props.id,
         };
-        if (hasCaption) {
+        // An album shows it below all of its items.
+        if (hasCaption && !this.props.telematInAlbum) {
             return <CaptionBody {...bodyProps} WrappedBodyType={BodyType} />;
         }
 

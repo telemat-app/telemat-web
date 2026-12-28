@@ -20,7 +20,12 @@ export const TELEGRAM_ALBUMS: AlbumRules = { maxGapMs: 3_000, maxSize: 10 };
 /** WhatsApp groups the photos someone sends one after another, however many. */
 export const WHATSAPP_ALBUMS: AlbumRules = { maxGapMs: 60_000, maxSize: 100 };
 
-/** Whether an event can be one item of an album: a photo or a video that isn't a GIF, a round video or a reply. */
+/** Whether it's a reply; in a thread, every message refers to the one before for apps without threads. */
+export function isReply(event: MatrixEvent): boolean {
+    return !!event.replyEventId && !event.getWireContent()["m.relates_to"]?.is_falling_back;
+}
+
+/** Whether an event can be one item of an album: a photo or a video that isn't a GIF or a round video. */
 export function canBeInAlbum(event: MatrixEvent): boolean {
     if (event.getType() !== EventType.RoomMessage || event.isRedacted() || event.isDecryptionFailure()) return false;
     const content = event.getContent();
@@ -28,7 +33,7 @@ export function canBeInAlbum(event: MatrixEvent): boolean {
     if (content.info?.mimetype === "image/gif" || content.info?.["fi.mau.gif"] || content.info?.["fi.mau.loop"]) {
         return false;
     }
-    return !isCircleVideo(event) && !event.replyEventId && !event.status;
+    return !isCircleVideo(event) && !event.status;
 }
 
 export function hasCaption(event: MatrixEvent): boolean {

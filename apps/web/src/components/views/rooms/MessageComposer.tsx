@@ -64,6 +64,13 @@ import { MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
+import { TelematAttachments } from "./TelematAttachments";
+import {
+    ATTACHMENTS_UPDATE_EVENT,
+    attachmentsKey,
+    composerAttachments,
+    sendAttached,
+} from "../../../telemat/attachments";
 import { offerToSendText } from "../dialogs/TelematVoiceTextDialog";
 import TelematCircleDialog from "../dialogs/TelematCircleDialog";
 import { type CircleRecording } from "../../../telemat/circleRecorder";
@@ -249,6 +256,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
 
     public componentDidMount(): void {
         VoiceRecordingStore.instance.on(UPDATE_EVENT, this.onVoiceStoreUpdate);
+        composerAttachments.on(ATTACHMENTS_UPDATE_EVENT, this.onAttachmentsUpdate);
 
         window.addEventListener("beforeunload", this.saveWysiwygEditorState);
         if (this.state.isWysiwygLabEnabled) {
@@ -272,6 +280,20 @@ export class MessageComposer extends React.Component<IProps, IState> {
         UIStore.instance.on(`MessageComposer${this.instanceId}`, this.onResize);
         this.updateRecordingState(); // grab any cached recordings
     }
+
+    private get attachmentsKey(): string {
+        return attachmentsKey(this.props.room.roomId, this.props.relation);
+    }
+
+    private get hasAttachments(): boolean {
+        return composerAttachments.get(this.attachmentsKey).length > 0;
+    }
+
+    private onAttachmentsUpdate = (key: string): void => {
+        if (key !== this.attachmentsKey) return;
+        // The timeline stays at the bottom as the composer gets higher.
+        this.forceUpdate(() => this.props.resizeNotifier.notifyTimelineHeightChanged());
+    };
 
     private onResize = (type: UI_EVENTS, entry: ResizeObserverEntry): void => {
         if (type === UI_EVENTS.Resize) {
@@ -343,6 +365,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
 
     public componentWillUnmount(): void {
         VoiceRecordingStore.instance.off(UPDATE_EVENT, this.onVoiceStoreUpdate);
+        composerAttachments.off(ATTACHMENTS_UPDATE_EVENT, this.onAttachmentsUpdate);
         dis.unregister(this.dispatcherRef);
         UIStore.instance.stopTrackingElementDimensions(`MessageComposer${this.instanceId}`);
         UIStore.instance.removeListener(`MessageComposer${this.instanceId}`, this.onResize);
@@ -449,6 +472,15 @@ export class MessageComposer extends React.Component<IProps, IState> {
                 action: Action.ClearAndFocusSendMessageComposer,
                 timelineRenderingType: this.context.timelineRenderingType,
             });
+            // The labs editor's text follows as its own message.
+            if (this.hasAttachments) {
+                await sendAttached({
+                    client: this.props.mxClient,
+                    roomId: this.props.room.roomId,
+                    relation,
+                    replyToEvent,
+                });
+            }
             await sendMessage(composerContent, this.state.isRichTextEnabled, {
                 mxClient: this.props.mxClient,
                 roomContext: this.context,
@@ -753,7 +785,8 @@ export class MessageComposer extends React.Component<IProps, IState> {
             />,
         );
 
-        const showSendButton = canSendMessages && (!this.state.isComposerEmpty || this.state.haveRecording);
+        const showSendButton =
+            canSendMessages && (!this.state.isComposerEmpty || this.hasAttachments || this.state.haveRecording);
 
         const classes = classNames({
             "mx_MessageComposer": true,
@@ -772,6 +805,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                         replyToEvent={this.props.replyToEvent}
                         permalinkCreator={this.props.permalinkCreator}
                     />
+                    {canSendMessages && <TelematAttachments attachmentsKey={this.attachmentsKey} />}
                     <div className="mx_MessageComposer_row">
                         {leftIcon}
                         {composer}
@@ -802,15 +836,18 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     toggleButtonMenu={this.toggleButtonMenu}
                                 />
                             )}
-                            {showSendButton && !this.state.haveRecording && !this.state.isWysiwygLabEnabled && (
-                                <AccessibleButton
-                                    className="mx_MessageComposer_button mx_TelematScheduleButton"
-                                    onClick={this.scheduleMessage}
-                                    title="Schedule message"
-                                >
-                                    <TimeIcon />
-                                </AccessibleButton>
-                            )}
+                            {showSendButton &&
+                                !this.state.haveRecording &&
+                                !this.state.isWysiwygLabEnabled &&
+                                !this.hasAttachments && (
+                                    <AccessibleButton
+                                        className="mx_MessageComposer_button mx_TelematScheduleButton"
+                                        onClick={this.scheduleMessage}
+                                        title="Schedule message"
+                                    >
+                                        <TimeIcon />
+                                    </AccessibleButton>
+                                )}
                             {canSendMessages && (
                                 <TelematRecordButton
                                     voice={this.heldVoice}

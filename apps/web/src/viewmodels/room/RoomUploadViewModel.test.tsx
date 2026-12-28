@@ -23,6 +23,7 @@ import { RoomUploadContextProvider, RoomUploadViewModel } from "./RoomUploadView
 import { TimelineRenderingType } from "../../contexts/RoomContext";
 import defaultDispatcher, { MatrixDispatcher } from "../../dispatcher/dispatcher";
 import ContentMessages from "../../ContentMessages";
+import { composerAttachments } from "../../telemat/attachments";
 import { ComposerApi } from "../../modules/ComposerApi";
 import type { ComposerInsertFilesPayload } from "../../dispatcher/payloads/ComposerInsertFilePayload";
 import { ScopedRoomContextProvider } from "../../contexts/ScopedRoomContext";
@@ -30,7 +31,8 @@ import { Action } from "../../dispatcher/actions";
 import MatrixClientContext from "../../contexts/MatrixClientContext";
 import { PosthogAnalytics } from "../../PosthogAnalytics";
 
-const sendContentListToRoomSpy = vi.spyOn(ContentMessages.sharedInstance(), "sendContentListToRoom");
+const getTooBigFilesSpy = vi.spyOn(ContentMessages.sharedInstance(), "getTooBigFiles");
+const attachedFiles = (key: string): File[] => composerAttachments.get(key).map(({ file }) => file);
 
 describe("RoomUploadViewModel", () => {
     let client: MockedObject<MatrixClient>;
@@ -38,6 +40,9 @@ describe("RoomUploadViewModel", () => {
     let dis: MockedObject<MatrixDispatcher>;
     beforeEach(() => {
         vi.clearAllMocks();
+        getTooBigFilesSpy.mockResolvedValue([]);
+        composerAttachments.take("!room");
+        composerAttachments.take("!room_$root");
         client = stubClient() as MockedObject<MatrixClient>;
         room = mkStubRoom("!room", undefined, undefined) as MockedObject<Room>;
         dis = {
@@ -136,8 +141,7 @@ describe("RoomUploadViewModel", () => {
             await vm.initiateViaInputFiles([] as unknown as FileList);
             expect(dis.dispatch).not.toHaveBeenCalled();
         });
-        it("uploads with correct context", async () => {
-            sendContentListToRoomSpy.mockResolvedValue(undefined);
+        it("attaches to the message being written", async () => {
             const vm = new RoomUploadViewModel(
                 room,
                 client,
@@ -150,24 +154,16 @@ describe("RoomUploadViewModel", () => {
             tearDownAfterTest(vm);
             const replyEvent = mkEvent({ event: true, type: "anything", user: "anyone", content: {} });
             vm.setReplyToEvent(replyEvent);
-            const threadRelation: IEventRelation = { key: "foo" };
+            const threadRelation: IEventRelation = { rel_type: "m.thread", event_id: "$root" };
             vm.setThreadRelation(threadRelation);
-            const fileList = [
-                {
-                    name: "fake.png",
-                    size: 1024,
-                    type: "image/png",
-                },
-            ] as unknown as FileList;
+            const fileList = [new File(["x"], "fake.png", { type: "image/png" })] as unknown as FileList;
             await vm.initiateViaInputFiles(fileList);
-            expect(sendContentListToRoomSpy).toHaveBeenCalledWith(
-                fileList,
-                room.roomId,
-                threadRelation,
-                replyEvent,
-                client,
-                TimelineRenderingType.Thread,
-            );
+            expect(attachedFiles("!room_$root")).toEqual(fileList);
+            expect(attachedFiles("!room")).toEqual([]);
+            expect(dis.dispatch).toHaveBeenCalledWith({
+                action: Action.FocusSendMessageComposer,
+                context: TimelineRenderingType.Thread,
+            });
         });
     });
 
@@ -201,8 +197,7 @@ describe("RoomUploadViewModel", () => {
             await vm.initiateViaDataTransfer({ files: [] as unknown as FileList } as DataTransfer);
             expect(dis.dispatch).not.toHaveBeenCalled();
         });
-        it("uploads with correct context", async () => {
-            sendContentListToRoomSpy.mockResolvedValue(undefined);
+        it("attaches to the message being written", async () => {
             const vm = new RoomUploadViewModel(
                 room,
                 client,
@@ -215,30 +210,31 @@ describe("RoomUploadViewModel", () => {
             tearDownAfterTest(vm);
             const replyEvent = mkEvent({ event: true, type: "anything", user: "anyone", content: {} });
             vm.setReplyToEvent(replyEvent);
-            const threadRelation: IEventRelation = { key: "foo" };
+            const threadRelation: IEventRelation = { rel_type: "m.thread", event_id: "$root" };
             vm.setThreadRelation(threadRelation);
-            const files = [
-                {
-                    name: "fake.png",
-                    size: 1024,
-                    type: "image/png",
-                },
-            ] as unknown as FileList;
+            const files = [new File(["x"], "fake.png", { type: "image/png" })] as unknown as FileList;
             await vm.initiateViaDataTransfer({ files } as DataTransfer);
-            expect(sendContentListToRoomSpy).toHaveBeenCalledWith(
-                files,
-                room.roomId,
-                threadRelation,
-                replyEvent,
-                client,
-                TimelineRenderingType.Thread,
-            );
+            expect(attachedFiles("!room_$root")).toEqual(files);
+            expect(attachedFiles("!room")).toEqual([]);
+            expect(dis.dispatch).toHaveBeenCalledWith({
+                action: Action.FocusSendMessageComposer,
+                context: TimelineRenderingType.Thread,
+            });
         });
     });
 
+    it("leaves out files over the size limit", async () => {
+        const vm = tearDownAfterTest(
+            new RoomUploadViewModel(room, client, TimelineRenderingType.Room, dis, undefined, undefined, () => {}),
+        );
+        const [ok, big] = ["ok.txt", "big.txt"].map((name) => new File(["x"], name, { type: "text/plain" }));
+        getTooBigFilesSpy.mockResolvedValue([big]);
+        await vm.initiateViaInputFiles([ok, big]);
+        expect(attachedFiles("!room")).toEqual([ok]);
+    });
+
     describe("RoomUploadContextProvider", () => {
-        it("uploads when called via module API", async () => {
-            sendContentListToRoomSpy.mockResolvedValue(undefined);
+        it("attaches when called via module API", async () => {
             render(
                 <MatrixClientContext.Provider value={client}>
                     <ScopedRoomContextProvider {...getRoomContext(room, {})}>
@@ -248,13 +244,7 @@ describe("RoomUploadViewModel", () => {
                     </ScopedRoomContextProvider>
                 </MatrixClientContext.Provider>,
             );
-            const files = [
-                {
-                    name: "fake.png",
-                    size: 1024,
-                    type: "image/png",
-                },
-            ] as File[];
+            const files = [new File(["x"], "fake.png", { type: "image/png" })];
             defaultDispatcher.dispatch(
                 {
                     action: Action.ComposerFileInsert,
@@ -263,14 +253,7 @@ describe("RoomUploadViewModel", () => {
                 } satisfies ComposerInsertFilesPayload,
                 true,
             );
-            expect(sendContentListToRoomSpy).toHaveBeenCalledWith(
-                files,
-                room.roomId,
-                undefined,
-                undefined,
-                client,
-                TimelineRenderingType.Room,
-            );
+            expect(attachedFiles("!room")).toEqual(files);
         });
     });
 
