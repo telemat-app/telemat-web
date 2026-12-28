@@ -21,10 +21,12 @@ import {
     type VerificationRequestEventHandlerMap,
 } from "matrix-js-sdk/src/crypto-api";
 import { VerificationMethod } from "matrix-js-sdk/src/types";
+import { sleep } from "matrix-js-sdk/src/utils";
 import React from "react";
 
 import VerificationRequestDialog from "./VerificationRequestDialog";
 import { SDKContextClass } from "../../../contexts/SDKContextClass";
+import { verificationHandshake } from "../../../telemat/verificationHandshake";
 
 describe("VerificationRequestDialog", () => {
     function renderComponent(phase: VerificationPhase, method?: "emoji" | "qr"): ReturnType<typeof render> {
@@ -173,6 +175,50 @@ describe("VerificationRequestDialog", () => {
                 "Either the request timed out, the request was denied, or there was a verification mismatch.",
             ),
         ).toBeInTheDocument();
+    });
+
+    it("Replaces a request which is missing on the other device, and cancels the new one when closed", async () => {
+        const member = User.createUser("@alice:example.org", stubClient());
+        const makeRequest = (transactionId: string): VerificationRequest =>
+            Object.defineProperties(createRequest(VerificationPhase.Requested), {
+                transactionId: { value: transactionId },
+                cancel: { value: vi.fn().mockResolvedValue(undefined) },
+            });
+        const first = makeRequest("first");
+        const second = makeRequest("second");
+        const createNew = vi.fn().mockResolvedValue(second);
+        const watch = vi.spyOn(verificationHandshake, "watch").mockReturnValue(() => {});
+
+        const { unmount } = render(
+            <VerificationRequestDialog
+                onFinished={vi.fn()}
+                member={member}
+                verificationRequestPromise={Promise.resolve(first)}
+                createRequest={createNew}
+            />,
+            withContexts({ sdkContext: SDKContextClass.instance }),
+        );
+        await act(async () => await sleep(10));
+        expect(watch).toHaveBeenCalledTimes(1);
+        expect(watch.mock.calls[0][0]).toBe("first");
+
+        // The other device doesn't have it
+        await act(async () => {
+            watch.mock.calls[0][3]();
+            await sleep(10);
+        });
+        expect(first.cancel).toHaveBeenCalledTimes(1);
+        expect(createNew).toHaveBeenCalledTimes(1);
+        expect(watch.mock.calls[1][0]).toBe("second");
+
+        // Then it's displayed there
+        act(() => watch.mock.calls[1][2]({ shownOn: ["Pixel"], noAnswer: false }));
+        expect(screen.getByText("The request is on the screen of Pixel. Accept it there.")).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Send again" })).toBeInTheDocument();
+
+        unmount();
+        expect(second.cancel).toHaveBeenCalledTimes(1);
+        watch.mockRestore();
     });
 
     it("Changes the dialog contents when the request changes phase", async () => {

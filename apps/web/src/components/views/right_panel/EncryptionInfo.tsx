@@ -12,6 +12,7 @@ import { type RoomMember, type User } from "matrix-js-sdk/src/matrix";
 import { _t } from "../../../languageHandler";
 import AccessibleButton from "../elements/AccessibleButton";
 import Spinner from "../elements/Spinner";
+import { type HandshakeStatus } from "../../../telemat/verificationHandshake";
 
 export const PendingActionSpinner: React.FC<{ text: string }> = ({ text }) => {
     return (
@@ -30,6 +31,8 @@ interface IProps {
     isRoomEncrypted: boolean;
     inDialog: boolean;
     isSelfVerification: boolean;
+    handshakeStatus?: HandshakeStatus;
+    onSendAgain?: () => void;
 }
 
 const EncryptionInfo: React.FC<IProps> = ({
@@ -40,10 +43,26 @@ const EncryptionInfo: React.FC<IProps> = ({
     isRoomEncrypted,
     inDialog,
     isSelfVerification,
+    handshakeStatus,
+    onSendAgain,
 }: IProps) => {
     let content: JSX.Element;
     if (waitingForOtherParty && isSelfVerification) {
-        content = <div>{_t("encryption|verification|once_accepted_can_continue")}</div>;
+        // Telemat: says whether the request is displayed there, and lets the user send it again.
+        content = handshakeStatus ? (
+            <div>
+                <p>
+                    {handshakeStatus.shownOn.length > 0
+                        ? _t("encryption|verification|shown_on", { devices: handshakeStatus.shownOn.join(", ") })
+                        : _t("encryption|verification|no_answer_yet")}
+                </p>
+                <AccessibleButton kind="link_inline" onClick={onSendAgain ?? null}>
+                    {_t("encryption|verification|send_again")}
+                </AccessibleButton>
+            </div>
+        ) : (
+            <div>{_t("encryption|verification|once_accepted_can_continue")}</div>
+        );
     } else if (waitingForOtherParty || waitingForNetwork) {
         let text: string;
         if (waitingForOtherParty) {

@@ -107,7 +107,8 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
     private onVerifyClick = (): void => {
         const cli = MatrixClientPeg.safeGet();
         const userId = cli.getSafeUserId();
-        const requestPromise = cli.getCrypto()!.requestOwnUserVerification();
+        const createRequest = (): Promise<VerificationRequest> => cli.getCrypto()!.requestOwnUserVerification();
+        const requestPromise = createRequest();
 
         // We need to call onFinished now to close this dialog, and
         // again later to signal that the verification is complete.
@@ -115,6 +116,7 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
         const { finished: verificationFinished } = Modal.createDialog(VerificationRequestDialog, {
             verificationRequestPromise: requestPromise,
             member: cli.getUser(userId) ?? undefined,
+            createRequest,
         });
 
         void verificationFinished.then(async () => {

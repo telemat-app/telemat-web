@@ -22,6 +22,7 @@ import { MatrixClientPeg } from "../MatrixClientPeg";
 import { AccessCancelledError, accessSecretStorage } from "../SecurityManager";
 import { initialiseDehydrationIfEnabled } from "../utils/device/dehydration";
 import { hasOtherVerifiedDevices } from "../hooks/useHasOtherVerifiedDevices";
+import { verificationHandshake } from "../telemat/verificationHandshake";
 
 export enum Phase {
     Loading = 0,
@@ -239,6 +240,8 @@ export class SetupEncryptionStore extends EventEmitter {
             this.verificationRequest.off(VerificationRequestEvent.Change, this.onVerificationRequestChange);
         }
         this.verificationRequest = request;
+        // Telemat: accepted without a toast, so the device which asks isn't told that it's missing.
+        if (request.transactionId) verificationHandshake.onShown(request.transactionId);
         await request.accept();
         request.on(VerificationRequestEvent.Change, this.onVerificationRequestChange);
         this.emit("update");

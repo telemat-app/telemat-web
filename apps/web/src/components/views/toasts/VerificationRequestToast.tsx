@@ -27,6 +27,7 @@ import VerificationRequestDialog from "../dialogs/VerificationRequestDialog";
 import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
 import { getDeviceCryptoInfo } from "../../../utils/crypto/deviceInfo";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { verificationHandshake } from "../../../telemat/verificationHandshake";
 
 interface IProps {
     toastKey: string;
@@ -68,6 +69,10 @@ export default class VerificationRequestToast extends React.PureComponent<IProps
         // As a quick & dirty fix, check the toast is still relevant when it mounts (this prevents
         // a toast hanging around after logging in if you did a verification as part of login).
         this.checkRequestIsPending();
+        // Telemat: the device which asks is told that it's displayed.
+        if (request.isSelfVerification && request.transactionId && canAcceptVerificationRequest(request)) {
+            verificationHandshake.onShown(request.transactionId);
+        }
 
         const otherDeviceId = request.otherDeviceId;
         if (request.isSelfVerification && !!otherDeviceId) {

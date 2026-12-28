@@ -23,6 +23,7 @@ import { _t } from "../../../languageHandler";
 import { RightPanelPhases } from "../../../stores/right-panel/RightPanelStorePhases";
 import ErrorDialog from "../dialogs/ErrorDialog";
 import { SDKContext } from "../../../contexts/SDKContext.ts";
+import { type HandshakeStatus } from "../../../telemat/verificationHandshake";
 
 // cancellation codes which constitute a key mismatch
 const MISMATCHES = ["m.key_mismatch", "m.user_error", "m.mismatched_sas"];
@@ -34,6 +35,9 @@ interface IProps {
     verificationRequestPromise?: Promise<VerificationRequest>;
     layout: string;
     isRoomEncrypted: boolean;
+    /** Telemat: whether the user's other devices display the request. */
+    handshakeStatus?: HandshakeStatus;
+    onSendAgain?: () => void;
 }
 
 const EncryptionPanel: React.FC<IProps> = (props: IProps) => {
@@ -155,6 +159,8 @@ const EncryptionPanel: React.FC<IProps> = (props: IProps) => {
                 waitingForOtherParty={requested && initiatedByMe}
                 waitingForNetwork={requested && !initiatedByMe}
                 inDialog={layout === "dialog"}
+                handshakeStatus={props.handshakeStatus}
+                onSendAgain={props.onSendAgain}
             />
         );
     } else {

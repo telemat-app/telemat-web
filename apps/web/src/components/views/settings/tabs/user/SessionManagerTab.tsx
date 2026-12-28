@@ -238,6 +238,8 @@ const SessionManagerTab: React.FC<{
             const { finished } = Modal.createDialog(VerificationRequestDialog, {
                 verificationRequestPromise,
                 member: currentUserMember,
+                createRequest: () => requestDeviceVerification(deviceId),
+                deviceId,
             });
             void finished.then(async () => {
                 const request = await verificationRequestPromise;
