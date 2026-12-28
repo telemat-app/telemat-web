@@ -7,6 +7,8 @@ Please see LICENSE files in the repository root for full details.
 import { ClientEvent, type MatrixClient, type ReceivedToDeviceMessage } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
+import ToastStore from "../stores/ToastStore";
+
 /**
  * Lets the user's devices know whether a request to verify one of them is really displayed on another, Telemat for
  * Android and the web alike. With other apps nothing is ever answered, and a verification goes on as without it.
@@ -148,6 +150,8 @@ class VerificationHandshake {
             timer = window.setTimeout(() => {
                 this.checks.delete(deviceId);
                 const isShown = this.shown.has(transactionId);
+                // Behind another toast: said once it's displayed, a new request would only wait there too.
+                if (!isShown && ToastStore.sharedInstance().hasToast(`verifreq_${transactionId}`)) return;
                 if (!isShown)
                     logger.warn(`Verification request ${transactionId} isn't displayed, asking for a new one`);
                 void this.send(isShown ? "shown" : "missing", transactionId, deviceId);

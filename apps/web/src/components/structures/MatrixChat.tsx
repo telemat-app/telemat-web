@@ -1929,7 +1929,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                     icon: <LockSolidIcon color="var(--cpd-color-text-primary)" />,
                     props: { request },
                     component: VerificationRequestToast,
-                    priority: 90,
+                    // Telemat: above every toast but calls, as only the top one is displayed and the request expires.
+                    priority: 99.5,
                 });
             }
         });

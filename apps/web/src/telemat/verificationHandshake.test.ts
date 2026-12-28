@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import { ClientEvent, type MatrixClient, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import ToastStore from "../stores/ToastStore";
 import { verificationHandshake } from "./verificationHandshake";
 
 const ME = "@me:hs";
@@ -87,6 +88,16 @@ describe("verificationHandshake", () => {
         expect(sent).toEqual([]);
         await vi.advanceTimersByTimeAsync(2000);
         expect(actions()).toEqual(["missing b1"]);
+    });
+
+    it("doesn't say that a request waiting behind another toast is missing", async () => {
+        vi.spyOn(ToastStore.sharedInstance(), "hasToast").mockImplementation((key) => key === "verifreq_e1");
+        receive("check", "e1");
+        await vi.advanceTimersByTimeAsync(6000);
+        expect(sent).toEqual([]);
+        verificationHandshake.onShown("e1");
+        await vi.advanceTimersByTimeAsync(0);
+        expect(actions()).toEqual(["shown e1"]);
     });
 
     it("only answers for the last request of a device, and never to somebody else", async () => {
