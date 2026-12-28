@@ -41,6 +41,7 @@ import SettingsStore from "../../../settings/SettingsStore";
 import { ReadPinsEventId } from "../right_panel/types";
 import { Action } from "../../../dispatcher/actions";
 import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.tsx";
+import { saveVoiceMessage } from "../../../telemat/saveVoice";
 
 vi.mock("../../../utils/strings", () => ({
     getSelectedText: vi.fn(),
@@ -54,6 +55,10 @@ vi.mock("../../../utils/EventUtils", async () => ({
     canEditContent: vi.fn(),
 }));
 vi.mock("../../../dispatcher/dispatcher");
+vi.mock("../../../telemat/saveVoice", async () => ({
+    ...(await vi.importActual("../../../telemat/saveVoice")),
+    saveVoiceMessage: vi.fn(),
+}));
 
 const roomId = "roomid";
 
@@ -81,6 +86,34 @@ describe("MessageContextMenu", () => {
         createMenuWithContent(eventContent);
         const copyLinkButton = document.querySelector('a[aria-label="Copy link"]');
         expect(copyLinkButton).toBeFalsy();
+    });
+
+    describe("saving voice messages", () => {
+        const voice = (mimetype: string): object => ({
+            "msgtype": "m.audio",
+            "body": "Voice message",
+            "info": { mimetype },
+            "org.matrix.msc3245.voice": {},
+        });
+
+        it("offers MP3 and the original format", async () => {
+            createMenuWithContent(voice("audio/ogg"));
+            await userEvent.click(screen.getByRole("menuitem", { name: "Save as MP3" }));
+            expect(saveVoiceMessage).toHaveBeenLastCalledWith(expect.anything(), "mp3");
+            await userEvent.click(screen.getByRole("menuitem", { name: "Save original (OGG)" }));
+            expect(saveVoiceMessage).toHaveBeenLastCalledWith(expect.anything(), "original");
+        });
+
+        it("offers MP3 once when the message is one", () => {
+            createMenuWithContent(voice("audio/mpeg"));
+            expect(screen.getByRole("menuitem", { name: "Save as MP3" })).toBeInTheDocument();
+            expect(screen.queryByRole("menuitem", { name: /Save original/ })).not.toBeInTheDocument();
+        });
+
+        it("isn't offered for other messages", () => {
+            createMenuWithContent(createMessageEventContent("hello"));
+            expect(screen.queryByRole("menuitem", { name: /^Save/ })).not.toBeInTheDocument();
+        });
     });
 
     describe("message pinning", () => {

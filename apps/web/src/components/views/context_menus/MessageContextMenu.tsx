@@ -35,6 +35,7 @@ import {
     ThreadsIcon,
     UnpinIcon,
     DeleteIcon,
+    DownloadIcon,
     ForwardIcon,
     PopOutIcon,
     VisibilityOnIcon,
@@ -51,7 +52,7 @@ import Modal from "../../../Modal";
 import Resend from "../../../Resend";
 import SettingsStore from "../../../settings/SettingsStore";
 import { isUrlPermitted } from "../../../HtmlUtils";
-import { canEditContent, editEvent, isContentActionable } from "../../../utils/EventUtils";
+import { canEditContent, editEvent, isContentActionable, isVoiceMessage } from "../../../utils/EventUtils";
 import IconizedContextMenu, { IconizedContextMenuOption, IconizedContextMenuOptionList } from "./IconizedContextMenu";
 import { Action } from "../../../dispatcher/actions";
 import { type RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks";
@@ -76,6 +77,7 @@ import { type ShowThreadPayload } from "../../../dispatcher/payloads/ShowThreadP
 import { CardContext } from "../right_panel/context";
 import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
+import { originalExtension, saveVoiceMessage } from "../../../telemat/saveVoice";
 
 interface IReplyInThreadButton {
     mxEvent: MatrixEvent;
@@ -265,6 +267,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             mxEvent,
             onCloseDialog,
         });
+        this.closeMenu();
+    };
+
+    private onSaveVoiceClick = (format: "mp3" | "original") => (): void => {
+        void saveVoiceMessage(this.props.mxEvent, format);
         this.closeMenu();
     };
 
@@ -475,6 +482,27 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                     label={_t("action|forward")}
                     onClick={this.onForwardClick(forwardableEvent)}
                 />
+            );
+        }
+
+        let saveVoiceButtons: JSX.Element | undefined;
+        if (isSent && !mxEvent.isRedacted() && isVoiceMessage(mxEvent)) {
+            const extension = originalExtension(mxEvent);
+            saveVoiceButtons = (
+                <>
+                    <IconizedContextMenuOption
+                        icon={<DownloadIcon />}
+                        label="Save as MP3"
+                        onClick={this.onSaveVoiceClick("mp3")}
+                    />
+                    {extension !== "mp3" && (
+                        <IconizedContextMenuOption
+                            icon={<DownloadIcon />}
+                            label={`Save original (${extension.toUpperCase()})`}
+                            onClick={this.onSaveVoiceClick("original")}
+                        />
+                    )}
+                </>
             );
         }
 
@@ -727,6 +755,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {openInMapSiteButton}
                 {endPollButton}
                 {forwardButton}
+                {saveVoiceButtons}
                 {permalinkButton}
                 {reportEventButton}
                 {externalURLButton}
