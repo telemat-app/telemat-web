@@ -11,13 +11,15 @@ import { capUnreadCount } from "./unreadCount";
 
 /**
  * A chat from a line of events: "a" is another's message, "m" the user's own, "s" someone joining,
- * "r" a reaction, "e" an edit, "d" a deleted message, "c" its start.
+ * "h" a call from another answered on the phone, "x" one missed, "r" a reaction, "e" an edit, "d" a deleted message, "c" its start.
  */
 function chat(line: string, readUpTo?: number): Room {
     const events = [...line].map((kind, i) => ({
         getId: () => `$${i}`,
         getSender: () => (kind === "m" ? "@me:x" : "@a:x"),
         getType: () => ({ c: "m.room.create", r: "m.reaction" })[kind] ?? "m.room.message",
+        getContent: () =>
+            "hx".includes(kind) ? { "app.telemat.call": { state: kind === "h" ? "ended" : "missed" } } : {},
         isRedacted: () => kind === "d",
         isRelation: () => kind === "e",
         isState: () => "sc".includes(kind),
@@ -49,6 +51,11 @@ describe("capUnreadCount", () => {
         expect(capUnreadCount(chat("amr"), 1)).toBe(0);
         expect(capUnreadCount(chat("maeedr"), 5)).toBe(1);
         expect(capUnreadCount(chat("csdd"), 1)).toBe(0);
+    });
+
+    it("counts missed calls, but not those answered on the phone", () => {
+        expect(capUnreadCount(chat("mh"), 1)).toBe(0);
+        expect(capUnreadCount(chat("mahx"), 3)).toBe(2);
     });
 
     it("believes the server where not enough is loaded, or when it counts less", () => {

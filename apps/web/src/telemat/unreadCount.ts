@@ -6,13 +6,19 @@ Please see LICENSE files in the repository root for full details.
 
 import { EventType, type MatrixEvent, RelationType, type Room } from "matrix-js-sdk/src/matrix";
 
+import { bridgedCall } from "./bridgeNotices";
 import { isOwnSender } from "./ownAccounts";
 
-/** Whether it's a message to read, not a reaction, an edit or what's left of a deleted message. */
+/**
+ * Whether it's a message to read, not a reaction, an edit, what's left of a deleted message or a call the user answered
+ * or declined on the phone, which the server counted while it rang.
+ */
 function isMessage(event: MatrixEvent): boolean {
     const type = event.getType();
     if (type === EventType.Reaction || type === EventType.RoomRedaction) return false;
-    return !event.isRedacted() && !event.isRelation(RelationType.Replace);
+    if (event.isRedacted() || event.isRelation(RelationType.Replace)) return false;
+    const outcome = bridgedCall(event.getContent())?.outcome;
+    return outcome !== "ended" && outcome !== "declined";
 }
 
 /**
