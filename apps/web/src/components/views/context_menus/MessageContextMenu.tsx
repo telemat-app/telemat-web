@@ -77,7 +77,8 @@ import { type ShowThreadPayload } from "../../../dispatcher/payloads/ShowThreadP
 import { CardContext } from "../right_panel/context";
 import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
-import { originalExtension, saveVoiceMessage } from "../../../telemat/saveVoice";
+import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
+import { isCircleVideo } from "../../../telemat/transcripts";
 
 interface IReplyInThreadButton {
     mxEvent: MatrixEvent;
@@ -272,6 +273,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
     private onSaveVoiceClick = (format: "mp3" | "original") => (): void => {
         void saveVoiceMessage(this.props.mxEvent, format);
+        this.closeMenu();
+    };
+
+    private onSaveVideoClick = (): void => {
+        void saveVideoMessage(this.props.mxEvent);
         this.closeMenu();
     };
 
@@ -485,10 +491,10 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             );
         }
 
-        let saveVoiceButtons: JSX.Element | undefined;
+        let saveMessageButtons: JSX.Element | undefined;
         if (isSent && !mxEvent.isRedacted() && isVoiceMessage(mxEvent)) {
             const extension = originalExtension(mxEvent);
-            saveVoiceButtons = (
+            saveMessageButtons = (
                 <>
                     <IconizedContextMenuOption
                         icon={<DownloadIcon />}
@@ -503,6 +509,10 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                         />
                     )}
                 </>
+            );
+        } else if (isSent && isCircleVideo(mxEvent)) {
+            saveMessageButtons = (
+                <IconizedContextMenuOption icon={<DownloadIcon />} label="Save video" onClick={this.onSaveVideoClick} />
             );
         }
 
@@ -755,7 +765,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {openInMapSiteButton}
                 {endPollButton}
                 {forwardButton}
-                {saveVoiceButtons}
+                {saveMessageButtons}
                 {permalinkButton}
                 {reportEventButton}
                 {externalURLButton}

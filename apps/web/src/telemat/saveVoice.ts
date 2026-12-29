@@ -34,8 +34,16 @@ export function originalExtension(mxEvent: MatrixEvent): string {
     return named?.toLowerCase() || mime.getExtension(mimeType) || "ogg";
 }
 
-/** "Voice message Anna 2026-12-28 14-30-05.mp3": most voice messages have no name of their own, or all the same. */
-export function voiceFileName(mxEvent: MatrixEvent, extension: string): string {
+/** The extension of a video message's file: "mp4" nearly always. */
+export function videoExtension(mxEvent: MatrixEvent): string {
+    const mimeType = String(mxEvent.getContent().info?.mimetype ?? "").split(";")[0];
+    if (mimeType === "video/webm") return "webm";
+    if (mimeType === "video/quicktime") return "mov";
+    return "mp4";
+}
+
+/** "Voice message Anna 2026-12-28 14-30-05.mp3": most of these messages have no name of their own, or all the same. */
+export function messageFileName(kind: "Voice" | "Video", mxEvent: MatrixEvent, extension: string): string {
     const date = mxEvent.getDate() ?? new Date();
     const two = (n: number): string => String(n).padStart(2, "0");
     const day = [date.getFullYear(), two(date.getMonth() + 1), two(date.getDate())].join("-");
@@ -45,7 +53,7 @@ export function voiceFileName(mxEvent: MatrixEvent, extension: string): string {
         .replace(/[\\/:*?"<>|\p{Cc}]/gu, " ")
         .replace(/\s+/g, " ")
         .trim();
-    return `${["Voice message", sender, day, time].filter(Boolean).join(" ")}.${extension}`;
+    return `${[`${kind} message`, sender, day, time].filter(Boolean).join(" ")}.${extension}`;
 }
 
 async function decode(data: ArrayBuffer): Promise<AudioBuffer> {
@@ -88,17 +96,24 @@ export async function encodeMp3(
 
 /** Saves a voice message to the device, as MP3 or as it was sent. */
 export async function saveVoiceMessage(mxEvent: MatrixEvent, format: "mp3" | "original"): Promise<void> {
+    const extension = originalExtension(mxEvent);
+    const converts = format === "mp3" && extension !== "mp3";
+    await save(mxEvent, messageFileName("Voice", mxEvent, converts ? "mp3" : extension), async (source) =>
+        converts ? encodeMp3(await decode(await source.arrayBuffer())) : source,
+    );
+}
+
+/** Saves a round video message to the device, as it was sent. */
+export async function saveVideoMessage(mxEvent: MatrixEvent): Promise<void> {
+    await save(mxEvent, messageFileName("Video", mxEvent, videoExtension(mxEvent)), async (source) => source);
+}
+
+async function save(mxEvent: MatrixEvent, name: string, convert: (source: Blob) => Promise<Blob>): Promise<void> {
     const helper = new MediaEventHelper(mxEvent);
     try {
-        const source = await helper.sourceBlob.value;
-        const extension = originalExtension(mxEvent);
-        const converts = format === "mp3" && extension !== "mp3";
-        await downloader.download({
-            blob: converts ? await encodeMp3(await decode(await source.arrayBuffer())) : source,
-            name: voiceFileName(mxEvent, converts ? "mp3" : extension),
-        });
+        await downloader.download({ blob: await convert(await helper.sourceBlob.value), name });
     } catch (e) {
-        logger.error("Telemat: couldn't save a voice message", e);
+        logger.error("Telemat: couldn't save a message", e);
         Modal.createDialog(ErrorDialog, {
             title: _t("timeline|download_failed"),
             description: `${_t("timeline|download_failed_description")}\n\n${String(e)}`,

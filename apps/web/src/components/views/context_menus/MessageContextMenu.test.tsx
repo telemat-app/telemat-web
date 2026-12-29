@@ -41,7 +41,7 @@ import SettingsStore from "../../../settings/SettingsStore";
 import { ReadPinsEventId } from "../right_panel/types";
 import { Action } from "../../../dispatcher/actions";
 import { ScopedRoomContextProvider } from "../../../contexts/ScopedRoomContext.tsx";
-import { saveVoiceMessage } from "../../../telemat/saveVoice";
+import { saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
 
 vi.mock("../../../utils/strings", () => ({
     getSelectedText: vi.fn(),
@@ -58,6 +58,7 @@ vi.mock("../../../dispatcher/dispatcher");
 vi.mock("../../../telemat/saveVoice", async () => ({
     ...(await vi.importActual("../../../telemat/saveVoice")),
     saveVoiceMessage: vi.fn(),
+    saveVideoMessage: vi.fn(),
 }));
 
 const roomId = "roomid";
@@ -88,7 +89,7 @@ describe("MessageContextMenu", () => {
         expect(copyLinkButton).toBeFalsy();
     });
 
-    describe("saving voice messages", () => {
+    describe("saving voice and video messages", () => {
         const voice = (mimetype: string): object => ({
             "msgtype": "m.audio",
             "body": "Voice message",
@@ -108,6 +109,12 @@ describe("MessageContextMenu", () => {
             createMenuWithContent(voice("audio/mpeg"));
             expect(screen.getByRole("menuitem", { name: "Save as MP3" })).toBeInTheDocument();
             expect(screen.queryByRole("menuitem", { name: /Save original/ })).not.toBeInTheDocument();
+        });
+
+        it("offers the video of a round video message", async () => {
+            createMenuWithContent({ "msgtype": "m.video", "body": "circle.mp4", "org.interferolog.circle": true });
+            await userEvent.click(screen.getByRole("menuitem", { name: "Save video" }));
+            expect(saveVideoMessage).toHaveBeenCalled();
         });
 
         it("isn't offered for other messages", () => {
