@@ -22,6 +22,12 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2026-12-30",
+        items: [
+            "Scheduled messages, above your chats and in the menu under your picture, lists those of every chat: change, send or delete them there.",
+        ],
+    },
+    {
         date: "2026-12-24",
         items: [
             "A bar above the chats tells when a new version is ready: Update reloads Telemat, with your screen kept until it's done.",

@@ -17,6 +17,7 @@ import {
     LinkIcon,
     PlusIcon,
     QrCodeIcon,
+    TimeIcon,
     UserAddIcon,
     UserProfileIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
@@ -85,6 +86,8 @@ export interface UserMenuViewSnapshot {
         openFeedback: boolean;
         /** Telemat: for the server's admins, a link to make an account on it. */
         inviteToServer?: boolean;
+        /** Telemat: the messages to be sent later, of every chat. */
+        openScheduled?: boolean;
         /** Telemat: the user's QR code and link, for others to start a chat with them. */
         shareContact?: boolean;
         /** Telemat: adds it to the home screen, as an app. */
@@ -138,6 +141,10 @@ export declare interface UserMenuViewActions {
      * Telemat: called to make an invite link to the homeserver.
      */
     inviteToServer?: () => void;
+    /**
+     * Telemat: called to show the messages to be sent later.
+     */
+    openScheduled?: () => void;
     /**
      * Telemat: called to show the user's QR code and link.
      */
@@ -284,6 +291,9 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                     )}
                     {actions.openAccounts && vm.openAccounts && (
                         <MenuItem Icon={LinkIcon} label="Messengers" onSelect={vm.openAccounts} />
+                    )}
+                    {actions.openScheduled && vm.openScheduled && (
+                        <MenuItem Icon={TimeIcon} label="Scheduled messages" onSelect={vm.openScheduled} />
                     )}
                     {actions.linkNewDevice && (
                         <MenuItem

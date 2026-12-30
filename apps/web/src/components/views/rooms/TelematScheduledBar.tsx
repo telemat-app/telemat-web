@@ -36,14 +36,6 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
         };
     }, [client, roomId]);
 
-    // Sent ones leave the list once their time has come.
-    useEffect(() => {
-        if (messages.length === 0) return;
-        const wait = Math.max(1000, messages[0].sendAt - Date.now() + 2000);
-        const timer = setTimeout(() => void scheduledMessages.refresh(client), Math.min(wait, 60 * 60 * 1000));
-        return () => clearTimeout(timer);
-    }, [client, messages]);
-
     if (messages.length === 0) return null;
     return (
         <div className="mx_TelematScheduled">
@@ -94,8 +86,15 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
     );
 }
 
+interface EditorProps {
+    message: ScheduledMessage;
+    /** The chat it's for, where that isn't clear already. */
+    title?: string;
+    onDone: () => void;
+}
+
 /** A scheduled message's text and time, being changed. */
-function ScheduledEditor({ message, onDone }: { message: ScheduledMessage; onDone: () => void }): JSX.Element {
+export function ScheduledEditor({ message, title, onDone }: EditorProps): JSX.Element {
     const client = useMatrixClientContext();
     const [body, setBody] = useState(scheduledMessageText(message));
     const [sendAt, setSendAt] = useState(message.sendAt);
@@ -120,6 +119,7 @@ function ScheduledEditor({ message, onDone }: { message: ScheduledMessage; onDon
 
     return (
         <li className="mx_TelematScheduled_editor">
+            {title && <strong>{title}</strong>}
             <textarea
                 value={body}
                 autoFocus

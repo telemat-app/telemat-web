@@ -37,6 +37,7 @@ interface DelayedEventItem {
 /** The user's scheduled messages, which the homeserver keeps, so every device sees and can change them. */
 class ScheduledMessages extends EventEmitter {
     public messages: ScheduledMessage[] = [];
+    private timer?: ReturnType<typeof setTimeout>;
 
     /** The scheduled messages of a room, soonest first. */
     public inRoom(roomId: string): ScheduledMessage[] {
@@ -71,10 +72,19 @@ class ScheduledMessages extends EventEmitter {
                 }),
             );
             this.messages = messages;
+            this.refreshOnceSent(client);
             this.emit(SCHEDULED_UPDATE_EVENT);
         } catch (e) {
             logger.warn("Couldn't list the scheduled messages", e);
         }
+    }
+
+    /** Sent ones leave the list once their time has come. */
+    private refreshOnceSent(client: MatrixClient): void {
+        clearTimeout(this.timer);
+        if (this.messages.length === 0) return;
+        const wait = Math.max(1000, this.messages[0].sendAt - Date.now() + 2000);
+        this.timer = setTimeout(() => void this.refresh(client), Math.min(wait, 60 * 60 * 1000));
     }
 
     public async schedule(
@@ -154,12 +164,39 @@ export function scheduledMessageText(message: ScheduledMessage): string {
     return typeof body === "string" && body ? body : "Encrypted message";
 }
 
+/** The scheduled messages, soonest first, by the day they're sent on. */
+export function scheduledByDay(
+    messages: ScheduledMessage[],
+    now = new Date(),
+): { day: string; messages: ScheduledMessage[] }[] {
+    const tomorrow = new Date(now);
+    tomorrow.setDate(now.getDate() + 1);
+    const days = new Map<string, ScheduledMessage[]>();
+    for (const message of messages) {
+        const date = new Date(message.sendAt);
+        let day = date.toLocaleDateString(undefined, {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: date.getFullYear() === now.getFullYear() ? undefined : "numeric",
+        });
+        if (date.toDateString() === now.toDateString()) day = "Today";
+        else if (date.toDateString() === tomorrow.toDateString()) day = "Tomorrow";
+        days.set(day, [...(days.get(day) ?? []), message]);
+    }
+    return [...days].map(([day, messages]) => ({ day, messages }));
+}
+
+export function formatSendTime(sendAt: number): string {
+    return new Date(sendAt).toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+}
+
 export function formatSendAt(sendAt: number): string {
     const date = new Date(sendAt);
     const today = new Date();
     const tomorrow = new Date();
     tomorrow.setDate(today.getDate() + 1);
-    const time = date.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+    const time = formatSendTime(sendAt);
     if (date.toDateString() === today.toDateString()) return `today at ${time}`;
     if (date.toDateString() === tomorrow.toDateString()) return `tomorrow at ${time}`;
     return `${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: date.getFullYear() === today.getFullYear() ? undefined : "numeric" })} at ${time}`;

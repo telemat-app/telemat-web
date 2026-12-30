@@ -680,6 +680,99 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* Every chat's scheduled messages. */
+.mx_TelematScheduledDialog {
+    width: 560px;
+    max-width: 100%;
+
+    .mx_TelematScheduled {
+        margin: 0;
+        border: none;
+    }
+
+    h3 {
+        margin: var(--cpd-space-4x) 0 var(--cpd-space-1x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-semibold);
+    }
+
+    .mx_TelematScheduled .mx_TelematScheduled_list {
+        padding: 0;
+
+        > li {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 0;
+            padding: var(--cpd-space-2x) 0;
+        }
+    }
+
+    .mx_TelematScheduled .mx_TelematScheduled_list .mx_TelematScheduledDialog_message {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--cpd-space-3x);
+        width: 100%;
+        padding: var(--cpd-space-1x);
+        border-radius: var(--cpd-space-2x);
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-regular);
+        text-align: start;
+
+        &:hover {
+            background: var(--cpd-color-bg-action-tertiary-hovered);
+        }
+    }
+
+    .mx_TelematScheduledDialog_text {
+        display: grid;
+        flex: 1;
+        grid-template-columns: 1fr auto;
+        gap: 0 var(--cpd-space-2x);
+        min-width: 0;
+    }
+
+    .mx_TelematScheduledDialog_chat {
+        overflow: hidden;
+        font: var(--cpd-font-body-md-semibold);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .mx_TelematScheduledDialog_body {
+        display: -webkit-box;
+        grid-column: 1 / -1;
+        overflow: hidden;
+        color: var(--cpd-color-text-secondary);
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+    }
+
+    .mx_TelematScheduledDialog_actions {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-1x);
+        /* Under the text, past the picture. */
+        padding-inline-start: calc(36px + var(--cpd-space-2x));
+
+        button,
+        span {
+            padding: var(--cpd-space-1x) var(--cpd-space-2x);
+        }
+    }
+
+    .mx_TelematScheduledDialog_error {
+        color: var(--cpd-color-text-critical-primary);
+    }
+
+    .mx_TelematScheduledDialog_empty {
+        padding: var(--cpd-space-8x) 0;
+        color: var(--cpd-color-text-secondary);
+        text-align: center;
+    }
+}
+
 /* A voice message's text sent along with it. */
 .mx_TelematAutoTranscript {
     .mx_TelematAutoTranscript_label {

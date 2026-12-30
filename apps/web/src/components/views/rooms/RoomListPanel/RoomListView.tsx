@@ -21,6 +21,7 @@ import { Landmark, LandmarkNavigation } from "../../../../accessibility/Landmark
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats, ArchiveHeader } from "./ArchivedChats";
+import { ScheduledRow } from "./ScheduledRow";
 import { useEmptyList } from "./EmptyList";
 import { AccountChips } from "./AccountChips";
 import { ChatFilters } from "./ChatFilters";
@@ -101,7 +102,12 @@ export function RoomListView(): JSX.Element {
                 vm={vm}
                 renderAvatar={renderAvatar}
                 onKeyDown={onKeyDown}
-                listHeader={<ArchivedChats />}
+                listHeader={
+                    <>
+                        <ScheduledRow />
+                        <ArchivedChats />
+                    </>
+                }
                 emptyList={emptyList}
             />
         </>
