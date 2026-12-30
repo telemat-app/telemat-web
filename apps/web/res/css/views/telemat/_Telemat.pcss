@@ -467,6 +467,11 @@ Please see LICENSE files in the repository root for full details.
         &:hover {
             background: var(--cpd-color-bg-subtle-secondary);
         }
+
+        &[aria-pressed="true"] {
+            border-color: var(--cpd-color-border-interactive-primary);
+            background: var(--cpd-color-bg-subtle-secondary);
+        }
     }
 
     .mx_TelematScheduleDialog_presetTime {
@@ -1519,6 +1524,331 @@ Please see LICENSE files in the repository root for full details.
         svg {
             width: 24px;
             height: 24px;
+        }
+    }
+}
+
+/* Pictures and videos full screen, from the search or someone's profile. */
+.mx_TelematSlides {
+    display: contents;
+
+    .mx_TelematSlides_video {
+        max-width: 95%;
+        max-height: 95%;
+    }
+
+    .mx_TelematSlides_caption {
+        font: var(--cpd-font-body-sm-regular);
+        opacity: 0.8;
+    }
+
+    /* The picture gives way to the row under it. */
+    .mx_ImageView_content {
+        flex: 1;
+        min-height: 0;
+    }
+
+    .mx_TelematSlides_strip {
+        pointer-events: initial;
+        display: flex;
+        flex-shrink: 0;
+        gap: var(--cpd-space-1x);
+        max-width: 100%;
+        box-sizing: border-box;
+        margin: 0 auto;
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+        overflow-x: auto;
+
+        button {
+            flex-shrink: 0;
+            width: 56px;
+            height: 56px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            overflow: hidden;
+            background: rgb(255, 255, 255, 0.1);
+            opacity: 0.5;
+            cursor: pointer;
+
+            &:hover,
+            &[aria-current="true"] {
+                opacity: 1;
+            }
+
+            &[aria-current="true"] {
+                box-shadow: 0 0 0 2px #fff;
+            }
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+}
+
+/* The search in a chat. */
+.mx_TelematChatSearch {
+    .mx_TelematChatSearch_header {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        flex: 1;
+        min-width: 0;
+
+        > :first-child {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    /* The browser's calendar opens at the date field, which itself isn't shown. */
+    .mx_TelematChatSearch_calendar {
+        position: relative;
+        display: flex;
+
+        input {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            padding: 0;
+            border: none;
+            opacity: 0;
+            pointer-events: none;
+        }
+    }
+
+    .mx_TelematChatSearch_tabs {
+        display: flex;
+        flex-shrink: 0;
+        gap: var(--cpd-space-1x);
+        padding: var(--cpd-space-2x) var(--cpd-space-3x) 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        border-bottom: 1px solid var(--cpd-color-separator-primary);
+
+        button {
+            flex-shrink: 0;
+            padding: var(--cpd-space-2x);
+            border: none;
+            border-bottom: 2px solid transparent;
+            background: none;
+            color: var(--cpd-color-text-secondary);
+            font: var(--cpd-font-body-md-medium);
+            cursor: pointer;
+
+            &:hover {
+                color: var(--cpd-color-text-primary);
+            }
+
+            &[aria-selected="true"] {
+                border-color: var(--cpd-color-bg-accent-rest);
+                color: var(--cpd-color-text-primary);
+            }
+        }
+    }
+
+    .mx_TelematChatSearch_date {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        flex-shrink: 0;
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-medium);
+    }
+
+    .mx_TelematChatSearch_list {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+
+        h3 {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            margin: 0;
+            padding: var(--cpd-space-2x) var(--cpd-space-4x);
+            background: var(--cpd-color-bg-canvas-default);
+            color: var(--cpd-color-text-secondary);
+            font: var(--cpd-font-body-sm-semibold);
+        }
+    }
+
+    .mx_TelematChatSearch_end {
+        display: flex;
+        justify-content: center;
+        padding: var(--cpd-space-4x);
+    }
+
+    .mx_TelematChatSearch_grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        gap: 2px;
+    }
+
+    .mx_TelematChatSearch_tile {
+        position: relative;
+        display: grid;
+        place-items: center;
+        aspect-ratio: 1;
+        min-width: 0;
+        padding: 0;
+        border: none;
+        overflow: hidden;
+        background: var(--cpd-color-bg-subtle-secondary);
+        color: var(--cpd-color-icon-secondary);
+        cursor: pointer;
+
+        img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        &:hover img {
+            filter: brightness(0.9);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--cpd-color-border-focused);
+            outline-offset: -2px;
+        }
+
+        svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        span {
+            position: absolute;
+            left: 4px;
+            bottom: 4px;
+            padding: 0 6px;
+            border-radius: 8px;
+            background: rgb(0, 0, 0, 0.55);
+            color: #fff;
+            font: var(--cpd-font-body-xs-medium);
+        }
+    }
+
+    .mx_TelematChatSearch_row {
+        display: flex;
+        align-items: flex-start;
+        gap: var(--cpd-space-3x);
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+
+        &:hover {
+            background: var(--cpd-color-bg-action-secondary-hovered);
+        }
+    }
+
+    .mx_TelematChatSearch_rowMain {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .mx_TelematChatSearch_rowTop,
+    .mx_TelematChatSearch_source {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+
+        span {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    .mx_TelematChatSearch_rowTop span {
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-semibold);
+    }
+
+    .mx_TelematChatSearch_text {
+        display: -webkit-box;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
+        line-clamp: 3;
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-regular);
+
+        mark {
+            background: none;
+            color: var(--cpd-color-text-action-accent);
+            font-weight: var(--cpd-font-weight-semibold);
+        }
+    }
+
+    .mx_TelematChatSearch_item {
+        display: flex;
+        flex-direction: column;
+        gap: var(--cpd-space-1x);
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    }
+
+    .mx_TelematChatSearch_link {
+        display: flex;
+        gap: var(--cpd-space-3x);
+        padding: var(--cpd-space-1x) 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .mx_TelematChatSearch_linkIcon {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        overflow: hidden;
+        background: var(--cpd-color-bg-subtle-secondary);
+        color: var(--cpd-color-icon-secondary);
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .mx_TelematChatSearch_linkText {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        font: var(--cpd-font-body-md-regular);
+
+        > * {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        b {
+            font: var(--cpd-font-body-md-semibold);
+        }
+
+        > span {
+            color: var(--cpd-color-text-secondary);
+        }
+
+        .mx_TelematChatSearch_url {
+            color: var(--cpd-color-text-link-external);
         }
     }
 }

@@ -11,6 +11,7 @@ import { type VerificationRequest } from "matrix-js-sdk/src/crypto-api";
 
 import { type RightPanelPhases } from "./RightPanelStorePhases";
 import { type DocumentFile } from "../../@types/document-viewer";
+import { type SearchKind } from "../../telemat/chatSearch";
 
 export interface IRightPanelCardState {
     member?: RoomMember | User;
@@ -26,6 +27,8 @@ export interface IRightPanelCardState {
     initialEventScrollIntoView?: boolean;
     // room summary
     focusRoomSearch?: boolean;
+    // Telemat: the search in the chat
+    telematSearch?: { kind?: SearchKind; query?: string };
     // document viewer: Either an event or file that's been attached.
     documentViewer?: { event: MatrixEvent } | { file: DocumentFile };
 }

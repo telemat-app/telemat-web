@@ -24,8 +24,6 @@ import {
 } from "@element-hq/web-shared-components";
 
 import * as Avatar from "../../Avatar";
-import Modal from "../../Modal";
-import ImageView from "../../components/views/elements/ImageView";
 import { mediaFromMxc } from "../../customisations/Media";
 import { LocalRoom } from "../../models/LocalRoom";
 import { type IOOBData } from "../../stores/ThreepidInviteStore";
@@ -33,6 +31,7 @@ import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
 import { arrayHasDiff, filterBoolean } from "../../utils/arrays";
 import { MediaPreviewValue } from "../../@types/media_preview";
+import { openRoomPhotos } from "../../telemat/profilePhotos";
 
 interface Props {
     /**
@@ -144,19 +143,8 @@ export class RoomAvatarViewModel
 
     public onClick = (): void => {
         if (this.props.viewAvatarOnClick && this.snapshot.current.urls[0]) {
-            const avatarUrl = Avatar.avatarUrlForRoom(this.props.room ?? null);
-            if (!avatarUrl) return;
-
-            Modal.createDialog(
-                ImageView,
-                {
-                    src: avatarUrl,
-                    name: this.props.room?.name,
-                },
-                "mx_Dialog_lightbox",
-                undefined,
-                true,
-            );
+            // Telemat: with the ones before it, and a direct chat's, which is the other person's.
+            if (this.props.room) openRoomPhotos(this.props.room);
             return;
         }
 

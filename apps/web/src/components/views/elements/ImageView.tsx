@@ -12,6 +12,7 @@ import React, { type JSX, createRef, type CSSProperties, useEffect } from "react
 import FocusLock from "react-focus-lock";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import {
+    ChatIcon,
     CloseIcon,
     DownloadIcon,
     ImageErrorIcon,
@@ -95,6 +96,15 @@ interface IProps {
      * beside the image as the view model allows, and the left and right arrow keys navigate.
      */
     navigation?: LightboxNavigationViewModel;
+
+    /** Telemat: shown in the image's place, e.g. a video; the zoom and rotation buttons are left out then. */
+    telematBody?: JSX.Element;
+    /** Telemat: what the picture is, where it isn't a message's. */
+    telematInfo?: JSX.Element;
+    /** Telemat: shown under the image. */
+    telematFooter?: JSX.Element;
+    /** Telemat: goes to the message in the chat, from a button. */
+    telematShowInChat?: () => void;
 }
 
 interface IState {
@@ -550,7 +560,7 @@ export default class ImageView extends React.Component<IProps, IState> {
             // If there is no event - we're viewing an avatar, we set
             // an empty div here, since the panel uses space-between
             // and we want the same placement of elements
-            info = <div />;
+            info = this.props.telematInfo ?? <div />;
         }
 
         let contextMenuButton: JSX.Element | undefined;
@@ -586,15 +596,16 @@ export default class ImageView extends React.Component<IProps, IState> {
                 onMouseUp={this.onEndMoving}
                 onMouseLeave={this.onEndMoving}
             >
-                {this.props.src === null && (
+                {this.props.telematBody}
+                {this.props.src === null && !this.props.telematBody && (
                     <MediaProcessingError className="mx_ImageView_error" Icon={ImageErrorIcon}>
                         {_t("timeline|m.image|error")}
                     </MediaProcessingError>
                 )}
                 {/* Hidden rather than removed: the load listener added on mount must stay on this element */}
                 <img
-                    src={this.props.src ?? undefined}
-                    hidden={this.props.src === null}
+                    src={(!this.props.telematBody && this.props.src) || undefined}
+                    hidden={this.props.src === null || !!this.props.telematBody}
                     style={style}
                     alt={this.props.name}
                     ref={this.image}
@@ -623,34 +634,47 @@ export default class ImageView extends React.Component<IProps, IState> {
                     {info}
                     {title}
                     <div className="mx_ImageView_toolbar">
-                        <AccessibleButton
-                            className="mx_ImageView_button"
-                            title={_t("action|zoom_out")}
-                            onClick={this.onZoomOutClick}
-                        >
-                            <ZoomOutIcon />
-                        </AccessibleButton>
-                        <AccessibleButton
-                            className="mx_ImageView_button"
-                            title={_t("action|zoom_in")}
-                            onClick={this.onZoomInClick}
-                        >
-                            <ZoomInIcon />
-                        </AccessibleButton>
-                        <AccessibleButton
-                            className="mx_ImageView_button"
-                            title={_t("lightbox|rotate_left")}
-                            onClick={this.onRotateCounterClockwiseClick}
-                        >
-                            <RotateLeftIcon />
-                        </AccessibleButton>
-                        <AccessibleButton
-                            className="mx_ImageView_button"
-                            title={_t("lightbox|rotate_right")}
-                            onClick={this.onRotateClockwiseClick}
-                        >
-                            <RotateRightIcon />
-                        </AccessibleButton>
+                        {this.props.telematShowInChat && (
+                            <AccessibleButton
+                                className="mx_ImageView_button"
+                                title="Show in chat"
+                                onClick={this.props.telematShowInChat}
+                            >
+                                <ChatIcon />
+                            </AccessibleButton>
+                        )}
+                        {!this.props.telematBody && (
+                            <>
+                                <AccessibleButton
+                                    className="mx_ImageView_button"
+                                    title={_t("action|zoom_out")}
+                                    onClick={this.onZoomOutClick}
+                                >
+                                    <ZoomOutIcon />
+                                </AccessibleButton>
+                                <AccessibleButton
+                                    className="mx_ImageView_button"
+                                    title={_t("action|zoom_in")}
+                                    onClick={this.onZoomInClick}
+                                >
+                                    <ZoomInIcon />
+                                </AccessibleButton>
+                                <AccessibleButton
+                                    className="mx_ImageView_button mx_ImageView_button_rotate"
+                                    title={_t("lightbox|rotate_left")}
+                                    onClick={this.onRotateCounterClockwiseClick}
+                                >
+                                    <RotateLeftIcon />
+                                </AccessibleButton>
+                                <AccessibleButton
+                                    className="mx_ImageView_button mx_ImageView_button_rotate"
+                                    title={_t("lightbox|rotate_right")}
+                                    onClick={this.onRotateClockwiseClick}
+                                >
+                                    <RotateRightIcon />
+                                </AccessibleButton>
+                            </>
+                        )}
                         <DownloadButton
                             url={this.props.src ?? ""}
                             fileName={this.props.name}
@@ -675,6 +699,7 @@ export default class ImageView extends React.Component<IProps, IState> {
                 ) : (
                     <div className="mx_ImageView_content">{image}</div>
                 )}
+                {this.props.telematFooter}
             </FocusLock>
         );
     }

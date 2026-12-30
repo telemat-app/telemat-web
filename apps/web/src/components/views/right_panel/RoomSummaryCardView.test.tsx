@@ -203,7 +203,7 @@ describe("<RoomSummaryCard />", () => {
     it("opens room file panel on button click", () => {
         const { getByText } = getComponent();
 
-        fireEvent.click(getByText("Files"));
+        fireEvent.click(getByText("Media, files and links"));
 
         expect(vmDefaultValues.onRoomFilesClick).toHaveBeenCalled();
     });

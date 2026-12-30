@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { nativeCallLink, roomSubtitle } from "../../../../telemat/nativeChats";
 import { bridgedChatId } from "../../../../telemat/origin";
+import { hasRoomPhoto } from "../../../../telemat/profilePhotos";
 import { useIsPhone } from "../../../../telemat/phone";
 import { Action } from "../../../../dispatcher/actions";
 import { useTopic } from "../../../../hooks/room/useTopic";
@@ -25,6 +26,7 @@ import NotificationsIcon from "@vector-im/compound-design-tokens/assets/web/icon
 import VerifiedIcon from "@vector-im/compound-design-tokens/assets/web/icons/verified";
 import ErrorIcon from "@vector-im/compound-design-tokens/assets/web/icons/error-solid";
 import ArrowLeftIcon from "@vector-im/compound-design-tokens/assets/web/icons/arrow-left";
+import SearchIcon from "@vector-im/compound-design-tokens/assets/web/icons/search";
 import PublicIcon from "@vector-im/compound-design-tokens/assets/web/icons/public";
 import { HistoryVisibility, JoinRule, type Room } from "matrix-js-sdk/src/matrix";
 import { Flex, Box, StatusTextView } from "@element-hq/web-shared-components";
@@ -374,6 +376,18 @@ function RoomHeaderButtons({ room, extraButtons }: { room: Room; extraButtons?: 
 
             {showChatButton && <VideoRoomChatButton room={room} />}
 
+            <Tooltip label="Search in this chat">
+                <IconButton
+                    onClick={(evt) => {
+                        evt.stopPropagation();
+                        sdkContext.rightPanelStore.showOrHidePhase(RightPanelPhases.FilePanel);
+                    }}
+                    aria-label="Search in this chat"
+                >
+                    <ToggleableIcon Icon={SearchIcon} phase={RightPanelPhases.FilePanel} />
+                </IconButton>
+            </Tooltip>
+
             <Tooltip label={_t("common|threads")}>
                 <IconButton
                     indicator={notificationLevelToIndicator(threadNotifications)}
@@ -523,9 +537,11 @@ export default function RoomHeader({
                         room={room}
                         size="40px"
                         oobData={oobData}
+                        // Telemat: the picture opens; without one, the settings, where it can be set.
+                        viewAvatarOnClick={!(room instanceof LocalRoom)}
                         onClick={room instanceof LocalRoom ? undefined : onAvatarClick}
                         tabIndex={-1}
-                        altText={_t("room|header_avatar_open_settings_label")}
+                        altText={hasRoomPhoto(room) ? "View picture" : _t("room|header_avatar_open_settings_label")}
                     />
                 </WithPresenceIndicator>
                 {/* Disable on-click actions until the room is created */}

@@ -203,7 +203,10 @@ export function useRoomSummaryCardViewModel(
     };
 
     const onRoomFilesClick = (): void => {
-        RightPanelStore.instance.pushCard({ phase: RightPanelPhases.FilePanel }, true);
+        RightPanelStore.instance.pushCard(
+            { phase: RightPanelPhases.FilePanel, state: { telematSearch: { kind: "media" } } },
+            true,
+        );
     };
 
     const onRoomExtensionsClick = (): void => {

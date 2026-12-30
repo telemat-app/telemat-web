@@ -265,11 +265,7 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                                 {vm.pinCount}
                             </Text>
                         </MenuItem>
-                        <MenuItem
-                            Icon={FilesIcon}
-                            label={_t("right_panel|files_button")}
-                            onSelect={vm.onRoomFilesClick}
-                        />
+                        <MenuItem Icon={FilesIcon} label="Media, files and links" onSelect={vm.onRoomFilesClick} />
                         <MenuItem
                             Icon={ExtensionsIcon}
                             label={_t("right_panel|extensions_button")}

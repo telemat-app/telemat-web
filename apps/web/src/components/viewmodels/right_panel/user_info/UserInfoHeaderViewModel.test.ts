@@ -18,7 +18,7 @@ import { useUserfoHeaderViewModel } from "./UserInfoHeaderViewModel";
 import * as UseTimezone from "../../../../hooks/useUserTimezone";
 import SdkConfig from "../../../../SdkConfig";
 import Modal from "../../../../Modal";
-import ImageView from "../../../views/elements/ImageView";
+import { TelematSlidesDialog } from "../../../views/dialogs/TelematSlidesDialog";
 import * as Media from "../../../../customisations/Media";
 import { type IConfigOptions } from "../../../../IConfigOptions";
 
@@ -129,16 +129,15 @@ describe("useUserInfoHeaderViewModel", () => {
         result.current.onMemberAvatarClick();
 
         expect(spyModale).toHaveBeenCalledWith(
-            ImageView,
-            {
-                src: mockAvatarUrl,
-                name: defaultMember.name,
-            },
+            TelematSlidesDialog,
+            expect.objectContaining({
+                slides: [expect.objectContaining({ src: mockAvatarUrl, name: defaultMember.name })],
+            }),
             "mx_Dialog_lightbox",
             undefined,
             true,
         );
-        expect(spyMedia).toHaveBeenCalledWith(mockAvatarUrl);
+        expect(spyMedia).toHaveBeenCalledWith(mockAvatarUrl, mockClient);
     });
 
     it("should not open image dialog when avatar url is null", () => {

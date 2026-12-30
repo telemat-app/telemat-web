@@ -26,6 +26,7 @@ import {
 import { type ActionPayload } from "../../dispatcher/payloads";
 import { Action } from "../../dispatcher/actions";
 import { type ActiveRoomChangedPayload } from "../../dispatcher/payloads/ActiveRoomChangedPayload";
+import { type FocusMessageSearchPayload } from "../../dispatcher/payloads/FocusMessageSearchPayload";
 import { type OpenDocumentViewerPayload } from "../../dispatcher/payloads/OpenDocumentViewerPayload";
 import { SDKContextClass } from "../../contexts/SDKContextClass";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
@@ -114,8 +115,15 @@ export default class RightPanelStore extends ReadyWatchingStore {
             }
 
             case Action.FocusMessageSearch: {
-                if (this.currentCard.phase !== RightPanelPhases.RoomSummary) {
-                    this.setCard({ phase: RightPanelPhases.RoomSummary, state: { focusRoomSearch: true } });
+                // Telemat: the chat's search is its own panel. Words from the search of everything are looked for in
+                // the chat itself, with its results in the timeline.
+                const { initialText } = payload as FocusMessageSearchPayload;
+                if (initialText) {
+                    if (this.currentCard.phase !== RightPanelPhases.RoomSummary) {
+                        this.setCard({ phase: RightPanelPhases.RoomSummary, state: { focusRoomSearch: true } });
+                    }
+                } else if (this.currentCard.phase !== RightPanelPhases.FilePanel) {
+                    this.setCard({ phase: RightPanelPhases.FilePanel, state: { telematSearch: { kind: "text" } } });
                 }
                 this.show(null);
             }

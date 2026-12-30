@@ -19,7 +19,6 @@ import RoomSummaryCardView from "../views/right_panel/RoomSummaryCardView";
 import WidgetCard from "../views/right_panel/WidgetCard";
 import UserInfo from "../views/right_panel/UserInfo";
 import ThirdPartyMemberInfo from "../views/rooms/ThirdPartyMemberInfo";
-import FilePanel from "./FilePanel";
 import ThreadView from "./ThreadView";
 import ThreadPanel from "./ThreadPanel";
 import NotificationPanel from "./NotificationPanel";
@@ -34,6 +33,7 @@ import { Action } from "../../dispatcher/actions";
 import { DocumentViewerCard } from "../views/right_panel/DocumentViewerCard";
 import { type XOR } from "../../@types/common";
 import ExtensionsCard from "../views/right_panel/ExtensionsCard";
+import { TelematChatSearch } from "../views/right_panel/TelematChatSearch";
 import MemberListView from "../views/rooms/MemberList/MemberListView";
 
 interface BaseProps {
@@ -216,8 +216,17 @@ export default class RightPanel extends React.Component<Props, IState> {
                 }
                 break;
             case RightPanelPhases.FilePanel:
-                if (!!roomId) {
-                    card = <FilePanel roomId={roomId} onClose={this.onClose} />;
+                // Telemat: with the search in the chat.
+                if (this.props.room) {
+                    card = (
+                        <TelematChatSearch
+                            key={this.props.room.roomId}
+                            room={this.props.room}
+                            permalinkCreator={this.props.permalinkCreator}
+                            initial={cardState?.telematSearch}
+                            onClose={this.onClose}
+                        />
+                    );
                 }
                 break;
 

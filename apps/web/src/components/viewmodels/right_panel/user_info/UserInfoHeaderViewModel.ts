@@ -7,13 +7,11 @@ Please see LICENSE files in the repository root for full details.
 import { RoomMember, type User } from "matrix-js-sdk/src/matrix";
 import { useCallback, useContext } from "react";
 
-import { mediaFromMxc } from "../../../../customisations/Media";
-import Modal from "../../../../Modal";
-import ImageView from "../../../views/elements/ImageView";
 import SdkConfig from "../../../../SdkConfig";
 import MatrixClientContext from "../../../../contexts/MatrixClientContext";
 import { type Member } from "../../../views/right_panel/UserInfo";
 import { useUserTimezone } from "../../../../hooks/useUserTimezone";
+import { openProfilePhotos } from "../../../../telemat/profilePhotos";
 
 export interface PresenceInfo {
     lastActiveAgo: number | undefined;
@@ -80,16 +78,17 @@ export function useUserfoHeaderViewModel({ member, roomId }: UserInfoHeaderViewM
             ? (member as RoomMember).getMxcAvatarUrl()
             : (member as User).avatarUrl;
 
-        const httpUrl = mediaFromMxc(avatarUrl).srcHttp;
-        if (!httpUrl) return;
+        if (!avatarUrl) return;
 
-        const params = {
-            src: httpUrl,
-            name: (member as RoomMember).name || (member as User).displayName,
-        };
-
-        Modal.createDialog(ImageView, params, "mx_Dialog_lightbox", undefined, true);
-    }, [member]);
+        // Telemat: with the pictures they had before.
+        openProfilePhotos({
+            client: cli,
+            room: roomId ? cli.getRoom(roomId) : undefined,
+            userId: member.userId,
+            mxc: avatarUrl,
+            name: (member as RoomMember).name || (member as User).displayName || member.userId,
+        });
+    }, [cli, member, roomId]);
 
     if (member instanceof RoomMember && member.user) {
         precenseInfo.state = member.user.presence;

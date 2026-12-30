@@ -116,7 +116,10 @@ describe("useRoomSummaryCardViewModel", () => {
         const { result } = render();
 
         result.current.onRoomFilesClick();
-        expect(spy).toHaveBeenCalledWith({ phase: RightPanelPhases.FilePanel }, true);
+        expect(spy).toHaveBeenCalledWith(
+            { phase: RightPanelPhases.FilePanel, state: { telematSearch: { kind: "media" } } },
+            true,
+        );
     });
 
     it("should handle room extensions click", () => {
