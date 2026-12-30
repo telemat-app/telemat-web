@@ -22,6 +22,7 @@ import { LayoutSwitcher } from "../../LayoutSwitcher";
 import FontScalingPanel from "../../FontScalingPanel";
 import { ThemeChoicePanel } from "../../ThemeChoicePanel";
 import ImageSizePanel from "../../ImageSizePanel";
+import { TelematAccentPanel } from "../../TelematAccentPanel";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { SettingsSubsection } from "../../shared/SettingsSubsection";
@@ -107,6 +108,7 @@ export default class AppearanceUserSettingsTab extends React.Component<EmptyObje
             <SettingsTab data-testid="mx_AppearanceUserSettingsTab">
                 <SettingsSection>
                     <ThemeChoicePanel />
+                    <TelematAccentPanel />
                     <LayoutSwitcher />
                     <FontScalingPanel />
                     {this.renderAdvancedSection()}

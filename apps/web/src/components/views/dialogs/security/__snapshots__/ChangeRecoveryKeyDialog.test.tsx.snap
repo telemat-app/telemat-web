@@ -98,7 +98,7 @@ exports[`<ChangeRecoveryKeyDialog /> > shows the confirmation screen when the ke
           <span>
             To change your recovery key, go to 
             <strong>
-              Settings → Encryption → Backup
+              Settings → Encryption
             </strong>
           </span>
         </p>

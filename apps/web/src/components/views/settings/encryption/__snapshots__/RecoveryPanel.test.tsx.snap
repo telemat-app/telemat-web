@@ -14,7 +14,7 @@ exports[`<RecoveryPanel /> > should allow to change the recovery key when everyt
       >
         Recovery key
       </h2>
-      Save a key now, and they open on your next computer or phone too. It takes a few seconds.
+      Save a key now, and your encrypted chats open on your next computer or phone too. It takes a few seconds.
     </div>
     <button
       class="_button _has-icon"
@@ -55,7 +55,7 @@ exports[`<RecoveryPanel /> > should ask to set up a recovery key when there is n
       >
         Recovery key
       </h2>
-      Save a key now, and they open on your next computer or phone too. It takes a few seconds.
+      Save a key now, and your encrypted chats open on your next computer or phone too. It takes a few seconds.
     </div>
     <button
       class="_button _has-icon"
@@ -96,7 +96,7 @@ exports[`<RecoveryPanel /> > should be in loading state when checking the recove
       >
         Recovery key
       </h2>
-      Save a key now, and they open on your next computer or phone too. It takes a few seconds.
+      Save a key now, and your encrypted chats open on your next computer or phone too. It takes a few seconds.
     </div>
     <svg
       aria-label="Loading…"

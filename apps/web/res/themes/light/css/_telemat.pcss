@@ -1,5 +1,5 @@
 /*
- * Telemat: black and white in place of Element's green, in the style of Matrix's own branding.
+ * Telemat: black and white, or an accent colour, in place of Element's green, in the style of Matrix's own branding.
  * Imported by both the light and dark themes, after their palettes: Compound's gray ramp is themed,
  * so the same mapping gives near-black on white in light and near-white on black in dark.
  */
@@ -45,6 +45,80 @@
     --cpd-color-green-1200: var(--cpd-color-gray-1200);
     --cpd-color-green-1300: var(--cpd-color-gray-1300);
     --cpd-color-green-1400: var(--cpd-color-gray-1400);
+}
+
+/*
+ * The chosen accent (Settings → Appearance), over the black and white above: the same colours as in Telemat for
+ * Android. High contrast keeps black and white.
+ */
+[data-accent="blue"] .cpd-theme-light {
+    --telemat-accent-main: #1f78e0;
+    --telemat-accent-pressed: #0558c7;
+    --telemat-accent-bubble: #dcebfe;
+    --telemat-accent-subtle: #edf5ff;
+    --telemat-accent-border: #7eaff6;
+}
+
+[data-accent="green"] .cpd-theme-light {
+    --telemat-accent-main: #007a61;
+    --telemat-accent-pressed: #005c45;
+    --telemat-accent-bubble: #d9f4e3;
+    --telemat-accent-subtle: #edfaf3;
+    --telemat-accent-border: #4cc9a0;
+}
+
+[data-accent="purple"] .cpd-theme-light {
+    --telemat-accent-main: #7a47f1;
+    --telemat-accent-pressed: #5d26cd;
+    --telemat-accent-bubble: #e9e4ff;
+    --telemat-accent-subtle: #f4f1ff;
+    --telemat-accent-border: #b1a0ff;
+}
+
+[data-accent="blue"] .cpd-theme-dark {
+    --telemat-accent-main: #6ba6f5;
+    --telemat-accent-pressed: #a1c4f8;
+    --telemat-accent-bubble: #1c3654;
+    --telemat-accent-subtle: #17263a;
+    --telemat-accent-border: #2f5f9e;
+}
+
+[data-accent="green"] .cpd-theme-dark {
+    --telemat-accent-main: #2bc296;
+    --telemat-accent-pressed: #72d5ae;
+    --telemat-accent-bubble: #173f33;
+    --telemat-accent-subtle: #142b25;
+    --telemat-accent-border: #217560;
+}
+
+[data-accent="purple"] .cpd-theme-dark {
+    --telemat-accent-main: #ad9cfe;
+    --telemat-accent-pressed: #c4baff;
+    --telemat-accent-bubble: #352d58;
+    --telemat-accent-subtle: #26223c;
+    --telemat-accent-border: #6550b8;
+}
+
+:root:is([data-accent="blue"], [data-accent="green"], [data-accent="purple"]) :is(.cpd-theme-light, .cpd-theme-dark) {
+    --cpd-color-text-action-accent: var(--telemat-accent-main);
+    --cpd-color-text-link-external: var(--telemat-accent-main);
+    --cpd-color-bg-accent-rest: var(--telemat-accent-main);
+    --cpd-color-bg-accent-hovered: var(--telemat-accent-pressed);
+    --cpd-color-bg-accent-pressed: var(--telemat-accent-pressed);
+    --cpd-color-bg-accent-selected: color-mix(in srgb, var(--telemat-accent-main) 14%, transparent);
+    --cpd-color-bg-accent-subtle: var(--telemat-accent-subtle);
+    --cpd-color-bg-action-primary-rest: var(--telemat-accent-main);
+    --cpd-color-bg-action-primary-hovered: var(--telemat-accent-pressed);
+    --cpd-color-bg-action-primary-pressed: var(--telemat-accent-pressed);
+    --cpd-color-bg-badge-accent: var(--telemat-accent-bubble);
+    --cpd-color-text-badge-accent: var(--telemat-accent-pressed);
+    --cpd-color-border-accent-primary: var(--telemat-accent-main);
+    --cpd-color-border-accent-subtle: var(--telemat-accent-border);
+    --cpd-color-icon-accent-primary: var(--telemat-accent-main);
+    --cpd-color-icon-accent-tertiary: var(--telemat-accent-main);
+
+    /* The user's own messages. */
+    --cpd-color-green-300: var(--telemat-accent-bubble);
 }
 
 /* Hard-coded greens in the light and dark palettes. */

@@ -235,7 +235,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         await user.click(screen.getByRole("button", { name: "Finish set up" }));
 
         await expect(screen.findByRole("heading", { name: "Your chats are safe" })).resolves.toBeVisible();
-        expect(screen.getByText("Settings → Encryption → Backup", { exact: false })).toBeVisible();
+        expect(screen.getByText("Settings → Encryption", { exact: false })).toBeVisible();
         expect(screen.getByRole("navigation")).toHaveTextContent("Get recovery key");
 
         // Done goes back to the main panel
@@ -253,7 +253,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         await user.click(screen.getByRole("button", { name: "Confirm new recovery key" }));
 
         await expect(screen.findByRole("heading", { name: "Your new key works now" })).resolves.toBeVisible();
-        expect(screen.queryByText("Settings → Encryption → Backup", { exact: false })).not.toBeInTheDocument();
+        expect(screen.queryByText("Settings → Encryption", { exact: false })).not.toBeInTheDocument();
         expect(screen.getByRole("navigation")).toHaveTextContent("Change recovery key");
 
         await user.click(screen.getByRole("button", { name: "Done" }));

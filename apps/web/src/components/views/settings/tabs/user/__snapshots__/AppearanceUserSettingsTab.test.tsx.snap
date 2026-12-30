@@ -146,6 +146,86 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
             />
           </div>
           <div
+            class="mx_SettingsSubsection"
+          >
+            <div
+              class="mx_SettingsSubsectionHeading"
+            >
+              <h2
+                class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
+              >
+                Colour
+              </h2>
+            </div>
+            <div
+              class="mx_SettingsSubsection_content"
+            >
+              <div
+                aria-label="Colour"
+                class="mx_TelematAccentPanel"
+                role="radiogroup"
+              >
+                <label
+                  class="mx_TelematAccentPanel_choice"
+                >
+                  <input
+                    checked=""
+                    name="telemat_accent"
+                    type="radio"
+                    value="blue"
+                  />
+                  <span
+                    class="mx_TelematAccentPanel_colour"
+                    data-colour="blue"
+                  />
+                  Blue
+                </label>
+                <label
+                  class="mx_TelematAccentPanel_choice"
+                >
+                  <input
+                    name="telemat_accent"
+                    type="radio"
+                    value="green"
+                  />
+                  <span
+                    class="mx_TelematAccentPanel_colour"
+                    data-colour="green"
+                  />
+                  Green
+                </label>
+                <label
+                  class="mx_TelematAccentPanel_choice"
+                >
+                  <input
+                    name="telemat_accent"
+                    type="radio"
+                    value="purple"
+                  />
+                  <span
+                    class="mx_TelematAccentPanel_colour"
+                    data-colour="purple"
+                  />
+                  Purple
+                </label>
+                <label
+                  class="mx_TelematAccentPanel_choice"
+                >
+                  <input
+                    name="telemat_accent"
+                    type="radio"
+                    value="mono"
+                  />
+                  <span
+                    class="mx_TelematAccentPanel_colour"
+                    data-colour="mono"
+                  />
+                  Black and white
+                </label>
+              </div>
+            </div>
+          </div>
+          <div
             class="mx_SettingsSubsection mx_SettingsSubsection_newUi"
             data-testid="layoutPanel"
           >
@@ -179,7 +259,6 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                         class="_container"
                       >
                         <input
-                          checked=""
                           class="_input"
                           id="radix-react-use-id-4"
                           name="layout"
@@ -288,6 +367,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                         class="_container"
                       >
                         <input
+                          checked=""
                           class="_input"
                           id="radix-react-use-id-5"
                           name="layout"
@@ -513,6 +593,7 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
                       <input
                         aria-describedby="radix-react-use-id-7"
                         class="_input"
+                        disabled=""
                         id="radix-react-use-id-8"
                         name="compactLayout"
                         role="switch"

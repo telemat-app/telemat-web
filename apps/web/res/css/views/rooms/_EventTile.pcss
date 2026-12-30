@@ -15,7 +15,12 @@ $left-gutter: 64px;
     --event-tile-state-highlight-background: $event-highlight-bg-color;
     --event-tile-state-hover-background: $event-selected-color;
     --event-tile-state-selected-background: $event-selected-color;
-    --event-tile-bubble-hover-background: $eventbubble-bg-hover;
+    /* Telemat: a faint tint of the accent; the theme's own colour is that of the bubbles, which then merge with it. */
+    --event-tile-bubble-hover-background: color-mix(
+        in srgb,
+        var(--cpd-color-bg-accent-rest) 7%,
+        var(--cpd-color-bg-canvas-default)
+    );
     --event-tile-bubble-other-background: $eventbubble-others-bg;
     --event-tile-bubble-self-background: $eventbubble-self-bg;
     --event-tile-preview-hover-background: $panels;

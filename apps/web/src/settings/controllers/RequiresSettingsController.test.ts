@@ -11,12 +11,18 @@ import { vi, describe, it, expect, beforeEach, afterEach } from "vitest";
 import { type Capabilities } from "matrix-js-sdk/src/matrix";
 import { getMockClientWithEventEmitter, mockClientMethodsServer } from "test-utils";
 
+import { Layout } from "../enums/Layout";
 import RequiresSettingsController from "./RequiresSettingsController";
 import { SettingLevel } from "../SettingLevel";
 import SettingsStore from "../SettingsStore";
 import MatrixClientBackedController from "./MatrixClientBackedController";
 
 describe("RequiresSettingsController", () => {
+    beforeEach(async () => {
+        // The compact layout needs it.
+        await SettingsStore.setValue("layout", null, SettingLevel.DEVICE, Layout.Group);
+    });
+
     afterEach(() => {
         SettingsStore.reset();
     });

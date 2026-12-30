@@ -19,6 +19,7 @@ import { setLanguage } from "../i18n/settings";
 import { getCurrentLanguage } from "../i18n";
 import SettingsStore from "../settings/SettingsStore";
 import PlatformPeg from "../PlatformPeg";
+import { watchAccent } from "../telemat/accent";
 import SdkConfig from "../SdkConfig";
 import { setTheme } from "../theme";
 import type MatrixChat from "../components/structures/MatrixChat";
@@ -119,6 +120,7 @@ export async function loadLanguage(): Promise<void> {
 }
 
 export async function loadTheme(): Promise<void> {
+    watchAccent();
     return setTheme();
 }
 

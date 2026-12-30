@@ -154,11 +154,16 @@ export function EncryptionUserSettingsTab({
                                         }
                                     />
                                     <Separator kind="section" />
-                                    <OfflineDevice
-                                        dehydrationSupported={dehydrationSupported}
-                                        dehydratedDeviceId={dehydratedDeviceId}
-                                    />
-                                    <Separator kind="section" />
+                                    {/* Telemat: nothing to do about it on a server without it. */}
+                                    {(dehydrationSupported !== false || dehydratedDeviceId) && (
+                                        <>
+                                            <OfflineDevice
+                                                dehydrationSupported={dehydrationSupported}
+                                                dehydratedDeviceId={dehydratedDeviceId}
+                                            />
+                                            <Separator kind="section" />
+                                        </>
+                                    )}
                                 </>
                             )}
                             <AdvancedPanel onResetIdentityClick={() => setState("reset_identity_compromised")} />

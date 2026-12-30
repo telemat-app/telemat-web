@@ -135,23 +135,20 @@ function LoginFlowView({ bridge, name, onDone }: { bridge: string; name: string;
         getFlows(bridge).then(setFlows, (e) => setError(e.message));
     }, [bridge]);
 
-    const run = useCallback(
-        (next: Promise<LoginStep>) => {
-            setBusy(true);
-            setError(null);
-            next.then(
-                (s) => {
-                    setBusy(false);
-                    setStep(s);
-                },
-                (e) => {
-                    setBusy(false);
-                    setError(e.message);
-                },
-            );
-        },
-        [],
-    );
+    const run = useCallback((next: Promise<LoginStep>) => {
+        setBusy(true);
+        setError(null);
+        next.then(
+            (s) => {
+                setBusy(false);
+                setStep(s);
+            },
+            (e) => {
+                setBusy(false);
+                setError(e.message);
+            },
+        );
+    }, []);
 
     // A step shown on screen (a QR code, a code to type on the phone) waits on the bridge until the phone acts.
     useEffect(() => {
@@ -174,7 +171,14 @@ function LoginFlowView({ bridge, name, onDone }: { bridge: string; name: string;
             </>
         );
     } else if (step) {
-        body = <StepView key={step.step_id} step={step} busy={busy} onSubmit={(fields) => run(submitStep(bridge, step, fields))} />;
+        body = (
+            <StepView
+                key={step.step_id}
+                step={step}
+                busy={busy}
+                onSubmit={(fields) => run(submitStep(bridge, step, fields))}
+            />
+        );
     } else if (!flows) {
         body = <Spinner size={20} />;
     } else {
@@ -252,8 +256,8 @@ function StepView({
                     <a href={step.cookies.url} target="_blank" rel="noreferrer noopener">
                         {new URL(step.cookies.url).host}
                     </a>
-                    , then copy a request to it from the browser's developer tools (Network, right click, Copy as
-                    cURL) and paste it here. The Android app does this for you.
+                    , then copy a request to it from the browser's developer tools (Network, right click, Copy as cURL)
+                    and paste it here. The Android app does this for you.
                 </p>
                 <textarea
                     className="mx_TelematAccount_paste"

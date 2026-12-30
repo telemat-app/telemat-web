@@ -11,7 +11,11 @@ import { VisibilityOffIcon } from "@vector-im/compound-design-tokens/assets/web/
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
-import { endAnonymousViewing, isViewingAnonymously, subscribeAnonymousViewing } from "../../../telemat/anonymousViewing";
+import {
+    endAnonymousViewing,
+    isViewingAnonymously,
+    subscribeAnonymousViewing,
+} from "../../../telemat/anonymousViewing";
 import { clearRoomNotification } from "../../../utils/notifications";
 
 /** Stays above the messages for as long as the chat is viewed anonymously. Sending something there ends that. */
@@ -41,7 +45,7 @@ export function TelematAnonymousBanner({ room }: { room: Room }): JSX.Element | 
             <VisibilityOffIcon width="20px" height="20px" aria-hidden />
             <div className="mx_TelematAnonymousBanner_text">
                 <strong>Viewing anonymously</strong>
-                <span>They won&apos;t see that you read this. Replying marks it as read.</span>
+                <span>Nobody sees that you read this, until you reply.</span>
             </div>
             <Button size="md" kind="tertiary" onClick={markAsRead}>
                 Mark as read

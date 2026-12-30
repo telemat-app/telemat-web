@@ -499,7 +499,7 @@ exports[`<EncryptionUserSettingsTab /> > should display the recovery out of sync
           <div
             class="mx_SettingsSubheader"
           >
-            Save a key now, and they open on your next computer or phone too. It takes a few seconds.
+            Save a key now, and your encrypted chats open on your next computer or phone too. It takes a few seconds.
             <span
               class="mx_SettingsSubheader_error"
             >

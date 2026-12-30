@@ -63,7 +63,7 @@ import {
     type SectionExpansionState,
 } from "../stores/room-list-v3/section.ts";
 import { type NotificationSound } from "../Notifier.ts";
-import { isPhone } from "../telemat/phone";
+import { type Accent } from "../telemat/accent";
 import VideoRoomsBetaImage from "../../res/img/betas/video_rooms.png";
 
 export const defaultWatchManager = new WatchManager();
@@ -345,6 +345,7 @@ export interface Settings {
     "tokenizerMode": IBaseSetting<TokenizerMode>;
     "ircDisplayNameWidth": IBaseSetting<number>;
     "layout": IBaseSetting<Layout>;
+    "Telemat.accent": IBaseSetting<Accent>;
     "Images.size": IBaseSetting<ImageSize>;
     "showChatEffects": IBaseSetting<boolean>;
     "Performance.addSendMessageTimingMetadata": IBaseSetting<boolean>;
@@ -1303,8 +1304,13 @@ export const SETTINGS: Settings = {
     },
     "layout": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,
-        // Telemat: bubbles on a phone, as in the Android app.
-        default: isPhone() ? Layout.Bubble : Layout.Group,
+        // Telemat: bubbles, as in the Android app.
+        default: Layout.Bubble,
+    },
+    // Telemat: the colour of the buttons, links, badges and own messages.
+    "Telemat.accent": {
+        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
+        default: "blue",
     },
     "Images.size": {
         supportedLevels: LEVELS_ACCOUNT_SETTINGS,

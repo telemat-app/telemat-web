@@ -466,6 +466,19 @@ Please see LICENSE files in the repository root for full details.
             margin: 0;
         }
 
+        /* Long device keys wrap in place of making the tab wider than the screen. */
+        .mx_SettingsTab,
+        .mx_SettingsTab_sections,
+        .mx_SettingsSection {
+            min-width: 0;
+            max-width: 100%;
+        }
+
+        .mx_EncryptionDetails_session > div > span {
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
         .mx_TabbedView_tabPanelContent {
             padding: 0 var(--cpd-space-4x);
             overflow-x: hidden;
