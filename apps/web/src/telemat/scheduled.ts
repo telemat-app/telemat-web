@@ -164,3 +164,25 @@ export function formatSendAt(sendAt: number): string {
     if (date.toDateString() === tomorrow.toDateString()) return `tomorrow at ${time}`;
     return `${date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: date.getFullYear() === today.getFullYear() ? undefined : "numeric" })} at ${time}`;
 }
+
+/** The next time it's this hour, at least a few minutes from now. */
+function nextAt(hour: number, now: Date): Date {
+    const date = new Date(now);
+    date.setHours(hour, 0, 0, 0);
+    if (date.getTime() < now.getTime() + 5 * 60 * 1000) date.setDate(date.getDate() + 1);
+    return date;
+}
+
+/** The times offered to schedule a message at, the default first: the nearest 8 in the morning, today's before it. */
+export function schedulePresets(now = new Date()): { label: string; time: number }[] {
+    const morning = nextAt(8, now);
+    const evening = nextAt(20, now);
+    const inAnHour = new Date(now.getTime() + 60 * 60 * 1000);
+    inAnHour.setSeconds(0, 0);
+    const isToday = (date: Date): boolean => date.toDateString() === now.toDateString();
+    return [
+        { label: isToday(morning) ? "This morning" : "Tomorrow morning", time: morning.getTime() },
+        { label: "In 1 hour", time: inAnHour.getTime() },
+        { label: isToday(evening) ? "This evening" : "Tomorrow evening", time: evening.getTime() },
+    ];
+}

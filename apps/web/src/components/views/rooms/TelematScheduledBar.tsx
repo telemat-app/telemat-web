@@ -103,7 +103,7 @@ function ScheduledEditor({ message, onDone }: { message: ScheduledMessage; onDon
     const [error, setError] = useState<string | null>(null);
 
     const pickTime = async (): Promise<void> => {
-        const [picked] = await Modal.createDialog(TelematScheduleDialog, {}).finished;
+        const [picked] = await Modal.createDialog(TelematScheduleDialog, { initial: sendAt }).finished;
         if (picked) setSendAt(picked);
     };
     const save = async (): Promise<void> => {

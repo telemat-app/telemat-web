@@ -9,9 +9,11 @@ import React, { type JSX, useState } from "react";
 import BaseDialog from "./BaseDialog";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
-import { formatSendAt } from "../../../telemat/scheduled";
+import { formatSendAt, schedulePresets } from "../../../telemat/scheduled";
 
 interface Props {
+    /** The time a scheduled message has already, to change it from there; else the next morning is offered. */
+    initial?: number;
     /** With the time to send at, in ms since the epoch, or nothing when cancelled. */
     onFinished: (sendAt?: number) => void;
 }
@@ -23,24 +25,10 @@ function toInputValue(time: number): string {
     return date.toISOString().slice(0, 16);
 }
 
-function presets(): { label: string; time: number }[] {
-    const now = new Date();
-    const inAnHour = now.getTime() + 60 * 60 * 1000;
-    const tonight = new Date(now);
-    tonight.setHours(20, 0, 0, 0);
-    const tomorrowMorning = new Date(now);
-    tomorrowMorning.setDate(now.getDate() + 1);
-    tomorrowMorning.setHours(9, 0, 0, 0);
-    return [
-        { label: "In 1 hour", time: inAnHour },
-        ...(tonight.getTime() > now.getTime() + 5 * 60 * 1000 ? [{ label: "Tonight", time: tonight.getTime() }] : []),
-        { label: "Tomorrow morning", time: tomorrowMorning.getTime() },
-    ];
-}
-
 /** Picks when to send a scheduled message. */
-export default function TelematScheduleDialog({ onFinished }: Props): JSX.Element {
-    const [value, setValue] = useState(toInputValue(Date.now() + 60 * 60 * 1000));
+export default function TelematScheduleDialog({ initial, onFinished }: Props): JSX.Element {
+    const [presets] = useState(() => schedulePresets());
+    const [value, setValue] = useState(() => toInputValue(initial ?? presets[0].time));
     const sendAt = new Date(value).getTime();
     const valid = Number.isFinite(sendAt) && sendAt > Date.now();
 
@@ -48,8 +36,14 @@ export default function TelematScheduleDialog({ onFinished }: Props): JSX.Elemen
         <BaseDialog className="mx_TelematScheduleDialog" onFinished={() => onFinished()} title="Schedule message">
             <div className="mx_Dialog_content">
                 <div className="mx_TelematScheduleDialog_presets">
-                    {presets().map(({ label, time }) => (
-                        <button key={label} onClick={() => onFinished(time)}>
+                    {presets.map(({ label, time }) => (
+                        // Picks the time below, to correct it from there.
+                        <button
+                            key={label}
+                            type="button"
+                            aria-pressed={value === toInputValue(time)}
+                            onClick={() => setValue(toInputValue(time))}
+                        >
                             <span>{label}</span>
                             <span className="mx_TelematScheduleDialog_presetTime">{formatSendAt(time)}</span>
                         </button>
