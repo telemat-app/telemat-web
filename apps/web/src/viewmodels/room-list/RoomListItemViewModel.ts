@@ -52,6 +52,7 @@ import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
 import { typingText, watchTyping } from "../../telemat/typing";
+import { startAnonymousViewing } from "../../telemat/anonymousViewing";
 
 /**
  * View section type without `isSelected` field
@@ -491,6 +492,15 @@ export class RoomListItemViewModel
     public onMarkAsUnread = async (): Promise<void> => {
         await setMarkedUnreadState(this.props.room, this.props.client, true);
         PosthogTrackers.trackInteraction("WebRoomListRoomTileContextMenuMarkUnread");
+    };
+
+    public onViewAnonymously = (): void => {
+        startAnonymousViewing(this.props.room.roomId);
+        dispatcher.dispatch<ViewRoomPayload>({
+            action: Action.ViewRoom,
+            room_id: this.props.room.roomId,
+            metricsTrigger: "RoomList",
+        });
     };
 
     public onToggleFavorite = (): void => {

@@ -12,12 +12,12 @@ exports[`<RecoveyPanelOutOfSync /> > should render 1`] = `
       <h2
         class="_typography _font-heading-sm-semibold mx_SettingsHeader"
       >
-        Backup
+        Recovery key
       </h2>
       <div
         class="mx_SettingsSubheader"
       >
-        Your chats are automatically backed up with end-to-end encryption. To restore this backup and retain your digital identity when you lose access to all your devices, you will need your recovery key.
+        Save a key now, and they open on your next computer or phone too. It takes a few seconds.
         <span
           class="mx_SettingsSubheader_error"
         >

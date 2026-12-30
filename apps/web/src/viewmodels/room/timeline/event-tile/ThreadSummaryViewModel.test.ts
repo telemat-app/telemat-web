@@ -600,8 +600,8 @@ describe("ThreadMessagePreviewViewModel", () => {
         await waitFor(() => expect(vm.getSnapshot().isVisible).toBe(true));
 
         expect(cli.decryptEventIfNeeded).not.toHaveBeenCalled();
-        expect(vm.getSnapshot().previewContent).toBe("Unable to decrypt message");
-        expect(vm.getSnapshot().previewTooltip).toBe("Unable to decrypt message");
+        expect(vm.getSnapshot().previewContent).toBe("Encrypted message: this device doesn't have its key");
+        expect(vm.getSnapshot().previewTooltip).toBe("Encrypted message: this device doesn't have its key");
     });
 
     it("logs and hides the preview when decryption rejects", async () => {
@@ -647,10 +647,12 @@ describe("ThreadMessagePreviewViewModel", () => {
             }) as TestThread & Thread,
         });
 
-        await waitFor(() => expect(vm.getSnapshot().previewContent).toBe("Unable to decrypt message"));
+        await waitFor(() =>
+            expect(vm.getSnapshot().previewContent).toBe("Encrypted message: this device doesn't have its key"),
+        );
 
         expect(vm.getSnapshot().isVisible).toBe(true);
-        expect(vm.getSnapshot().previewTooltip).toBe("Unable to decrypt message");
+        expect(vm.getSnapshot().previewTooltip).toBe("Encrypted message: this device doesn't have its key");
     });
 
     it("hides the preview when an event is redacted during decryption", async () => {
@@ -689,7 +691,9 @@ describe("ThreadMessagePreviewViewModel", () => {
             }) as TestThread & Thread,
         });
 
-        await waitFor(() => expect(vm.getSnapshot().previewContent).toBe("Unable to decrypt message"));
+        await waitFor(() =>
+            expect(vm.getSnapshot().previewContent).toBe("Encrypted message: this device doesn't have its key"),
+        );
 
         expect(vm.getSnapshot().isVisible).toBe(true);
         expect(MessagePreviewStore.instance.generatePreviewForEvent).not.toHaveBeenCalled();

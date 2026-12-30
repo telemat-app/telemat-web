@@ -128,6 +128,8 @@ export interface RoomListItemViewActions {
     onMarkAsRead: () => void;
     /** Called when the room should be marked as unread */
     onMarkAsUnread: () => void;
+    /** Telemat: called when the room should be opened without the others seeing that it is read */
+    onViewAnonymously?: () => void;
     /** Called when the room's favorite status should be toggled */
     onToggleFavorite: () => void;
     /** Called when the room's low priority status should be toggled */

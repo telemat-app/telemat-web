@@ -56,7 +56,7 @@ describe("<RecoveyPanelOutOfSync />", () => {
         expect(asFragment()).toMatchSnapshot();
     });
 
-    it("should call onForgotRecoveryKey when the 'Forgot recovery key?' is clicked", async () => {
+    it("should call onForgotRecoveryKey when 'I don’t have it' is clicked", async () => {
         const user = userEvent.setup();
 
         const onForgotRecoveryKey = vi.fn();

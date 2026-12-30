@@ -101,7 +101,9 @@ describe("CompleteSecurity", () => {
         await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
 
         // Then the reset identity dialog appears
-        expect(screen.getByRole("heading", { name: "You need to reset your digital identity" })).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { name: "Start over without your old encrypted messages?" }),
+        ).toBeInTheDocument();
         expect(panel.getByRole("button", { name: "Continue" })).toBeInTheDocument();
     });
 
@@ -132,7 +134,7 @@ describe("CompleteSecurity", () => {
         // Then the reset identity dialog appears, and should have a different
         // title from when there were no verification methods available.
         expect(
-            screen.getByRole("heading", { name: "Can't confirm? You’ll need to reset your digital identity." }),
+            screen.getByRole("heading", { name: "Start over without your old encrypted messages?" }),
         ).toBeInTheDocument();
     });
 
@@ -163,7 +165,7 @@ describe("CompleteSecurity", () => {
         // Then the reset identity dialog appears, and should have a different
         // title from when there were no verification methods available.
         expect(
-            screen.getByRole("heading", { name: "Can't confirm? You’ll need to reset your digital identity." }),
+            screen.getByRole("heading", { name: "Start over without your old encrypted messages?" }),
         ).toBeInTheDocument();
     });
 
@@ -178,18 +180,18 @@ describe("CompleteSecurity", () => {
 
         // Then the reset identity dialog appears, telling you that you have no
         // option, so you may as well reset.
-        expect(screen.getByRole("heading", { name: "You need to reset your digital identity" })).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { name: "Start over without your old encrypted messages?" }),
+        ).toBeInTheDocument();
 
         expect(
             screen.getByText(
-                "You don't have access to any other verified devices or a recovery key, so you'll need to reset your digital identity to continue using the app.",
+                "There is no other signed-in device and no recovery key for this account, so the earlier encrypted messages cannot be opened here.",
             ),
         ).toBeInTheDocument();
 
         // Including a warning about losing chat history
-        expect(
-            screen.getByText("You'll lose any encrypted chat history that's stored only on the server"),
-        ).toBeInTheDocument();
+        expect(screen.getByText("Encrypted messages from before will not open anymore")).toBeInTheDocument();
     });
 
     it("Launches reset dialog with 'no_encrypted_rooms' variant when I have no encrypted rooms", async () => {
@@ -203,18 +205,18 @@ describe("CompleteSecurity", () => {
 
         // Then the reset identity dialog appears, telling you that you have no
         // encrypted rooms, so this is not too bad.
-        expect(screen.getByRole("heading", { name: "You need to reset your digital identity" })).toBeInTheDocument();
+        expect(
+            screen.getByRole("heading", { name: "Start over without your old encrypted messages?" }),
+        ).toBeInTheDocument();
 
         expect(
             screen.getByText(
-                "You don't have access to any other verified devices or a recovery key, so you'll need to reset your digital identity to continue using the app.",
+                "There is no other signed-in device and no recovery key for this account, so the earlier encrypted messages cannot be opened here.",
             ),
         ).toBeInTheDocument();
 
         // In particular, there is NO warning about losing chat history
-        expect(
-            screen.queryByText("You'll lose any encrypted chat history that's stored only on the server"),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText("Encrypted messages from before will not open anymore")).not.toBeInTheDocument();
     });
 
     it("Finds encrypted rooms when they exist", () => {

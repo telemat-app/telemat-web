@@ -50,6 +50,7 @@ import { findLastSuccessfulWeSent } from "../../viewmodels/room/timeline/event-t
 import { getReadReceiptsByShownEvent, getReadReceiptsForEvent, type ShownReadReceipt } from "../../utils/read-receipts";
 import { DateSeparatorWrapper } from "./DateSeparatorWrapper";
 
+const UNREAD_LABEL = "Unread messages";
 const CONTINUATION_MAX_INTERVAL = 5 * 60 * 1000; // 5 minutes
 const continuedTypes = [EventType.Sticker, EventType.RoomMessage];
 
@@ -498,6 +499,7 @@ export default class MessagePanel extends React.Component<IProps, IState> {
                     eventId={eventId}
                     kind="current"
                     showLine={showLine}
+                    label={UNREAD_LABEL}
                     onCurrentMarkerRef={this.collectReadMarker}
                     className="mx_MessagePanel_myReadMarker"
                 />
@@ -522,6 +524,7 @@ export default class MessagePanel extends React.Component<IProps, IState> {
                     eventId={eventId}
                     kind="ghost"
                     showLine={true}
+                    label={UNREAD_LABEL}
                     onGhostLineRef={this.collectGhostReadMarker}
                     onGhostTransitionEnd={this.onGhostTransitionEnd}
                     className="mx_MessagePanel_myReadMarker"
@@ -536,17 +539,21 @@ export default class MessagePanel extends React.Component<IProps, IState> {
         this.readMarkerNode = node;
     };
 
-    private collectGhostReadMarker = (node: HTMLHRElement | null): void => {
+    private collectGhostReadMarker = (node: HTMLElement | null): void => {
         if (node) {
             // now the element has appeared, change the style which will trigger the CSS transition
+            node.style.height = `${node.offsetHeight}px`;
             requestAnimationFrame(() => {
-                node.style.width = "10%";
+                void node.offsetHeight; // the height to fold up from has to be applied first
+                node.style.height = "0";
+                node.style.marginBlock = "0";
+                node.style.paddingBlock = "0";
                 node.style.opacity = "0";
             });
         }
     };
 
-    private onGhostTransitionEnd: TransitionEventHandler<HTMLHRElement> = (ev): void => {
+    private onGhostTransitionEnd: TransitionEventHandler<HTMLElement> = (ev): void => {
         // we can now clean up the ghost element
         const finishedEventId = (ev.target as HTMLElement).dataset.eventid;
         this.setState({

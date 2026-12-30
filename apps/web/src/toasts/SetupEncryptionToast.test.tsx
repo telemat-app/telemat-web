@@ -44,20 +44,20 @@ describe("SetupEncryptionToast", () => {
         vi.resetAllMocks();
     });
 
-    describe("Back up your chats", () => {
+    describe("Don't lose your encrypted chats", () => {
         it("should render the toast", async () => {
             act(() => showToast("set_up_recovery"));
 
-            expect(await screen.findByRole("heading", { name: "Back up your chats" })).toBeInTheDocument();
+            expect(await screen.findByRole("heading", { name: "Don't lose your encrypted chats" })).toBeInTheDocument();
         });
 
-        it("should open the recovery setup dialog when 'Create recovery key' clicked", async () => {
+        it("should open the recovery setup dialog when 'Save my key' clicked", async () => {
             vi.spyOn(Modal, "createDialog").mockReturnValue({ finished: Promise.resolve([]) } as any);
 
             act(() => showToast("set_up_recovery"));
 
             const user = userEvent.setup();
-            await user.click(await screen.findByRole("button", { name: "Create recovery key" }));
+            await user.click(await screen.findByRole("button", { name: "Save my key" }));
 
             expect(Modal.createDialog).toHaveBeenCalledWith(
                 ChangeRecoveryKeyDialog,
@@ -104,7 +104,7 @@ describe("SetupEncryptionToast", () => {
         it("should render the toast", async () => {
             act(() => showToast("key_storage_out_of_sync"));
 
-            await expect(screen.findByText("Your key storage is out of sync.")).resolves.toBeInTheDocument();
+            await expect(screen.findByText("Finish unlocking your chats")).resolves.toBeInTheDocument();
         });
 
         it("should reset key backup if needed", async () => {
@@ -180,7 +180,7 @@ describe("SetupEncryptionToast", () => {
             );
 
             const user = userEvent.setup();
-            await user.click(await screen.findByText("Forgot recovery key?"));
+            await user.click(await screen.findByText("I don't have it"));
 
             expect(dis.dispatch).toHaveBeenCalledWith({
                 action: "view_user_settings",
@@ -197,7 +197,7 @@ describe("SetupEncryptionToast", () => {
             );
 
             const user = userEvent.setup();
-            await user.click(await screen.findByText("Forgot recovery key?"));
+            await user.click(await screen.findByText("I don't have it"));
 
             expect(dis.dispatch).toHaveBeenCalledWith({
                 action: "view_user_settings",
@@ -314,11 +314,11 @@ describe("SetupEncryptionToast", () => {
         }
     });
 
-    describe("Turn on key storage", () => {
+    describe("Turn on the chat backup", () => {
         it("should render the toast", async () => {
             act(() => showToast("turn_on_key_storage"));
 
-            await expect(screen.findByText("Turn on key storage")).resolves.toBeInTheDocument();
+            await expect(screen.findByText("Turn on the chat backup")).resolves.toBeInTheDocument();
             await expect(screen.findByRole("button", { name: "Dismiss" })).resolves.toBeInTheDocument();
             await expect(screen.findByRole("button", { name: "Continue" })).resolves.toBeInTheDocument();
         });
@@ -365,11 +365,11 @@ describe("SetupEncryptionToast", () => {
         });
     });
 
-    describe("Verify this device", () => {
+    describe("Unlock your encrypted chats", () => {
         it("should render the toast", async () => {
             act(() => showToast("verify_this_session"));
 
-            await expect(screen.findByText("Verify this device")).resolves.toBeInTheDocument();
+            await expect(screen.findByText("Unlock your encrypted chats")).resolves.toBeInTheDocument();
             await expect(screen.findByRole("button", { name: "Later" })).resolves.toBeInTheDocument();
             await expect(screen.findByRole("button", { name: "Continue" })).resolves.toBeInTheDocument();
         });
@@ -403,7 +403,7 @@ describe("SetupEncryptionToast", () => {
         it("should render the toast", async () => {
             act(() => showToast("identity_needs_reset"));
 
-            await expect(screen.findByText("Your key storage is out of sync.")).resolves.toBeInTheDocument();
+            await expect(screen.findByText("Finish unlocking your chats")).resolves.toBeInTheDocument();
             await expect(
                 screen.findByText(
                     "You have to reset your digital identity in order to ensure access to your chat history",

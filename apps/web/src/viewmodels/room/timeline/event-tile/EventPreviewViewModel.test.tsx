@@ -63,7 +63,7 @@ describe("EventPreviewViewModel", () => {
         });
     });
 
-    it("generates prefixed media preview content", async () => {
+    it("shows the kind of media instead of its file name", async () => {
         const mxEvent = makeMessageEvent({ body: "clip.mp4", msgtype: MsgType.Video });
         const vm = tearDownAfterTest(new EventPreviewViewModel({ cli, mxEvent }));
 
@@ -73,7 +73,7 @@ describe("EventPreviewViewModel", () => {
 
         expect(screen.getByText("Video:")).toBeInTheDocument();
         expect(screen.getByText("Video:").tagName).toBe("STRONG");
-        expect(screen.getByText("clip.mp4")).toBeInTheDocument();
+        expect(screen.getByText("📹 Video")).toBeInTheDocument();
         expect(vm.getSnapshot().previewTooltip).toBeUndefined();
     });
 

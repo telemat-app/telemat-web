@@ -1945,3 +1945,40 @@ Please see LICENSE files in the repository root for full details.
         }
     }
 }
+
+/* Above the messages while a chat is viewed anonymously. Dark in both themes, so that it's never mistaken. */
+.mx_TelematAnonymousBanner {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--cpd-space-3x);
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+    background: #1b1d22;
+    color: #fff;
+
+    > svg {
+        flex: none;
+    }
+
+    .mx_TelematAnonymousBanner_text {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+
+        strong {
+            font: var(--cpd-font-body-md-semibold);
+        }
+
+        span {
+            font: var(--cpd-font-body-sm-regular);
+            opacity: 0.8;
+        }
+    }
+
+    button {
+        flex: none;
+        color: #fff !important;
+        text-decoration: none;
+    }
+}

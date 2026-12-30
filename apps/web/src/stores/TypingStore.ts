@@ -10,6 +10,7 @@ import { type SDKContextClass } from "../contexts/SDKContextClass";
 import SettingsStore from "../settings/SettingsStore";
 import { isLocalRoom } from "../utils/localRoom/isLocalRoom";
 import Timer from "../utils/Timer";
+import { isViewingAnonymously } from "../telemat/anonymousViewing";
 
 const TYPING_USER_TIMEOUT = 10000;
 const TYPING_SERVER_TIMEOUT = 30000;
@@ -58,6 +59,7 @@ export default class TypingStore {
         // Disable typing notification for threads for the initial launch
         // before we figure out a better user experience for them
         if (threadId) return;
+        if (isTyping && isViewingAnonymously(roomId)) return;
 
         let currentTyping = this.typingStates[roomId];
         if ((!isTyping && !currentTyping) || currentTyping?.isTyping === isTyping) {

@@ -736,7 +736,7 @@ describe("DeviceListener", () => {
                     mockCrypto.getActiveSessionBackupVersion.mockResolvedValue(null);
                 });
 
-                it("shows the 'Turn on key storage' toast if we never explicitly turned off key storage", async () => {
+                it("shows the 'Turn on the chat backup' toast if we never explicitly turned off key storage", async () => {
                     // Given key backup is off but the account data saying we turned it off is not set
                     // (m.key_backup or m.org.matrix.custom.backup_disabled)
                     mockClient.getAccountData.mockReturnValue(undefined);
@@ -748,7 +748,7 @@ describe("DeviceListener", () => {
                     expect(SetupEncryptionToast.showToast).toHaveBeenCalledWith("turn_on_key_storage");
                 });
 
-                it("shows the 'Turn on key storage' toast if we turned on key storage", async () => {
+                it("shows the 'Turn on the chat backup' toast if we turned on key storage", async () => {
                     // Given key backup is off but the account data says we turned it on (this should not happen - the
                     // account data should only be updated if we turn on key storage)
                     mockClient.getAccountData.mockImplementation((eventType) => {
@@ -769,7 +769,7 @@ describe("DeviceListener", () => {
                     expect(SetupEncryptionToast.showToast).toHaveBeenCalledWith("turn_on_key_storage");
                 });
 
-                it("does not show the 'Turn on key storage' toast if we turned off key storage", async () => {
+                it("does not show the 'Turn on the chat backup' toast if we turned off key storage", async () => {
                     // Given key backup is off but the account data saying we turned it off is set
                     mockKeyBackupFromServer(mockClient, false);
 
@@ -787,7 +787,7 @@ describe("DeviceListener", () => {
                     mockCrypto.getActiveSessionBackupVersion.mockResolvedValue("1");
                 });
 
-                it("does not show the 'Turn on key storage' toast if we never explicitly turned off key storage", async () => {
+                it("does not show the 'Turn on the chat backup' toast if we never explicitly turned off key storage", async () => {
                     // Given key backup is on and the account data saying we turned it off is not set
                     mockClient.getAccountData.mockReturnValue(undefined);
 
@@ -798,7 +798,7 @@ describe("DeviceListener", () => {
                     expect(SetupEncryptionToast.showToast).not.toHaveBeenCalledWith("turn_on_key_storage");
                 });
 
-                it("does not show the 'Turn on key storage' toast if we turned on key storage", async () => {
+                it("does not show the 'Turn on the chat backup' toast if we turned on key storage", async () => {
                     // Given key backup is on and the account data says we turned it on
                     mockClient.getAccountData.mockImplementation((eventType) => {
                         switch (eventType) {
@@ -818,7 +818,7 @@ describe("DeviceListener", () => {
                     expect(SetupEncryptionToast.showToast).not.toHaveBeenCalledWith("turn_on_key_storage");
                 });
 
-                it("does not show the 'Turn on key storage' toast if we turned off key storage", async () => {
+                it("does not show the 'Turn on the chat backup' toast if we turned off key storage", async () => {
                     // Given key backup is on but the account data saying we turned it off is set (this should never
                     // happen - it should only be set when we turn off key storage or dismiss the toast)
                     mockClient.getAccountData.mockImplementation((eventType) => {

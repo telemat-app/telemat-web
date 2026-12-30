@@ -45,6 +45,7 @@ import {
     type ShownReadReceipt,
 } from "../../../utils/read-receipts";
 import type { IReadReceiptProps } from "../../../components/views/rooms/EventTile";
+import { isViewingAnonymously } from "../../../telemat/anonymousViewing";
 
 const DEBUG_TIMELINE = false;
 
@@ -1040,6 +1041,9 @@ export class RoomTimelineViewModel
         return null;
     }
 
+    /** Telemat: the chat was last seen anonymously, see `anonymousViewing.ts`. */
+    private isAnonymous = false;
+
     /** Debounce sending a read receipt for the last visible event. */
     private scheduleReadReceipt(): void {
         if (this.readReceiptDebounceTimer !== null) clearTimeout(this.readReceiptDebounceTimer);
@@ -1063,6 +1067,9 @@ export class RoomTimelineViewModel
      */
     private sendAutoReadReceipt(): void {
         if (this.isDisposed) return;
+        // Telemat: until the chat is read after all, neither receipts nor the marker on leaving it.
+        this.isAnonymous = isViewingAnonymously(this.opts.room.roomId);
+        if (this.isAnonymous) return;
         const eventId = this.lastBottomEventId;
         if (!eventId || eventId === this.lastSentReceiptEventId) return;
 
@@ -1334,7 +1341,7 @@ export class RoomTimelineViewModel
 
         // Advance the FullyRead marker to the last bottommost event we saw.
         // Skip if it already matches what we last advanced to (avoids redundant network calls).
-        if (this.lastBottomEventId !== this.readMarkerEventId) {
+        if (!this.isAnonymous && this.lastBottomEventId !== this.readMarkerEventId) {
             debug(`[TimelineVM] dispose() — advancing FullyRead marker to ${this.lastBottomEventId}`);
             this.opts.client.setRoomReadMarkers(this.opts.room.roomId, this.lastBottomEventId).catch((err) => {
                 logger.warn(`[TimelineVM] dispose() — setRoomReadMarkers failed`, err);

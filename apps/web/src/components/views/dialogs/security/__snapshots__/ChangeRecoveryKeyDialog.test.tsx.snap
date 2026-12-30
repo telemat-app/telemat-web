@@ -80,7 +80,7 @@ exports[`<ChangeRecoveryKeyDialog /> > shows the confirmation screen when the ke
         <h2
           class="_typography _font-heading-sm-semibold"
         >
-          Your backup is now fully set up
+          Your chats are safe
         </h2>
       </div>
       <div
@@ -90,7 +90,7 @@ exports[`<ChangeRecoveryKeyDialog /> > shows the confirmation screen when the ke
         <p
           class="_typography _font-body-md-regular"
         >
-          You can use your recovery key to confirm new devices or restore your encrypted chats if you lose access to all your devices.
+          On a new phone or computer, sign in and use your saved key: your encrypted chats open there.
         </p>
         <p
           class="_typography _font-body-md-regular"

@@ -18,19 +18,29 @@
     list-style: none;
 }
 
-/* The line is this box's bottom border, so the label sits on it rather than breaking
-   it in two. */
+/* Telemat: a quiet strip across the chat, as Telegram has. */
 .labelledLine {
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    margin-block: var(--cpd-space-2x);
     padding-block: var(--cpd-space-1x);
-    border-bottom: 1px solid var(--cpd-color-border-accent-primary);
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.leavingLine {
+    overflow: hidden;
+    transition:
+        height 250ms ease,
+        margin 250ms ease,
+        padding 250ms ease,
+        opacity 250ms ease;
 }
 
 .label {
-    font: var(--cpd-font-body-md-medium);
-    letter-spacing: var(--cpd-font-letter-spacing-body-md);
-    color: var(--cpd-color-text-action-accent);
+    font: var(--cpd-font-body-sm-semibold);
+    letter-spacing: var(--cpd-font-letter-spacing-body-sm);
+    color: var(--cpd-color-text-secondary);
 }
 
 .line {
@@ -50,7 +60,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .line {
-        transition: none;
+    .line,
+    .leavingLine {
+        transition-duration: 1ms;
+        transition-delay: 0s;
     }
 }

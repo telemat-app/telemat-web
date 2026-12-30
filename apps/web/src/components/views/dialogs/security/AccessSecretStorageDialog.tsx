@@ -19,6 +19,7 @@ import { _t } from "../../../../languageHandler";
 import { EncryptionCard } from "../../settings/encryption/EncryptionCard";
 import { EncryptionCardButtons } from "../../settings/encryption/EncryptionCardButtons";
 import BaseDialog from "../BaseDialog";
+import { findRecoveryKey } from "../../../../telemat/recoveryKeyFile";
 
 // Don't shout at the user that their key is invalid every time they type a key: wait a short time
 const VALIDATION_THROTTLE_MS = 200;
@@ -54,6 +55,7 @@ interface IState {
  */
 export default class AccessSecretStorageDialog extends React.PureComponent<IProps, IState> {
     private inputRef = React.createRef<HTMLInputElement>();
+    private fileRef = React.createRef<HTMLInputElement>();
 
     public constructor(props: IProps) {
         super(props);
@@ -134,6 +136,22 @@ export default class AccessSecretStorageDialog extends React.PureComponent<IProp
         void this.validateRecoveryKeyOnChange();
     };
 
+    /** Telemat: the file saved when the key was made, or any text with the key in it. */
+    private onFilePicked = async (ev: ChangeEvent<HTMLInputElement>): Promise<void> => {
+        const file = ev.target.files?.[0];
+        ev.target.value = "";
+        if (!file) return;
+        // Whatever it is, a key file is not large.
+        const recoveryKey = file.size < 100_000 ? findRecoveryKey(await file.text()) : undefined;
+        if (!recoveryKey) {
+            this.setState({ recoveryKey: "", recoveryKeyCorrect: false });
+            return;
+        }
+        this.setState({ recoveryKey });
+        const keyParams = await this.validateRecoveryKey(recoveryKey);
+        if (keyParams) this.props.onFinished(keyParams);
+    };
+
     private onRecoveryKeyNext = async (ev: FormEvent<HTMLFormElement> | React.MouseEvent): Promise<void> => {
         ev.preventDefault();
 
@@ -203,10 +221,20 @@ export default class AccessSecretStorageDialog extends React.PureComponent<IProp
                         <Button disabled={!this.state.recoveryKeyCorrect} onClick={this.onRecoveryKeyNext}>
                             {_t("action|continue")}
                         </Button>
+                        <Button kind="secondary" type="button" onClick={() => this.fileRef.current?.click()}>
+                            {_t("encryption|access_secret_storage_dialog|from_file")}
+                        </Button>
                         <Button kind="tertiary" onClick={this.onCancel}>
                             {_t("action|cancel")}
                         </Button>
                     </EncryptionCardButtons>
+                    <input
+                        ref={this.fileRef}
+                        type="file"
+                        accept=".txt,text/plain"
+                        hidden
+                        onChange={this.onFilePicked}
+                    />
                 </form>
             </div>
         );

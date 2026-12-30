@@ -52,6 +52,7 @@ import { type ActionPayload } from "../dispatcher/payloads";
 import { type CancelAskToJoinPayload } from "../dispatcher/payloads/CancelAskToJoinPayload";
 import { type SubmitAskToJoinPayload } from "../dispatcher/payloads/SubmitAskToJoinPayload";
 import { setMarkedUnreadState } from "../utils/notifications";
+import { isViewingAnonymously, onOpenRoomChanged } from "../telemat/anonymousViewing";
 import { ConnectionState, ElementCall } from "../models/Call";
 import { isVideoRoom } from "../utils/video-rooms";
 import { ModuleApi } from "../modules/Api";
@@ -200,6 +201,7 @@ export class RoomViewStore extends EventEmitter {
         // A summary only describes the room it was fetched for.
         if (lastRoomId !== this.state.roomId) this.state.roomSummary = undefined;
         if (!this.lockedToRoomId && lastRoomId !== this.state.roomId) {
+            onOpenRoomChanged(this.state.roomId);
             if (lastRoomId) this.emitForRoom(lastRoomId, false);
             if (this.state.roomId) this.emitForRoom(this.state.roomId, true);
 
@@ -493,7 +495,7 @@ export class RoomViewStore extends EventEmitter {
                 this.dis.dispatch<JoinRoomPayload>(joinPayload);
             }
 
-            if (room) {
+            if (room && !isViewingAnonymously(room.roomId)) {
                 await setMarkedUnreadState(room, MatrixClientPeg.safeGet(), false);
             }
         } else if (payload.room_alias) {

@@ -1115,7 +1115,7 @@ export const SETTINGS: Settings = {
     },
     "readMarkerInViewThresholdMs": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG,
-        default: 3000,
+        default: 2000,
     },
     "readMarkerOutOfViewThresholdMs": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG,

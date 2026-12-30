@@ -19,6 +19,7 @@ import {
     ArrowRightIcon,
     CheckIcon,
     MinusIcon,
+    VisibilityOffIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { _t } from "../../../../core/i18n/i18n";
@@ -100,6 +101,15 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                     Icon={MarkAsUnreadIcon}
                     label={_t("room_list|more_options|mark_unread")}
                     onSelect={vm.onMarkAsUnread}
+                    onClick={(evt) => evt.stopPropagation()}
+                    hideChevron={true}
+                />
+            )}
+            {vm.onViewAnonymously && !snapshot.telematCommunity && (
+                <MenuItem
+                    Icon={VisibilityOffIcon}
+                    label={_t("room_list|more_options|view_anonymously")}
+                    onSelect={vm.onViewAnonymously}
                     onClick={(evt) => evt.stopPropagation()}
                     hideChevron={true}
                 />

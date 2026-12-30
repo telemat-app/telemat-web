@@ -9,6 +9,8 @@
 import React, { type JSX, type MouseEventHandler, useCallback, useState } from "react";
 import { Button, ErrorMessage, Field, IconButton, Label, PasswordControl, Root, Text } from "@vector-im/compound-web";
 import CopyIcon from "@vector-im/compound-design-tokens/assets/web/icons/copy";
+import CheckIcon from "@vector-im/compound-design-tokens/assets/web/icons/check";
+import DownloadIcon from "@vector-im/compound-design-tokens/assets/web/icons/download";
 import KeyIcon from "@vector-im/compound-design-tokens/assets/web/icons/key-solid";
 import { logger } from "matrix-js-sdk/src/logger";
 import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
@@ -23,6 +25,7 @@ import { withSecretStorageKeyCache } from "../../../../SecurityManager";
 import { EncryptionCardButtons } from "./EncryptionCardButtons";
 import { logErrorAndShowErrorDialog } from "../../../../utils/ErrorUtils.tsx";
 import { DeviceListener, RECOVERY_ACCOUNT_DATA_KEY } from "../../../../device-listener";
+import { saveRecoveryKeyFile } from "../../../../telemat/recoveryKeyFile";
 import { resetKeyBackupAndWait } from "../../../../utils/crypto/resetKeyBackup";
 
 /**
@@ -77,6 +80,46 @@ export function ChangeRecoveryKeyBody({
     // Waiting for the recovery key to be generated
     if (!recoveryKey) return <Spinner />;
 
+    const applyKey = async (): Promise<void> => {
+        const crypto = matrixClient.getCrypto();
+        if (!crypto) return onFinish();
+
+        try {
+            const deviceListener = DeviceListener.sharedInstance();
+
+            // we need to call keyStorageOutOfSyncNeedsBackupReset here because
+            // deviceListener.whilePaused() sets its client to undefined, so
+            // keyStorageOutOfSyncNeedsBackupReset won't be able to check
+            // the backup state.
+            const needsBackupReset = await deviceListener.keyStorageOutOfSyncNeedsBackupReset(true);
+            logger.debug(
+                `ChangeRecoveryKey: user confirmed recovery key; now doing change. needsBackupReset: ${needsBackupReset}`,
+            );
+            await deviceListener.whilePaused(async () => {
+                // We need to enable the cache to avoid to prompt the user to enter the new key
+                // when we will try to access the secret storage during the bootstrap
+                await withSecretStorageKeyCache(async () => {
+                    await crypto.bootstrapSecretStorage({
+                        setupNewSecretStorage: true,
+                        createSecretStorageKey: async () => recoveryKey,
+                    });
+                    // Reset the key backup if needed
+                    if (needsBackupReset) {
+                        await resetKeyBackupAndWait(crypto);
+                    }
+                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
+                });
+            });
+
+            // Record the fact that the user explicitly enabled recovery.
+            await matrixClient.setAccountData(RECOVERY_ACCOUNT_DATA_KEY, { enabled: true });
+
+            onFinish();
+        } catch (e) {
+            logErrorAndShowErrorDialog("Failed to set up secret storage", e);
+        }
+    };
+
     let content: JSX.Element;
     switch (state) {
         case "save_key_flow":
@@ -85,7 +128,9 @@ export function ChangeRecoveryKeyBody({
                 <KeyPanel
                     // encodedPrivateKey is always defined, the optional typing is incorrect
                     recoveryKey={recoveryKey.encodedPrivateKey!}
-                    onConfirmClick={() => setState("confirm_key_flow")}
+                    onSaveFile={() => saveRecoveryKeyFile(matrixClient.getSafeUserId(), recoveryKey.encodedPrivateKey!)}
+                    // Telemat: whoever has the file needn't prove that they wrote the key down.
+                    onConfirmClick={(saved) => (saved ? applyKey() : setState("confirm_key_flow"))}
                     onCancelClick={onCancelClickWrapper}
                 />
             );
@@ -96,45 +141,7 @@ export function ChangeRecoveryKeyBody({
                 <KeyForm
                     expectedKey={recoveryKey.encodedPrivateKey}
                     onCancelClick={onCancelClickWrapper}
-                    onSubmit={async () => {
-                        const crypto = matrixClient.getCrypto();
-                        if (!crypto) return onFinish();
-
-                        try {
-                            const deviceListener = DeviceListener.sharedInstance();
-
-                            // we need to call keyStorageOutOfSyncNeedsBackupReset here because
-                            // deviceListener.whilePaused() sets its client to undefined, so
-                            // keyStorageOutOfSyncNeedsBackupReset won't be able to check
-                            // the backup state.
-                            const needsBackupReset = await deviceListener.keyStorageOutOfSyncNeedsBackupReset(true);
-                            logger.debug(
-                                `ChangeRecoveryKey: user confirmed recovery key; now doing change. needsBackupReset: ${needsBackupReset}`,
-                            );
-                            await deviceListener.whilePaused(async () => {
-                                // We need to enable the cache to avoid to prompt the user to enter the new key
-                                // when we will try to access the secret storage during the bootstrap
-                                await withSecretStorageKeyCache(async () => {
-                                    await crypto.bootstrapSecretStorage({
-                                        setupNewSecretStorage: true,
-                                        createSecretStorageKey: async () => recoveryKey,
-                                    });
-                                    // Reset the key backup if needed
-                                    if (needsBackupReset) {
-                                        await resetKeyBackupAndWait(crypto);
-                                    }
-                                    await initialiseDehydrationIfEnabled(matrixClient, { createNewKey: true });
-                                });
-                            });
-
-                            // Record the fact that the user explicitly enabled recovery.
-                            await matrixClient.setAccountData(RECOVERY_ACCOUNT_DATA_KEY, { enabled: true });
-
-                            onFinish();
-                        } catch (e) {
-                            logErrorAndShowErrorDialog("Failed to set up secret storage", e);
-                        }
-                    }}
+                    onSubmit={applyKey}
                     submitButtonLabel={
                         userHasRecoveryKey
                             ? _t("settings|encryption|recovery|change_recovery_confirm_button")
@@ -201,9 +208,13 @@ function getLabels(state: State, userHasRecoveryKey: boolean): Labels {
 
 interface KeyPanelProps {
     /**
-     * Called when the confirm button is clicked.
+     * Called when the confirm button is clicked, with whether the key was saved as a file before.
      */
-    onConfirmClick: MouseEventHandler;
+    onConfirmClick: (saved: boolean) => Promise<void> | void;
+    /**
+     * Called to save the key as a file.
+     */
+    onSaveFile: () => void;
     /**
      * Called when the cancel button is clicked.
      */
@@ -217,7 +228,19 @@ interface KeyPanelProps {
 /**
  * The panel to display the recovery key.
  */
-function KeyPanel({ recoveryKey, onConfirmClick, onCancelClick }: KeyPanelProps): JSX.Element {
+function KeyPanel({ recoveryKey, onConfirmClick, onSaveFile, onCancelClick }: KeyPanelProps): JSX.Element {
+    const [saved, setSaved] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const onContinue = async (): Promise<void> => {
+        if (isSubmitting) return;
+        setIsSubmitting(true);
+        try {
+            await onConfirmClick(saved);
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
+
     return (
         <>
             <div className="mx_KeyPanel">
@@ -241,7 +264,21 @@ function KeyPanel({ recoveryKey, onConfirmClick, onCancelClick }: KeyPanelProps)
                 </IconButton>
             </div>
             <EncryptionCardButtons>
-                <Button onClick={onConfirmClick}>{_t("action|continue")}</Button>
+                <Button
+                    kind={saved ? "secondary" : "primary"}
+                    Icon={saved ? CheckIcon : DownloadIcon}
+                    onClick={() => {
+                        onSaveFile();
+                        setSaved(true);
+                    }}
+                >
+                    {saved
+                        ? _t("settings|encryption|recovery|saved_as_file")
+                        : _t("settings|encryption|recovery|save_as_file")}
+                </Button>
+                <Button kind={saved ? "primary" : "secondary"} disabled={isSubmitting} onClick={onContinue}>
+                    {_t("action|continue")}
+                </Button>
                 <Button kind="tertiary" onClick={onCancelClick}>
                     {_t("action|cancel")}
                 </Button>

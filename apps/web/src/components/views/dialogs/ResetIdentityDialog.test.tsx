@@ -190,27 +190,27 @@ type WarningType =
 function warningText(warningType: WarningType): string {
     switch (warningType) {
         case "are_you_sure":
-            return "Are you sure you want to reset your digital identity?";
+            return "Start over without your old encrypted messages?";
         case "cant_confirm":
-            return "Can't confirm? You’ll need to reset your digital identity.";
+            return "Start over without your old encrypted messages?";
         case "you_need_to_reset":
-            return "You need to reset your digital identity";
+            return "Start over without your old encrypted messages?";
         case "if_you_dont_have_access":
-            return "If you don't have access to any other verified devices and you don't have your recovery key, then you'll need to reset your digital identity to continue using the app.";
+            return "Only do this if you have no other signed-in device and no recovery key. Everything else in your account stays.";
         case "you_dont_have_access":
-            return "You don't have access to any other verified devices or a recovery key, so you'll need to reset your digital identity to continue using the app.";
+            return "There is no other signed-in device and no recovery key for this account, so the earlier encrypted messages cannot be opened here.";
         case "chat_list_kept":
-            return "Your account details, contacts, preferences, and chat list will be kept";
+            return "Your account, contacts, settings and chats stay";
         case "lose_encrypted_history":
-            return "You'll lose any encrypted chat history that's stored only on the server";
+            return "Encrypted messages from before will not open anymore";
         case "identity_reset":
-            return "Other users will see that your digital identity has been reset";
+            return "People you chat with will see that your encryption was reset";
         case "devices_reconfirmed":
-            return "Any devices you're signed in to will need to be reconfirmed";
+            return "Your other devices need to be confirmed again";
         case "dont_have_any_chats":
-            return "It looks like you don't have any encrypted chats yet. If this is correct, you can safely proceed with resetting your digital identity.";
+            return "It looks like you don't have any encrypted chats yet. If this is correct, you can safely start over.";
         case "only_reset_if":
-            return "Only reset your digital identity if you don't have access to another verified device and you don't have your recovery key.";
+            return "Have another phone or computer signed in, or your recovery key? Go back and use that: nothing is lost then.";
     }
 }
 

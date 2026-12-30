@@ -30,8 +30,8 @@ export interface ReadMarkerProps {
      * Text shown at the right-hand end of the line, e.g. "New".
      *
      * A labelled marker takes up space, unlike the plain line, so give it a row of its
-     * own rather than sitting it between two messages. Ignored while the marker is
-     * fading out, which animates the line in a way a label could not follow.
+     * own rather than sitting it between two messages. While the marker is
+     * going away, the row fades and folds up.
      */
     label?: string;
     /**
@@ -47,11 +47,11 @@ export interface ReadMarkerProps {
     /**
      * Ref callback for the ghost marker `<hr>`.
      */
-    onGhostLineRef?: RefCallback<HTMLHRElement>;
+    onGhostLineRef?: RefCallback<HTMLElement>;
     /**
      * Transition-end handler for the ghost marker `<hr>`.
      */
-    onGhostTransitionEnd?: TransitionEventHandler<HTMLHRElement>;
+    onGhostTransitionEnd?: TransitionEventHandler<HTMLElement>;
     /**
      * Optional CSS className for the outer list item.
      */
@@ -69,11 +69,22 @@ export function ReadMarker({
     onGhostTransitionEnd,
     className,
 }: Readonly<ReadMarkerProps>): JSX.Element {
-    // A label only makes sense once the marker has settled, not while it fades out.
-    const labelled = kind === "current" && showLine && label !== undefined;
+    const labelled = showLine && label !== undefined;
     let line: JSX.Element | null = null;
 
-    if (kind === "ghost") {
+    if (kind === "ghost" && labelled) {
+        line = (
+            <div
+                className={classNames(styles.labelledLine, styles.leavingLine)}
+                ref={onGhostLineRef}
+                onTransitionEnd={onGhostTransitionEnd}
+                data-eventid={eventId}
+                aria-hidden
+            >
+                <span className={styles.label}>{label}</span>
+            </div>
+        );
+    } else if (kind === "ghost") {
         line = (
             <hr
                 className={styles.line}
@@ -83,8 +94,6 @@ export function ReadMarker({
             />
         );
     } else if (labelled) {
-        // The line is this box's bottom border, so the text sits on top of it at the
-        // right-hand end, rather than breaking it in two like a date separator does.
         line = (
             <div className={styles.labelledLine} role="separator" aria-label={label}>
                 <span className={styles.label}>{label}</span>

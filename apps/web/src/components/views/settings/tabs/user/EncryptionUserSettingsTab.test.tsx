@@ -73,17 +73,17 @@ describe("<EncryptionUserSettingsTab />", () => {
         const { asFragment } = renderComponent();
         await waitFor(() =>
             expect(
-                screen.getByText("You need to verify this device in order to view your encryption settings."),
+                screen.getByText("Confirm that it is you on this device to open them and to see the backup settings."),
             ).toBeInTheDocument(),
         );
         await screen.findByText("ed25519");
         expect(asFragment()).toMatchSnapshot();
 
         const spy = vi.spyOn(Modal, "createDialog").mockReturnValue({ finished: Promise.resolve([true]) } as any);
-        await user.click(screen.getByText("Verify this device"));
+        await user.click(screen.getByText("Unlock"));
         expect(spy).toHaveBeenCalled();
         // The dialog resolving returns the tab to the main state. The device is still unverified, so it re-renders.
-        await waitFor(() => expect(screen.getByRole("button", { name: "Verify this device" })).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole("button", { name: "Unlock" })).toBeInTheDocument());
     });
 
     it("should display the advanced panel when the encryption is not set up", async () => {
@@ -91,14 +91,14 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         renderComponent();
 
-        await waitFor(() => screen.getByRole("button", { name: "Verify this device" }));
+        await waitFor(() => screen.getByRole("button", { name: "Unlock" }));
         expect(screen.getByRole("button", { name: "Export keys" })).toBeInTheDocument();
     });
 
     it("should display the recovery panel when key storage is enabled", async () => {
         vi.spyOn(matrixClient.getCrypto()!, "getActiveSessionBackupVersion").mockResolvedValue("1");
         renderComponent();
-        await waitFor(() => expect(screen.getByText("Backup")).toBeInTheDocument());
+        await waitFor(() => expect(screen.getByText("Recovery key")).toBeInTheDocument());
     });
 
     it("should display the dehydrated device section when dehydrated device exists", async () => {
@@ -154,7 +154,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         await waitFor(() =>
             expect(
                 screen.getByRole("heading", {
-                    name: "Forgot your recovery key? You’ll need to reset your digital identity.",
+                    name: "Start over without your old encrypted messages?",
                 }),
             ).toBeVisible(),
         );
@@ -181,7 +181,7 @@ describe("<EncryptionUserSettingsTab />", () => {
             const button = await waitFor(() => screen.getByRole("button", { name: "Reset digital identity" }));
             await user.click(button);
             await waitFor(() =>
-                expect(screen.getByText("Are you sure you want to reset your digital identity?")).toBeInTheDocument(),
+                expect(screen.getByText("Start over without your old encrypted messages?")).toBeInTheDocument(),
             );
         },
     );
@@ -216,7 +216,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         const user = userEvent.setup();
 
         const { asFragment } = renderComponent();
-        const button = await waitFor(() => screen.getByRole("button", { name: "Create recovery key" }));
+        const button = await waitFor(() => screen.getByRole("button", { name: "Save my key" }));
         await user.click(button);
         await waitFor(() =>
             expect(screen.getByRole("heading", { name: "Save your recovery key somewhere safe" })).toBeInTheDocument(),
@@ -234,13 +234,13 @@ describe("<EncryptionUserSettingsTab />", () => {
         await user.type(await screen.findByTitle("Enter recovery key"), "encoded private key");
         await user.click(screen.getByRole("button", { name: "Finish set up" }));
 
-        await expect(screen.findByRole("heading", { name: "Your backup is now fully set up" })).resolves.toBeVisible();
+        await expect(screen.findByRole("heading", { name: "Your chats are safe" })).resolves.toBeVisible();
         expect(screen.getByText("Settings → Encryption → Backup", { exact: false })).toBeVisible();
         expect(screen.getByRole("navigation")).toHaveTextContent("Get recovery key");
 
         // Done goes back to the main panel
         await user.click(screen.getByRole("button", { name: "Done" }));
-        await expect(screen.findByRole("heading", { name: "Key storage" })).resolves.toBeVisible();
+        await expect(screen.findByRole("heading", { name: "Chat backup" })).resolves.toBeVisible();
     });
 
     it("should show the key active screen once the recovery key is changed", async () => {
@@ -252,14 +252,12 @@ describe("<EncryptionUserSettingsTab />", () => {
         await user.type(await screen.findByTitle("Enter recovery key"), "encoded private key");
         await user.click(screen.getByRole("button", { name: "Confirm new recovery key" }));
 
-        await expect(
-            screen.findByRole("heading", { name: "Your new recovery key is now active" }),
-        ).resolves.toBeVisible();
+        await expect(screen.findByRole("heading", { name: "Your new key works now" })).resolves.toBeVisible();
         expect(screen.queryByText("Settings → Encryption → Backup", { exact: false })).not.toBeInTheDocument();
         expect(screen.getByRole("navigation")).toHaveTextContent("Change recovery key");
 
         await user.click(screen.getByRole("button", { name: "Done" }));
-        await expect(screen.findByRole("heading", { name: "Key storage" })).resolves.toBeVisible();
+        await expect(screen.findByRole("heading", { name: "Chat backup" })).resolves.toBeVisible();
     });
 
     it("should go back to the main panel from the breadcrumbs of the confirmation screen", async () => {
@@ -267,7 +265,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         renderComponent({ initialState: "recovery_key_changed" });
 
         await user.click(screen.getByRole("button", { name: "Back" }));
-        await expect(screen.findByRole("heading", { name: "Key storage" })).resolves.toBeVisible();
+        await expect(screen.findByRole("heading", { name: "Chat backup" })).resolves.toBeVisible();
     });
 
     it("should display the reset identity panel when the user clicks on the reset cryptographic identity panel", async () => {
@@ -279,7 +277,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         const button = await waitFor(() => screen.getByRole("button", { name: "Reset digital identity" }));
         await user.click(button);
         await waitFor(() =>
-            expect(screen.getByText("Are you sure you want to reset your digital identity?")).toBeInTheDocument(),
+            expect(screen.getByText("Start over without your old encrypted messages?")).toBeInTheDocument(),
         );
         expect(asFragment()).toMatchSnapshot();
     });
@@ -291,7 +289,7 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         expect(
             await screen.findByRole("heading", {
-                name: "Forgot your recovery key? You’ll need to reset your digital identity.",
+                name: "Start over without your old encrypted messages?",
             }),
         ).toBeVisible();
     });
@@ -303,7 +301,7 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         expect(
             await screen.findByRole("heading", {
-                name: "Failed to sync key storage. You need to reset your digital identity.",
+                name: "Start over without your old encrypted messages?",
             }),
         ).toBeVisible();
     });
@@ -313,7 +311,7 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         renderComponent();
 
-        await expect(await screen.findByRole("heading", { name: "Backup" })).toBeVisible();
+        await expect(await screen.findByRole("heading", { name: "Recovery key" })).toBeVisible();
 
         vi.spyOn(matrixClient.getCrypto()!, "getActiveSessionBackupVersion").mockResolvedValue(null);
 
@@ -322,7 +320,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         });
 
         await waitFor(() => {
-            expect(screen.queryByRole("heading", { name: "Backup" })).toBeNull();
+            expect(screen.queryByRole("heading", { name: "Recovery key" })).toBeNull();
         });
     });
 
@@ -335,7 +333,7 @@ describe("<EncryptionUserSettingsTab />", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Forgot your recovery key? You’ll need to reset your digital identity.",
+                name: "Start over without your old encrypted messages?",
             }),
         ).toBeVisible();
 
@@ -355,7 +353,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         expect(asFragment()).toMatchSnapshot();
 
         await user.click(screen.getByRole("button", { name: "Continue with reset" }));
-        expect(screen.getByRole("heading", { name: "You need to reset your digital identity" })).toBeVisible();
+        expect(screen.getByRole("heading", { name: "Start over without your old encrypted messages?" })).toBeVisible();
     });
 
     it("should disable the key storage switch while turning key storage on", async () => {
@@ -365,7 +363,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         vi.mocked(matrixClient.getCrypto()!.checkKeyBackupAndEnable).mockReturnValue(promise);
         renderComponent();
 
-        const toggle = await screen.findByRole("switch", { name: "Allow key storage" });
+        const toggle = await screen.findByRole("switch", { name: "Back up my encrypted chats" });
         await user.click(toggle);
 
         expect(toggle).toBeDisabled();
@@ -379,7 +377,7 @@ describe("<EncryptionUserSettingsTab />", () => {
         const dialogSpy = vi.spyOn(Modal, "createDialog").mockReturnValue({ finished: Promise.resolve([]) } as any);
         renderComponent();
 
-        await user.click(await screen.findByRole("switch", { name: "Allow key storage" }));
+        await user.click(await screen.findByRole("switch", { name: "Back up my encrypted chats" }));
 
         expect(dialogSpy).toHaveBeenCalledWith(
             DeleteKeyStorageDialog,
@@ -390,6 +388,6 @@ describe("<EncryptionUserSettingsTab />", () => {
             expect.anything(),
         );
         expect(matrixClient.getCrypto()!.disableKeyStorage).not.toHaveBeenCalled();
-        expect(screen.getByRole("switch", { name: "Allow key storage" })).toBeChecked();
+        expect(screen.getByRole("switch", { name: "Back up my encrypted chats" })).toBeChecked();
     });
 });

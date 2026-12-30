@@ -59,6 +59,7 @@ import { type ViewRoomPayload } from "../../dispatcher/payloads/ViewRoomPayload"
 import { getKeyBindingsManager } from "../../KeyBindingsManager";
 import { KeyBindingAction } from "../../accessibility/KeyboardShortcuts";
 import { haveRendererForEvent } from "../../events/EventTileFactory";
+import { isViewingAnonymously } from "../../telemat/anonymousViewing";
 
 // These pagination sizes are higher than they may possibly need be
 // once https://github.com/matrix-org/matrix-spec-proposals/pull/3874 lands
@@ -1061,6 +1062,7 @@ class TimelinePanel extends React.Component<IProps, IState> {
         if (SettingsStore.getValue("lowBandwidth")) return;
         if (!this.messagePanel.current) return;
         if (!this.props.manageReadReceipts) return;
+        if (isViewingAnonymously(this.props.timelineSet.room?.roomId)) return;
 
         // This happens on user_activity_end which is delayed, and it's
         // very possible have logged out within that timeframe, so check
@@ -1170,6 +1172,7 @@ class TimelinePanel extends React.Component<IProps, IState> {
      */
     public updateReadMarker = async (): Promise<void> => {
         if (!this.props.manageReadMarkers) return;
+        if (isViewingAnonymously(this.props.timelineSet.room?.roomId)) return;
         if (this.getReadMarkerPosition() === 1) {
             // the read marker is at an event below the viewport,
             // we don't want to rewind it.

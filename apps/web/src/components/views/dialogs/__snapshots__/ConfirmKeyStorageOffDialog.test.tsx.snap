@@ -28,11 +28,11 @@ exports[`ConfirmKeyStorageOffDialog > renders 1`] = `
       <h2
         class="_typography _font-heading-sm-semibold"
       >
-        Are you sure you want to keep key storage turned off?
+        Leave the chat backup off?
       </h2>
     </div>
     <span>
-      If you remove all your devices you will lose your message history and will need to verify all your existing contacts again. 
+      If you sign out or lose your devices, your encrypted chats are gone for good. 
       <br />
       <a
         href="https://element.io/help#encryption5"
