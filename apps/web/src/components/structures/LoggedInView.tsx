@@ -65,6 +65,8 @@ import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNaviga
 import { ModuleApi } from "../../modules/Api.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
+import { TelematPersonChooser } from "../views/elements/TelematPersonChooser";
+import { TelematSnackbar } from "../views/elements/TelematSnackbar";
 import { fitAboveKeyboard, isPhone, sendLongPressOnIos, watchPhone } from "../../telemat/phone";
 import { closeWithPhoneBack } from "../../telemat/phoneBack";
 import { keepLastScreen } from "../../telemat/lastScreen";
@@ -777,6 +779,8 @@ class LoggedInView extends React.Component<IProps, IState> {
                     aria-hidden={this.props.hideToSRUsers}
                 >
                     <ToastContainer />
+                    <TelematPersonChooser />
+                    <TelematSnackbar />
                     <div className={bodyClasses}>{content}</div>
                 </div>
                 <PipContainer />

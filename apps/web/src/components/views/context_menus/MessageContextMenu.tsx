@@ -41,6 +41,7 @@ import {
     VisibilityOnIcon,
     ShareIcon,
     CopyIcon,
+    TimeIcon,
     TreeIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
@@ -80,6 +81,8 @@ import PosthogTrackers from "../../../PosthogTrackers.ts";
 import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
 import { isCircleVideo } from "../../../telemat/transcripts";
 import { isPhone } from "../../../telemat/phone";
+import { describeReminder, reminders } from "../../../telemat/reminders";
+import { showReminderPicker } from "../dialogs/TelematReminderDialog";
 import { stripPlainReply } from "../../../utils/Reply";
 
 interface IReplyInThreadButton {
@@ -315,6 +318,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             target: this.props.mxEvent,
             permalinkCreator: this.props.permalinkCreator,
         });
+        this.closeMenu();
+    };
+
+    private onRemindClick = (): void => {
+        showReminderPicker(this.props.mxEvent.getRoomId()!, this.props.mxEvent.getId()!);
         this.closeMenu();
     };
 
@@ -738,6 +746,19 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             );
         }
 
+        // Telemat: to come back to the message later, or to answer it.
+        let remindButton: JSX.Element | undefined;
+        if (contentActionable && !mxEvent.status) {
+            const reminder = reminders.of(mxEvent.getId());
+            remindButton = (
+                <IconizedContextMenuOption
+                    icon={<TimeIcon />}
+                    label={reminder ? describeReminder(reminder) : "Remind me"}
+                    onClick={this.onRemindClick}
+                />
+            );
+        }
+
         let viewInRoomButton: JSX.Element | undefined;
         if (isThreadRootEvent) {
             viewInRoomButton = (
@@ -779,6 +800,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {openInMapSiteButton}
                 {endPollButton}
                 {forwardButton}
+                {remindButton}
                 {saveMessageButtons}
                 {permalinkButton}
                 {reportEventButton}

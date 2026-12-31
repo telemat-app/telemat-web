@@ -17,6 +17,7 @@ type ChatFiltersEventHandlerMap = { [CHAT_FILTERS_UPDATE_EVENT]: () => void };
 /** The filters offered, in order, as chips. */
 export const CHAT_FILTERS: FilterEnum[] = [
     FilterEnum.UnreadFilter,
+    FilterEnum.UnansweredFilter,
     FilterEnum.PeopleFilter,
     FilterEnum.RoomsFilter,
     FilterEnum.FavouriteFilter,

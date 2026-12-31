@@ -15,7 +15,7 @@ import Modal from "../../Modal";
 import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../../components/views/dialogs/UserTab";
 import TelematFeedbackDialog from "../../components/views/dialogs/TelematFeedbackDialog";
-import { showScheduledMessages } from "../../components/views/dialogs/TelematScheduledMessagesDialog";
+import { showLater } from "../../components/views/dialogs/TelematLaterDialog";
 import TelematInviteDialog from "../../components/views/dialogs/TelematInviteDialog";
 import { ShareDialog } from "../../components/views/dialogs/ShareDialog";
 import { makeUserPermalink } from "../../utils/permalinks/Permalinks";
@@ -172,10 +172,10 @@ export class UserMenuViewModel
         Modal.createDialog(TelematFeedbackDialog);
     };
 
-    /** Telemat: the messages to be sent later, of every chat. */
+    /** Telemat: what is for later, of every chat: reminders and scheduled messages. */
     public readonly openScheduled = (): void => {
         this.setOpen(false);
-        showScheduledMessages();
+        showLater();
     };
 
     /** Telemat: the user's own QR code and link, for others to start a chat with them. */

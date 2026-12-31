@@ -5,6 +5,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { MatrixClientPeg } from "../MatrixClientPeg";
+import { type NotifyHours } from "./quietHours";
 
 /** Telemat's settings that follow the account to every device and app (telemat-server docs/FORMAT.md). */
 const SETTINGS_TYPE = "app.telemat.settings";
@@ -19,6 +20,12 @@ export interface TelematSettings {
     server_transcription?: boolean;
     /** How albums are shown. */
     photo_groups?: "auto" | "gallery" | "collapsed";
+    /** Where messages wait a few seconds before they're sent, with an "Undo". By default in bridged chats. */
+    undo_send?: "off" | "bridged" | "all";
+    /** Texts sent often, put in the message box from its menu. */
+    quick_replies?: string[];
+    /** When chats notify, by the room ID of their tab's space, or "all" for those in none of these; else always. */
+    notify_hours?: Record<string, NotifyHours>;
     /** ISO 639-1 codes of the languages the user's voice messages are in: speech is taken to be in one of them. */
     transcription_languages?: string[];
     /** Languages speech is never taken to be in, e.g. Russian, so Ukrainian isn't written as Russian. */

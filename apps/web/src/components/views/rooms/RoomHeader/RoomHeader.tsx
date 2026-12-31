@@ -10,6 +10,7 @@ Please see LICENSE files in the repository root for full details.
 import { nativeCallLink, roomSubtitle } from "../../../../telemat/nativeChats";
 import { bridgedChatId } from "../../../../telemat/origin";
 import { hasRoomPhoto } from "../../../../telemat/profilePhotos";
+import { PersonMessengers } from "./PersonMessengers";
 import { useIsPhone } from "../../../../telemat/phone";
 import { Action } from "../../../../dispatcher/actions";
 import { useTopic } from "../../../../hooks/room/useTopic";
@@ -615,6 +616,7 @@ export default function RoomHeader({
                         )}
                     </Box>
                 </button>
+                {!(room instanceof LocalRoom) && <PersonMessengers room={room} />}
                 {/* If the room is local-only then we don't want to show any additional buttons, as it won't work */}
                 {room instanceof LocalRoom === false && <RoomHeaderButtons room={room} extraButtons={extraButtons} />}
             </Flex>

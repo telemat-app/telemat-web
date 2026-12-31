@@ -14,6 +14,7 @@ import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chat
 
 const NOTHING: Partial<Record<FilterEnum, string>> = {
     [FilterEnum.UnreadFilter]: "No unread chats",
+    [FilterEnum.UnansweredFilter]: "Nobody waits for your answer",
     [FilterEnum.PeopleFilter]: "No chats with people",
     [FilterEnum.RoomsFilter]: "No groups",
     [FilterEnum.FavouriteFilter]: "No pinned chats",

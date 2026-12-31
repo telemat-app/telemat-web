@@ -6,18 +6,18 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
-import { formatRelativeTime } from "../../DateUtils";
-import { getLastTimestamp } from "../../stores/room-list-v3/skip-list/sorters/utils/getLastTimestamp";
 import {
     BaseViewModel,
     RoomNotifState,
     type RoomListItemViewSnapshot,
     type RoomListItemViewActions,
     type Section,
+    type TelematMenuItem,
     type UserStatus,
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { isEqual } from "lodash";
+import { CheckIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -51,8 +51,15 @@ import { getCustomSectionData, isDefaultSectionTag } from "../../stores/room-lis
 import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
+import { lastActivityTime } from "../../telemat/lastActivity";
+import { isOneToOne, people, personName } from "../../telemat/people";
+import { showPersonChooser } from "../../telemat/personChooser";
 import { typingText, watchTyping } from "../../telemat/typing";
+import { reminders } from "../../telemat/reminders";
+import { snackbar } from "../../telemat/snackbar";
+import { isUnanswered } from "../../telemat/unanswered";
 import { startAnonymousViewing } from "../../telemat/anonymousViewing";
+import { showSamePersonPicker } from "../../components/views/dialogs/TelematSamePersonDialog";
 
 /**
  * View section type without `isSelected` field
@@ -94,6 +101,9 @@ export class RoomListItemViewModel
      * The user ID of the other user if this room is a DM, used to show their user status.
      */
     private readonly dmUserId?: string;
+
+    /** The chats of the person this item is the row of, when they have several (Telemat). */
+    private personChats?: Room[];
 
     public constructor(props: RoomItemProps) {
         // Get notification state first so we can generate a complete initial snapshot
@@ -273,11 +283,13 @@ export class RoomListItemViewModel
      * Preserves the message preview which is managed separately.
      */
     private updateItem(): void {
-        const newItem = RoomListItemViewModel.generateItemSync(
-            this.props.room,
-            this.props.client,
-            this.notifState,
-            this.availableSections,
+        const newItem = this.withPerson(
+            RoomListItemViewModel.generateItemSync(
+                this.props.room,
+                this.props.client,
+                this.notifState,
+                this.availableSections,
+            ),
         );
         this.snapshot.merge({
             ...newItem,
@@ -466,10 +478,60 @@ export class RoomListItemViewModel
         this.snapshot.merge({ telematCommunity, telematNested: nested });
     }
 
+    /** Makes this the row of a person with several chats, or of its own chat alone (Telemat). */
+    public setPerson(chats: Room[] | undefined): void {
+        if (!chats && !this.personChats) return;
+        this.personChats = chats;
+        this.updateItem();
+    }
+
+    /** The chats this item stands for: its own, or all of its person's (Telemat). */
+    private get chats(): Room[] {
+        return this.personChats ?? [this.props.room];
+    }
+
+    /** What the row of a person shows of all their chats together (Telemat). */
+    private withPerson(item: RoomListItemViewSnapshot): RoomListItemViewSnapshot {
+        const chats = this.personChats;
+        if (!chats) return { ...item, telematPerson: false };
+        const states = chats.map((room) => RoomNotificationStateStore.instance.getRoomState(room));
+        // Those that are muted count only when all are.
+        const loud = states.filter((state) => !state.muted);
+        const counted = loud.length > 0 ? loud : states;
+        const hasUnreadCount = counted.some((state) => state.hasUnreadCount);
+        const hasActivity = states.some((state) => state.hasAnyNotificationOrActivity);
+        const canMarkAsRead = states.some((state) => state.level > NotificationLevel.None);
+        return {
+            ...item,
+            telematPerson: true,
+            name: personName(chats),
+            isBold: hasActivity,
+            isFavourite: chats.some((room) => !!room.tags[DefaultTagID.Favourite]),
+            canMarkAsRead,
+            canMarkAsUnread: !canMarkAsRead,
+            notification: {
+                ...item.notification,
+                hasAnyNotificationOrActivity: hasActivity || !!item.notification.callType,
+                isUnsentMessage: states.some((state) => state.isUnsentMessage),
+                isMention: counted.some((state) => state.isMention),
+                isActivityNotification: !hasUnreadCount && counted.some((state) => state.isActivityNotification),
+                isNotification: counted.some((state) => state.isNotification),
+                hasUnreadCount,
+                count: counted.reduce((sum, state) => sum + state.count, 0),
+                muted: loud.length === 0,
+            },
+        };
+    }
+
     public onOpenRoom = (): void => {
         // Telemat: a community's row unfolds its chats instead.
         if (this.snapshot.current.telematCommunity) {
             this.props.onToggleCommunity?.();
+            return;
+        }
+        // Telemat: which of the person's messengers is always the user's choice.
+        if (this.personChats) {
+            showPersonChooser(this.props.room.roomId, this.personChats);
             return;
         }
         // Telemat: clicking the open chat again closes it, back to the home page, like Esc in Telegram.
@@ -485,7 +547,7 @@ export class RoomListItemViewModel
     };
 
     public onMarkAsRead = async (): Promise<void> => {
-        await clearRoomNotification(this.props.room, this.props.client);
+        await Promise.all(this.chats.map((room) => clearRoomNotification(room, this.props.client)));
         PosthogTrackers.trackInteraction("WebRoomListRoomTileContextMenuMarkRead");
     };
 
@@ -493,6 +555,40 @@ export class RoomListItemViewModel
         await setMarkedUnreadState(this.props.room, this.props.client, true);
         PosthogTrackers.trackInteraction("WebRoomListRoomTileContextMenuMarkUnread");
     };
+
+    /** Telemat: "No answer needed" while someone waits for one, and which chats are with the same person. */
+    public getTelematMenuItems = (): TelematMenuItem[] => {
+        const items: TelematMenuItem[] = [];
+        const { room } = this.props;
+        const waiting = this.chats.filter(isUnanswered).map((chat) => chat.roomId);
+        if (waiting.length > 0) {
+            items.push({
+                label: "No answer needed",
+                Icon: CheckIcon,
+                onSelect: () =>
+                    void snackbar.run(reminders.setNoAnswer(waiting), "It's no longer under Unanswered", () =>
+                        reminders.undoNoAnswer(waiting),
+                    ),
+            });
+        }
+        if (!isOneToOne(room)) return items;
+        items.push({ label: "Same person as…", Icon: UserProfileIcon, onSelect: () => showSamePersonPicker(room) });
+        const count = people.chatsOf(room).length;
+        if (count > 1) {
+            items.push({
+                label: `Separate the ${count} chats`,
+                Icon: LinkIcon,
+                onSelect: () => void this.separate(),
+            });
+        }
+        return items;
+    };
+
+    private async separate(): Promise<void> {
+        let undo: (() => Promise<void>) | undefined;
+        const work = people.separate(this.props.room).then((back) => (undo = back));
+        await snackbar.run(work, "Each chat has its own row now", () => undo!());
+    }
 
     public onViewAnonymously = (): void => {
         startAnonymousViewing(this.props.room.roomId);
@@ -504,13 +600,18 @@ export class RoomListItemViewModel
     };
 
     public onToggleFavorite = (): void => {
-        tagRoom(this.props.room, DefaultTagID.Favourite);
+        this.tagChats(DefaultTagID.Favourite, this.snapshot.current.isFavourite);
         PosthogTrackers.trackInteraction("WebRoomListRoomTileContextMenuFavouriteToggle");
     };
 
     public onToggleLowPriority = (): void => {
-        tagRoom(this.props.room, DefaultTagID.LowPriority);
+        this.tagChats(DefaultTagID.LowPriority, this.snapshot.current.isLowPriority);
     };
+
+    /** Takes a tag off all the chats this item stands for, or gives it to all. */
+    private tagChats(tag: string, isOn: boolean): void {
+        this.chats.filter((room) => !!room.tags[tag] === isOn).forEach((room) => tagRoom(room, tag));
+    }
 
     public onInvite = (): void => {
         dispatcher.dispatch({
@@ -557,8 +658,7 @@ export class RoomListItemViewModel
         }
 
         // Set the notification state using EchoChamber
-        const echoChamber = EchoChamber.forRoom(this.props.room);
-        echoChamber.notificationVolume = elementNotifState;
+        for (const room of this.chats) EchoChamber.forRoom(room).notificationVolume = elementNotifState;
     };
 
     public onCreateSection = async (): Promise<void> => {
@@ -628,11 +728,4 @@ export class RoomListItemViewModel
         if (tag === DefaultTagID.LowPriority) return _t("room_list|section|low_priority");
         return customSectionData[tag]?.name || tag;
     }
-}
-
-/** Telemat: when the room was last active, next to its name like in Telemat for Android: a time today, else a date. */
-function lastActivityTime(room: Room): string | undefined {
-    const ts = getLastTimestamp(room, room.client.getSafeUserId());
-    if (!ts || ts === Number.MAX_SAFE_INTEGER || ts <= 0) return undefined;
-    return formatRelativeTime(new Date(ts), SettingsStore.getValue("showTwelveHourTimestamps"));
 }

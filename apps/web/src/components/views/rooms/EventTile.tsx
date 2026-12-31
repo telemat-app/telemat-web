@@ -1074,6 +1074,7 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
                 receiptState.shouldShowSentReceipt ||
                 receiptState.shouldShowSendingReceipt) ? (
                 <ReceiptAdapter
+                    mxEvent={this.props.mxEvent}
                     receiptState={receiptState}
                     eventSendStatus={this.props.eventSendStatus}
                     readReceipts={this.props.readReceipts}

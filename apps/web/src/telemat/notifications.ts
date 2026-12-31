@@ -9,17 +9,19 @@ import { type IActionsObject } from "matrix-js-sdk/src/pushprocessor";
 
 import { getRoomNotifsState, RoomNotifState } from "../RoomNotifs";
 import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
+import { SDKContextClass } from "../contexts/SDKContextClass";
+import { isQuietNow } from "./quietHours";
 
 /**
- * Telemat's notification rules, like Telemat for Android, WhatsApp and Telegram: archived chats stay quiet, and a
- * reaction to the user's own message notifies, "Reacted 👍 to: <the message>".
+ * Telemat's notification rules, like Telemat for Android, WhatsApp and Telegram: archived chats and those in their
+ * quiet hours stay quiet, and a reaction to the user's own message notifies, "Reacted 👍 to: <the message>".
  */
 
 // The homeserver's push rule for reactions to the user's own messages. Its condition (MSC3664, the reacted-to event's
 // sender) is one the client can't check itself, so the client checks it here.
 const REACTION_RULE_ID = "org.interferolog.reaction_to_own";
 
-// Calls and invites still ring in an archived chat.
+// Calls and invites still ring in an archived chat, and in quiet hours.
 const RINGS_WHEN_ARCHIVED = new Set<string>([
     EventType.CallInvite,
     EventType.RTCNotification,
@@ -35,7 +37,10 @@ export function telematPushActions(
     actions: IActionsObject | null,
 ): IActionsObject | null {
     // The bridges archive a chat by tagging it low priority.
-    if (room.tags[DefaultTagID.LowPriority] && !RINGS_WHEN_ARCHIVED.has(ev.getType())) return null;
+    if (!RINGS_WHEN_ARCHIVED.has(ev.getType())) {
+        if (room.tags[DefaultTagID.LowPriority]) return null;
+        if (isQuietNow(room, SDKContextClass.instance.spaceStore)) return null;
+    }
     if (ev.getType() !== EventType.Reaction || actions?.notify) return actions;
     if (!reactedToOwnMessage(client, room, ev)) return actions;
     const rule = client.pushRules?.global?.override?.find((r) => r.rule_id === REACTION_RULE_ID);

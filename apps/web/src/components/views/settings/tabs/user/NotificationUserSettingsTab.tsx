@@ -13,6 +13,7 @@ import SettingsStore from "../../../../../settings/SettingsStore";
 import Notifications from "../../Notifications";
 import NotificationSettings2 from "../../notifications/NotificationSettings2";
 import { SettingsSection } from "../../shared/SettingsSection";
+import { TelematQuietHours } from "../../TelematQuietHours";
 import SettingsTab from "../SettingsTab";
 
 export default class NotificationUserSettingsTab extends React.Component {
@@ -22,10 +23,16 @@ export default class NotificationUserSettingsTab extends React.Component {
         return (
             <SettingsTab>
                 {newNotificationSettingsEnabled ? (
-                    <NotificationSettings2 />
+                    <>
+                        <NotificationSettings2 />
+                        <SettingsSection>
+                            <TelematQuietHours />
+                        </SettingsSection>
+                    </>
                 ) : (
                     <SettingsSection>
                         <Notifications />
+                        <TelematQuietHours />
                     </SettingsSection>
                 )}
             </SettingsTab>

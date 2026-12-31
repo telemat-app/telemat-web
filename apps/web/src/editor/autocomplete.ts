@@ -103,6 +103,14 @@ export default class AutocompleteWrapperModel {
             case "command":
                 // command needs special handling for auto complete, but also renders as plain texts
                 return [(this.partCreator as CommandPartCreator).command(text)];
+            case "quick-reply":
+                // Telemat: it can have several lines
+                return text
+                    .split("\n")
+                    .flatMap((line, i) => [
+                        ...(i > 0 ? [this.partCreator.newline()] : []),
+                        ...this.partCreator.plainWithEmoji(line),
+                    ]);
             default:
                 // used for emoji and other plain text completion replacement
                 return this.partCreator.plainWithEmoji(text);

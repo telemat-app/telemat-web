@@ -6,10 +6,12 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX } from "react";
-import { type EventStatus, type RoomMember } from "matrix-js-sdk/src/matrix";
+import { type EventStatus, type MatrixEvent, type RoomMember } from "matrix-js-sdk/src/matrix";
 import { Tooltip } from "@vector-im/compound-web";
 import { CheckCircleIcon, CircleIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
+import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { undoSend, UNDO_SEND_UPDATE_EVENT } from "../../../../telemat/undoSend";
 import { _t } from "../../../../languageHandler";
 import { StaticNotificationState } from "../../../../stores/notifications/StaticNotificationState";
 import { NotificationBadge } from "../NotificationBadge/NotificationBadge";
@@ -33,6 +35,8 @@ interface ReadReceiptProps {
  * Props for the {@link ReceiptAdapter} component.
  */
 interface ReceiptAdapterProps {
+    /** The tile's event. */
+    mxEvent: MatrixEvent;
     /** Current receipt state for the event tile. */
     receiptState: EventTileReceiptState;
     /** Send status used when rendering the sent-state badge. */
@@ -53,6 +57,7 @@ interface ReceiptAdapterProps {
  * Renders the send-state or read-receipt indicator for an event tile.
  */
 export function ReceiptAdapter({
+    mxEvent,
     receiptState,
     eventSendStatus,
     readReceipts,
@@ -62,7 +67,7 @@ export function ReceiptAdapter({
     isTwelveHour,
 }: Readonly<ReceiptAdapterProps>): JSX.Element {
     if (receiptState.shouldShowSentReceipt || receiptState.shouldShowSendingReceipt) {
-        return <SentReceipt messageState={eventSendStatus} />;
+        return <SentReceipt mxEvent={mxEvent} messageState={eventSendStatus} />;
     }
 
     return (
@@ -77,10 +82,23 @@ export function ReceiptAdapter({
 }
 
 interface SentReceiptProps {
+    mxEvent: MatrixEvent;
     messageState: EventStatus | undefined;
 }
 
-function SentReceipt({ messageState }: Readonly<SentReceiptProps>): JSX.Element {
+function SentReceipt({ mxEvent, messageState }: Readonly<SentReceiptProps>): JSX.Element {
+    const isHeld = useEventEmitterState(undoSend, UNDO_SEND_UPDATE_EVENT, () => undoSend.isHeld(mxEvent));
+    if (isHeld) {
+        // Telemat: it hasn't left yet.
+        return (
+            <div className="mx_ReadReceiptGroup">
+                <button type="button" className="mx_TelematUndoSend" onClick={() => undoSend.undo(mxEvent)}>
+                    Undo
+                </button>
+            </div>
+        );
+    }
+
     const isSent = !messageState || messageState === "sent";
     const isFailed = messageState === "not_sent";
 

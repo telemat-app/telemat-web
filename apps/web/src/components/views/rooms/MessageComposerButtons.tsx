@@ -22,6 +22,7 @@ import {
     MicOnIcon,
     OverflowHorizontalIcon,
     PollsIcon,
+    QuoteIcon,
     StickerIcon,
     TextFormattingIcon,
     VideoCallIcon,
@@ -45,6 +46,8 @@ import { EmojiButton } from "./EmojiButton";
 import { filterBoolean } from "../../../utils/arrays";
 import { useSettingValue } from "../../../hooks/useSettings";
 import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton";
+import { type TimelineRenderingType } from "../../../contexts/RoomContext";
+import { showQuickReplies } from "../dialogs/TelematQuickRepliesDialog";
 import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext.tsx";
 import { canRecordCircles } from "../../../telemat/circleRecorder";
 import { useIsPhone } from "../../../telemat/phone";
@@ -76,7 +79,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
     const matrixClient = useContext(MatrixClientContext);
     const roomUploadVM = useRoomUploadViewModel();
     const roomUploadSnapshot = useViewModel(roomUploadVM);
-    const { room, narrow } = useScopedRoomContext("room", "narrow");
+    const { room, narrow, timelineRenderingType } = useScopedRoomContext("room", "narrow", "timelineRenderingType");
 
     const isWysiwygLabEnabled = useSettingValue("feature_wysiwyg_composer");
 
@@ -117,6 +120,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             phone ? null : videoMessageButton(props),
             props.showPollsButton ? pollButton(room, props.relation) : null,
             showLocationButton(props, room, matrixClient),
+            quickRepliesButton(timelineRenderingType),
             phone ? fullScreenButton(props) : null,
         ];
     } else {
@@ -138,6 +142,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             videoMessageButton(props),
             props.showPollsButton ? pollButton(room, props.relation) : null,
             showLocationButton(props, room, matrixClient),
+            quickRepliesButton(timelineRenderingType),
         ];
     }
 
@@ -177,6 +182,20 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
         </>
     );
 };
+
+/** Telemat: the texts the user sends often. */
+function quickRepliesButton(timelineRenderingType: TimelineRenderingType): ReactElement {
+    return (
+        <CollapsibleButton
+            key="quickReplies"
+            className="mx_MessageComposer_button"
+            onClick={() => showQuickReplies(timelineRenderingType)}
+            title="Quick replies"
+        >
+            <QuoteIcon />
+        </CollapsibleButton>
+    );
+}
 
 function emojiButton(props: IProps): ReactElement {
     return (

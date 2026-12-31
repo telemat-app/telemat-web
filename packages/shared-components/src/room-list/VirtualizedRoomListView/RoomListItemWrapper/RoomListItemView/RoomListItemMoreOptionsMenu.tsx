@@ -83,6 +83,7 @@ interface MoreOptionContentProps {
 
 export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
     const snapshot = useViewModel(vm);
+    const [telematItems] = useState(() => vm.getTelematMenuItems?.() ?? []);
     const hasSections = snapshot.sections.length > 0;
     const isInSection = useMemo(() => snapshot.sections.some((section) => section.isSelected), [snapshot.sections]);
     return (
@@ -105,7 +106,7 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                     hideChevron={true}
                 />
             )}
-            {vm.onViewAnonymously && !snapshot.telematCommunity && (
+            {vm.onViewAnonymously && !snapshot.telematCommunity && !snapshot.telematPerson && (
                 <MenuItem
                     Icon={VisibilityOffIcon}
                     label={_t("room_list|more_options|view_anonymously")}
@@ -114,6 +115,16 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                     hideChevron={true}
                 />
             )}
+            {telematItems.map(({ label, Icon, onSelect }) => (
+                <MenuItem
+                    key={label}
+                    Icon={Icon}
+                    label={label}
+                    onSelect={onSelect}
+                    onClick={(evt) => evt.stopPropagation()}
+                    hideChevron={true}
+                />
+            ))}
             {/* Favourited and Low priority assign a section, so they are hidden for a room whose
                 section is fixed, such as one with a pending invitation */}
             {snapshot.canChangeSection && (
@@ -194,15 +205,20 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
                     )}
                 </>
             )}
-            <Separator />
-            <MenuItem
-                kind="critical"
-                Icon={LeaveIcon}
-                label={_t("room_list|more_options|leave_room")}
-                onSelect={vm.onLeaveRoom}
-                onClick={(evt) => evt.stopPropagation()}
-                hideChevron={true}
-            />
+            {/* Telemat: one leaves a chat, not a person */}
+            {!snapshot.telematPerson && (
+                <>
+                    <Separator />
+                    <MenuItem
+                        kind="critical"
+                        Icon={LeaveIcon}
+                        label={_t("room_list|more_options|leave_room")}
+                        onSelect={vm.onLeaveRoom}
+                        onClick={(evt) => evt.stopPropagation()}
+                        hideChevron={true}
+                    />
+                </>
+            )}
         </div>
     );
 }

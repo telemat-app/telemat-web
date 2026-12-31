@@ -10,6 +10,16 @@ const BRIDGED_DM_TOPIC_PREFIX = /^\w+ private chat(?: · | with |$)/;
 const TOPIC_PHONE = /(?:· |with )\+(\d+)/;
 const TOPIC_USERNAME = /· @(\w+)/;
 
+/** Whether a topic is a bridged private chat's. */
+export function isBridgedDmTopic(topic: string | undefined): boolean {
+    return BRIDGED_DM_TOPIC_PREFIX.test(topic ?? "");
+}
+
+/** The phone number of the person of a bridged private chat, as far as its topic has it. */
+export function bridgedDmPhone(topic: string | undefined): string | undefined {
+    return isBridgedDmTopic(topic) ? TOPIC_PHONE.exec(topic!)?.[1] : undefined;
+}
+
 /**
  * The line shown under a room's name: the first line of the topic, which is a bridged group's description; a bridged
  * private chat's topic starts with e.g. "Telegram private chat · ", which the inbox already tells, so only the

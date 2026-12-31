@@ -125,7 +125,15 @@ function stateText(login: BridgeLogin): string {
 }
 
 /** Walks through a bridge's login: the way to sign in, then each step the bridge asks for, until it's connected. */
-function LoginFlowView({ bridge, name, onDone }: { bridge: string; name: string; onDone: () => void }): JSX.Element {
+export function LoginFlowView({
+    bridge,
+    name,
+    onDone,
+}: {
+    bridge: string;
+    name: string;
+    onDone: () => void;
+}): JSX.Element {
     const [flows, setFlows] = useState<LoginFlow[] | null>(null);
     const [step, setStep] = useState<LoginStep | null>(null);
     const [busy, setBusy] = useState(false);

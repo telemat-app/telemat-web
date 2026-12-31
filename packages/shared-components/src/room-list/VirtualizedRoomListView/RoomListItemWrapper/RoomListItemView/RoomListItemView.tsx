@@ -115,6 +115,15 @@ export interface RoomListItemViewSnapshot {
     telematCommunity?: { expanded: boolean; chats: number; unreadChats: number; timestamp?: string };
     /** Telemat: a chat under an unfolded community, indented. */
     telematNested?: boolean;
+    /** Telemat: the row of a person with several chats, whose actions are for all of them. */
+    telematPerson?: boolean;
+}
+
+/** Telemat: an entry of a chat's menu, there only while it applies. */
+export interface TelematMenuItem {
+    label: string;
+    Icon: React.ComponentType<React.SVGAttributes<SVGElement>>;
+    onSelect: () => void;
 }
 
 /**
@@ -130,6 +139,8 @@ export interface RoomListItemViewActions {
     onMarkAsUnread: () => void;
     /** Telemat: called when the room should be opened without the others seeing that it is read */
     onViewAnonymously?: () => void;
+    /** Telemat: what else can be done with the chat right now, asked for when the menu opens */
+    getTelematMenuItems?: () => TelematMenuItem[];
     /** Called when the room's favorite status should be toggled */
     onToggleFavorite: () => void;
     /** Called when the room's low priority status should be toggled */

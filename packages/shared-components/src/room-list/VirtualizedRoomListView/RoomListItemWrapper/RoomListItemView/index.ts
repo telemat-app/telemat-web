@@ -13,6 +13,7 @@ export type {
     RoomListItemViewActions,
     RoomListItemViewProps,
     Section,
+    TelematMenuItem,
 } from "./RoomListItemView";
 export { RoomListItemContent } from "./RoomListItemContent";
 export type { RoomListItemContentProps } from "./RoomListItemContent";

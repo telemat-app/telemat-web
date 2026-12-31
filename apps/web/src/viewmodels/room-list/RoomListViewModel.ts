@@ -28,6 +28,8 @@ import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stor
 import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
 import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import { Communities } from "../../telemat/communities";
+import { people, PEOPLE_UPDATE_EVENT } from "../../telemat/people";
+import { PeopleRows } from "../../telemat/peopleRows";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
 import {
     RoomNotificationStateStore,
@@ -259,9 +261,12 @@ export class RoomListViewModel
 
         // Get initial rooms, with the communities among them (Telemat)
         const communities = new Communities(props.spaceStore);
-        const roomsResult = communities.apply(
-            props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, chatFilters.showArchived)),
-            chatFilters.communityId,
+        const peopleRows = new PeopleRows(props.spaceStore);
+        const roomsResult = peopleRows.apply(
+            communities.apply(
+                props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, chatFilters.showArchived)),
+                chatFilters.communityId,
+            ),
         );
         const canCreateRoom = hasCreateRoomRights(props.client, activeSpace);
 
@@ -292,6 +297,7 @@ export class RoomListViewModel
 
         this.activeFilter = activeFilter;
         this.communities = communities;
+        this.peopleRows = peopleRows;
         this.roomsResult = roomsResult;
         this.sections = sections;
 
@@ -303,6 +309,8 @@ export class RoomListViewModel
 
         // Telemat's filters, from the header's filter button.
         this.disposables.trackListener(chatFilters, CHAT_FILTERS_UPDATE_EVENT, this.onChatFiltersUpdate);
+
+        this.disposables.trackListener(people, PEOPLE_UPDATE_EVENT, () => this.refilter());
 
         // Subscribe to room list loaded
         this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsLoaded, this.onListsLoaded);
@@ -412,7 +420,7 @@ export class RoomListViewModel
      * only gets for rooms the client doesn't know.
      */
     private getPreviewItemProps(): PreviewRoomListItemProps | undefined {
-        const roomId = this.props.roomViewStore.getRoomId();
+        const roomId = this.peopleRows.rowOf(this.props.roomViewStore.getRoomId());
         if (!roomId || this.roomsResult.sections.some((s) => s.rooms.some((room) => room.roomId === roomId))) {
             return undefined;
         }
@@ -446,16 +454,22 @@ export class RoomListViewModel
     /** The communities among the chats of the open space (Telemat). */
     private communities: Communities;
 
-    /** The rooms of the open space, each community's chats folded into its row (Telemat). */
+    /** The people with several chats in the open space (Telemat). */
+    private peopleRows: PeopleRows;
+
+    /** The rooms of the open space, each community's and each person's chats folded into a row (Telemat). */
     private sortedRooms(filterKeys?: FilterKey[]): RoomsResult {
-        const result = this.communities.apply(
-            this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys),
-            chatFilters.communityId,
+        const result = this.peopleRows.apply(
+            this.communities.apply(
+                this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys),
+                chatFilters.communityId,
+            ),
         );
-        // A community's row shows how many chats it has and how many are unread, which its chats change.
+        // A community's row shows how many chats it has and how many are unread, which its chats change; a person's too.
         for (const [roomId, viewModel] of this.roomItemViewModels) {
             if (viewModel instanceof RoomListItemViewModel) {
                 viewModel.setCommunity(this.communities.byId.get(roomId), this.communities.nested.has(roomId));
+                viewModel.setPerson(this.peopleRows.byId.get(roomId));
             }
         }
         return result;
@@ -615,6 +629,7 @@ export class RoomListViewModel
                 onToggleCommunity: () => this.toggleCommunity(roomId),
             });
             viewModel.setCommunity(this.communities.byId.get(roomId), this.communities.nested.has(roomId));
+            viewModel.setPerson(this.peopleRows.byId.get(roomId));
 
             this.roomItemViewModels.set(roomId, viewModel);
         }
@@ -832,12 +847,18 @@ export class RoomListViewModel
         }
     }
 
+    /** The chats a row stands for when it's a person with several (Telemat). */
+    public personChatsOf(roomId: string): Room[] | undefined {
+        return this.peopleRows.byId.get(roomId);
+    }
+
     /**
      * Compute a room's index in the list's entry space, or undefined if it is not in the displayed
      * sections (e.g. collapsed or filtered out). Flat list: the room index; grouped list: includes
      * one slot per section header (matching {@link firstUnreadRoomBelowFold}).
      */
-    private getRoomEntryIndex(roomId: string): number | undefined {
+    private getRoomEntryIndex(chatId: string): number | undefined {
+        const roomId = this.peopleRows.rowOf(chatId);
         // A grouped list renders a header entry before each section's rooms; a flat list does not.
         const hasSectionHeaders = !this.snapshot.current.isFlatList;
 
@@ -889,7 +910,7 @@ export class RoomListViewModel
      * Migrated from useRoomListNavigation hook.
      */
     private handleViewRoomDelta(payload: ViewRoomDeltaPayload): void {
-        const currentRoomId = this.props.roomViewStore.getRoomId();
+        const currentRoomId = this.peopleRows.rowOf(this.props.roomViewStore.getRoomId());
 
         const { delta, unread } = payload;
         const rooms = this.sections.flatMap((section) => section.rooms);
@@ -1077,7 +1098,7 @@ export class RoomListViewModel
 
         // Determine the room ID to use for calculations
         // Use override if provided (e.g., during space changes), otherwise fall back to RoomViewStore
-        const roomId = roomIdOverride ?? this.props.roomViewStore.getRoomId();
+        const roomId = this.peopleRows.rowOf(roomIdOverride ?? this.props.roomViewStore.getRoomId());
 
         // Apply sticky room logic to keep selected room at same position within its section
         const stickySections = this.applyStickyRoom(isRoomChange, roomId);

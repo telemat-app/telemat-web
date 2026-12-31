@@ -25,6 +25,8 @@ function label(filter: FilterEnum): string {
     switch (filter) {
         case FilterEnum.UnreadFilter:
             return _t("room_list|filters|unread");
+        case FilterEnum.UnansweredFilter:
+            return "Unanswered";
         case FilterEnum.PeopleFilter:
             return _t("room_list|filters|people");
         case FilterEnum.RoomsFilter:

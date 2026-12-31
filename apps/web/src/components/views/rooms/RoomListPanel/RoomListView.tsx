@@ -21,7 +21,8 @@ import { Landmark, LandmarkNavigation } from "../../../../accessibility/Landmark
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats, ArchiveHeader } from "./ArchivedChats";
-import { ScheduledRow } from "./ScheduledRow";
+import { DisconnectedRow } from "./DisconnectedRow";
+import { LaterRow } from "./LaterRow";
 import { useEmptyList } from "./EmptyList";
 import { AccountChips } from "./AccountChips";
 import { ChatFilters } from "./ChatFilters";
@@ -61,6 +62,21 @@ export function RoomListView(): JSX.Element {
         (room: SharedRoom): ReactNode => {
             // Telemat: a larger avatar without the presence ring, like Telemat for Android.
             if (room instanceof Room) {
+                // The messengers of a person with several, each once.
+                const chats = vm.personChatsOf(room.roomId);
+                const logos = [...new Set(chats?.map(networkLogo))].filter((logo) => logo !== null).slice(0, 3);
+                if (logos.length > 0) {
+                    return (
+                        <span className="mx_TelematAvatar">
+                            <RoomAvatar size="44px" room={room} />
+                            <span className="mx_TelematAvatar_networks">
+                                {logos.map((logo) => (
+                                    <img key={logo} className="mx_TelematAvatar_network" src={logo} alt="" />
+                                ))}
+                            </span>
+                        </span>
+                    );
+                }
                 const logo = showNetworkBadges ? networkLogo(room) : null;
                 const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
                 return (
@@ -75,7 +91,7 @@ export function RoomListView(): JSX.Element {
             if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
             return null;
         },
-        [showNetworkBadges, sdkContext.spaceStore],
+        [showNetworkBadges, sdkContext.spaceStore, vm],
     );
 
     // Handle keyboard navigation for landmarks
@@ -104,7 +120,8 @@ export function RoomListView(): JSX.Element {
                 onKeyDown={onKeyDown}
                 listHeader={
                     <>
-                        <ScheduledRow />
+                        <DisconnectedRow />
+                        <LaterRow />
                         <ArchivedChats />
                     </>
                 }

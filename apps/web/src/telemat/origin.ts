@@ -43,10 +43,21 @@ export function bridgedChatId(room: Room): string | undefined {
     return typeof id === "string" ? id : undefined;
 }
 
+/** Whether a chat is on another messenger, through a bridge. */
+export function isBridged(room: Room): boolean {
+    return !!bridgeState(room);
+}
+
 /** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */
 export function networkLogo(room: Room): string | null {
     const avatarUrl = bridgeState(room)?.protocol?.avatar_url;
     return typeof avatarUrl === "string" ? mediaFromMxc(avatarUrl).getSquareThumbnailHttp(32) : null;
+}
+
+/** The messenger a bridged chat is on, or undefined for a Matrix chat. */
+export function networkName(room: Room): string | undefined {
+    const protocol = bridgeState(room)?.protocol;
+    return protocol && (NETWORK_NAMES[protocol.id] ?? protocol.displayname ?? protocol.id);
 }
 
 /** Where a chat comes from. */
@@ -58,8 +69,7 @@ export function chatOrigin(room: Room): ChatOrigin {
         const network = dmPartner ? BRIDGE_USER.exec(dmPartner)?.[1] : undefined;
         return { label: network ? NETWORK_NAMES[network] : "Matrix", rawId };
     }
-    let label: string = protocol.displayname ?? protocol.id ?? "";
-    if (protocol.id && NETWORK_NAMES[protocol.id]) label = NETWORK_NAMES[protocol.id];
+    let label: string = networkName(room) ?? "";
     // With several accounts on the messenger, which one: its space is named e.g. "Instagram (Seva)".
     const spaceStore = SDKContextClass.instance.spaceStore;
     if (spaceStore.telematAccountNumber(room.roomId)) {

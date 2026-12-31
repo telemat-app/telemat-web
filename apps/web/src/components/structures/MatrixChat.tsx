@@ -45,6 +45,10 @@ import { DecryptionFailureTracker } from "../../DecryptionFailureTracker";
 import { type IMatrixClientCreds } from "../../utils/createMatrixClient";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { draftSync } from "../../telemat/draftSync";
+import { undoSend } from "../../telemat/undoSend";
+import { reminders } from "../../telemat/reminders";
+import { people } from "../../telemat/people";
+import { notifyOfReminder } from "../../telemat/reminderNotice";
 import { verificationHandshake } from "../../telemat/verificationHandshake";
 import PlatformPeg from "../../PlatformPeg";
 import SdkConfig, { type ConfigOptions } from "../../SdkConfig";
@@ -1950,6 +1954,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     private async onClientStarted(): Promise<void> {
         // Telemat: drafts kept the same on the user's other devices and tabs.
         draftSync.start(MatrixClientPeg.safeGet());
+        undoSend.start(MatrixClientPeg.safeGet());
+        reminders.start(MatrixClientPeg.safeGet(), notifyOfReminder);
+        people.start(MatrixClientPeg.safeGet());
         // Telemat: answers the other devices which ask whether their verification request is displayed here.
         verificationHandshake.start(MatrixClientPeg.safeGet());
 

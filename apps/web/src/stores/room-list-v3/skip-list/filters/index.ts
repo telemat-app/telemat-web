@@ -14,6 +14,8 @@ export const enum FilterEnum {
     LowPriorityFilter = "low_priority",
     MentionsFilter = "mentions",
     InvitesFilter = "invites",
+    /** Telemat: chats where someone waits for an answer (telemat/unanswered.ts). */
+    UnansweredFilter = "unanswered",
 }
 
 export type FilterKey = FilterEnum | string;

@@ -13,6 +13,7 @@ import { type UserStatus } from "@element-hq/web-shared-components";
 import CommandProvider from "./CommandProvider";
 import RoomProvider from "./RoomProvider";
 import UserProvider from "./UserProvider";
+import QuickReplyProvider from "./QuickReplyProvider";
 import EmojiProvider from "./EmojiProvider";
 import NotifProvider from "./NotifProvider";
 import { timeout } from "../utils/promise";
@@ -29,7 +30,7 @@ export interface ISelectionRange {
 }
 
 export interface ICompletion {
-    type?: "at-room" | "command" | "community" | "room" | "user";
+    type?: "at-room" | "command" | "community" | "quick-reply" | "room" | "user";
     completion: string;
     completionId?: string;
     component: ReactElement<RefAttributes<HTMLElement> & HTMLAttributes<HTMLElement>>;
@@ -54,7 +55,7 @@ export interface ICompletion {
     getUserStatus?: () => UserStatus | undefined;
 }
 
-const PROVIDERS = [UserProvider, RoomProvider, EmojiProvider, NotifProvider, CommandProvider, SpaceProvider];
+const PROVIDERS = [UserProvider, RoomProvider, EmojiProvider, NotifProvider, QuickReplyProvider, CommandProvider, SpaceProvider];
 
 // Providers will get rejected if they take longer than this.
 const PROVIDER_COMPLETION_TIMEOUT = 3000;

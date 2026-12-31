@@ -21,6 +21,8 @@ import { EffectiveMembership, getEffectiveMembership, getEffectiveMembershipTag 
 import { type SpaceKey, UPDATE_HOME_BEHAVIOUR, UPDATE_SELECTED_SPACE } from "../spaces";
 import { FavouriteFilter } from "./skip-list/filters/FavouriteFilter";
 import { UnreadFilter } from "./skip-list/filters/UnreadFilter";
+import { UnansweredFilter } from "../../telemat/unanswered";
+import { REMINDERS_UPDATE_EVENT, reminders } from "../../telemat/reminders";
 import { PeopleFilter } from "./skip-list/filters/PeopleFilter";
 import { RoomsFilter } from "./skip-list/filters/RoomsFilter";
 import { InvitesFilter } from "./skip-list/filters/InvitesFilter";
@@ -120,6 +122,8 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
         this.sdkContext.spaceStore.on(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.on(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
 
+        reminders.on(REMINDERS_UPDATE_EVENT, this.onRemindersUpdate);
+
         this.settingWatcherRefs = [
             SettingsStore.watchSetting("RoomList.OrderedCustomSections", null, () => this.onSectionsChange()),
             SettingsStore.watchSetting(
@@ -139,11 +143,19 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
 
     public destroy(): void {
         super.destroy();
+        reminders.off(REMINDERS_UPDATE_EVENT, this.onRemindersUpdate);
         this.sdkContext.spaceStore.off(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.off(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
         this.settingWatcherRefs.forEach((ref) => SettingsStore.unwatchSetting(ref));
         this.inboxes.destroy();
     }
+
+    /** Telemat: what's marked as to be answered, or as needing no answer, changes "Unanswered". */
+    private onRemindersUpdate = (): void => {
+        if (!this.roomSkipList?.initialized) return;
+        this.roomSkipList.useNewFilters(this.getSkipListFilters());
+        this.scheduleEmit();
+    };
 
     private onSpaceStoreUpdate = (): void => {
         this.onActiveSpaceChanged();
@@ -163,6 +175,7 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
             new MentionsFilter(),
             new LowPriorityFilter(),
             new NotArchivedFilter(),
+            new UnansweredFilter(),
         ];
         filters.forEach((filter) => this.filterByFilterKey.set(filter.key, filter));
     }

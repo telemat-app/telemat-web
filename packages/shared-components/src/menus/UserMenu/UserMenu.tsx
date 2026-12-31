@@ -293,7 +293,7 @@ export function UserMenuView({ vm, className }: UserMenuViewProps): JSX.Element 
                         <MenuItem Icon={LinkIcon} label="Messengers" onSelect={vm.openAccounts} />
                     )}
                     {actions.openScheduled && vm.openScheduled && (
-                        <MenuItem Icon={TimeIcon} label="Scheduled messages" onSelect={vm.openScheduled} />
+                        <MenuItem Icon={TimeIcon} label="Reminders and scheduled" onSelect={vm.openScheduled} />
                     )}
                     {actions.linkNewDevice && (
                         <MenuItem

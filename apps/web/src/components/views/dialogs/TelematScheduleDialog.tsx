@@ -19,7 +19,7 @@ interface Props {
 }
 
 /** The value of a datetime-local input for a time. */
-function toInputValue(time: number): string {
+export function toInputValue(time: number): string {
     const date = new Date(time);
     date.setMinutes(date.getMinutes() - date.getTimezoneOffset());
     return date.toISOString().slice(0, 16);

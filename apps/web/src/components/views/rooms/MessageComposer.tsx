@@ -65,6 +65,7 @@ import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
 import { TelematAttachments } from "./TelematAttachments";
+import { networkName } from "../../../telemat/origin";
 import {
     ATTACHMENTS_UPDATE_EVENT,
     attachmentsKey,
@@ -417,6 +418,9 @@ export class MessageComposer extends React.Component<IProps, IState> {
                 return _t("composer|placeholder_reply");
             }
         } else {
+            // Telemat: where it goes, as the same person can be on several messengers.
+            const network = networkName(this.props.room);
+            if (network) return `Message on ${network}`;
             if (this.props.e2eStatus) {
                 return _t("composer|placeholder_encrypted");
             } else {

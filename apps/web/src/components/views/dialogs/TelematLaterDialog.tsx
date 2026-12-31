@@ -12,8 +12,11 @@ import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import { Action } from "../../../dispatcher/actions";
 import dis from "../../../dispatcher/dispatcher";
 import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
+import { messageText } from "../../../telemat/messageText";
+import { isDue, type Reminder, reminders, REMINDERS_UPDATE_EVENT } from "../../../telemat/reminders";
 import {
     canEditScheduled,
+    formatSendAt,
     formatSendTime,
     SCHEDULED_UPDATE_EVENT,
     scheduledByDay,
@@ -21,39 +24,61 @@ import {
     scheduledMessages,
     scheduledMessageText,
 } from "../../../telemat/scheduled";
+import { snackbar } from "../../../telemat/snackbar";
 import RoomAvatar from "../avatars/RoomAvatar";
 import { ScheduledEditor } from "../rooms/TelematScheduledBar";
 import BaseDialog from "./BaseDialog";
+import { showReminderPicker } from "./TelematReminderDialog";
 
 interface Props {
     onFinished: () => void;
 }
 
-/** Shows every chat's scheduled messages. It stays there under the picker of a new time, with the text being changed. */
-export function showScheduledMessages(): void {
-    Modal.createDialog(TelematScheduledMessagesDialog, {}, undefined, false, true);
+/** Shows what's for later, of every chat. It stays there under the picker of a new time, with the text being changed. */
+export function showLater(): void {
+    Modal.createDialog(TelematLaterDialog, {}, undefined, false, true);
 }
 
-/** The scheduled messages of every chat, by day, to change, send or delete them. */
-export default function TelematScheduledMessagesDialog({ onFinished }: Props): JSX.Element {
+/**
+ * What's for later, of every chat: the messages to come back to, those due first, then the scheduled ones by day, to
+ * change, send or delete them.
+ */
+export default function TelematLaterDialog({ onFinished }: Props): JSX.Element {
     const client = MatrixClientPeg.safeGet();
     const messages = useEventEmitterState(scheduledMessages, SCHEDULED_UPDATE_EVENT, () => scheduledMessages.messages);
+    const all = useEventEmitterState(reminders, REMINDERS_UPDATE_EVENT, () => reminders.all);
+    const groups = [
+        { title: "Due", reminders: all.filter(isDue) },
+        { title: "Reminders", reminders: all.filter((r) => r.at !== undefined && !isDue(r)) },
+        { title: "To answer", reminders: all.filter((r) => r.at === undefined) },
+    ].filter((group) => group.reminders.length > 0);
 
     useEffect(() => {
         void scheduledMessages.refresh(client);
     }, [client]);
 
     return (
-        <BaseDialog className="mx_TelematScheduledDialog" onFinished={onFinished} title="Scheduled messages">
+        <BaseDialog className="mx_TelematScheduledDialog" onFinished={onFinished} title="Reminders and scheduled">
             <div className="mx_Dialog_content mx_TelematScheduled">
-                {messages.length === 0 && (
+                {messages.length === 0 && all.length === 0 && (
                     <div className="mx_TelematScheduledDialog_empty">
-                        No scheduled messages. To schedule one, write it in a chat and press the clock by Send.
+                        No reminders and no scheduled messages. “Remind me” in a message's menu brings it back later; the
+                        clock by Send sends what you wrote later.
                     </div>
                 )}
+                {groups.map(({ title, reminders }) => (
+                    <section key={title}>
+                        <h3>{title}</h3>
+                        <ul className="mx_TelematScheduled_list">
+                            {reminders.map((reminder) => (
+                                <ReminderItem key={reminder.eventId} reminder={reminder} onOpenChat={onFinished} />
+                            ))}
+                        </ul>
+                    </section>
+                ))}
                 {scheduledByDay(messages).map(({ day, messages }) => (
                     <section key={day}>
-                        <h3>{day}</h3>
+                        <h3>To be sent · {day}</h3>
                         <ul className="mx_TelematScheduled_list">
                             {messages.map((message) => (
                                 <ScheduledItem key={message.delayId} message={message} onOpenChat={onFinished} />
@@ -63,6 +88,56 @@ export default function TelematScheduledMessagesDialog({ onFinished }: Props): J
                 ))}
             </div>
         </BaseDialog>
+    );
+}
+
+function ReminderItem({ reminder, onOpenChat }: { reminder: Reminder; onOpenChat: () => void }): JSX.Element {
+    const client = MatrixClientPeg.safeGet();
+    const { roomId, eventId, at } = reminder;
+    const room = client.getRoom(roomId);
+    const [text, setText] = useState("…");
+
+    useEffect(() => {
+        let isCurrent = true;
+        void messageText(client, roomId, eventId).then(({ text }) => isCurrent && setText(text));
+        return () => {
+            isCurrent = false;
+        };
+    }, [client, roomId, eventId]);
+
+    const open = (): void => {
+        onOpenChat();
+        dis.dispatch<ViewRoomPayload>({
+            action: Action.ViewRoom,
+            room_id: roomId,
+            event_id: eventId,
+            highlighted: true,
+            metricsTrigger: undefined,
+        });
+    };
+    const done = (): void => {
+        void snackbar.run(reminders.remove(eventId), "Done", () => reminders.set(roomId, eventId, at));
+    };
+
+    return (
+        <li>
+            <button type="button" className="mx_TelematScheduledDialog_message" disabled={!room} onClick={open}>
+                <RoomAvatar size="36px" room={room ?? undefined} />
+                <span className="mx_TelematScheduledDialog_text">
+                    <span className="mx_TelematScheduledDialog_chat">{room?.name ?? "A chat you left"}</span>
+                    {at !== undefined && <span>{formatSendAt(at)}</span>}
+                    <span className="mx_TelematScheduledDialog_body">{text}</span>
+                </span>
+            </button>
+            <div className="mx_TelematScheduledDialog_actions">
+                <button type="button" onClick={done}>
+                    Done
+                </button>
+                <button type="button" onClick={() => showReminderPicker(roomId, eventId)}>
+                    {at === undefined ? "Set a time" : isDue(reminder) ? "Remind me again" : "Change"}
+                </button>
+            </div>
+        </li>
     );
 }
 

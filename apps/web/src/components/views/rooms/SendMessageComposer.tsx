@@ -71,6 +71,7 @@ import { type RoomUploadViewModel, useRoomUploadViewModel } from "../../../viewm
 import { type MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer/MessageComposerUrlPreviewViewModel";
 import { linksIn } from "../../../utils/UrlUtils";
 import { attachmentsKey, composerAttachments, sendAttached } from "../../../telemat/attachments";
+import { joinParts, undoSend, type UndoneDraft } from "../../../telemat/undoSend";
 import { scheduledMessages } from "../../../telemat/scheduled";
 import { type MessageComposerUrlPreviewSnapshot } from "@element-hq/web-shared-components";
 import { isPhone } from "../../../telemat/phone";
@@ -181,6 +182,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     private dispatcherRef?: string;
     private sendHistoryManager: SendHistoryManager;
     private unmounted = false;
+    private removeFromUndoSend?: () => void;
 
     public constructor(props: ISendMessageComposerProps, context: React.ContextType<typeof RoomContext>) {
         super(props, context);
@@ -214,12 +216,24 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             this.model.reset(parts);
         }
 
+        this.removeFromUndoSend = undoSend.addComposer(this.editorStateKey, this.takeBack);
+
         // Telemat: the draft kept the same on the user's other devices and tabs.
         if (!this.isThreadComposer) {
             draftSync.noteText(this.props.room.roomId, textSerialize(this.model));
             draftSync.on(DRAFT_UPDATE_EVENT, this.onRemoteDraft);
         }
     }
+
+    /** Telemat: a message whose sending was undone, before what was typed since. */
+    private takeBack = ({ parts, replyEventId }: UndoneDraft): void => {
+        this.model.reset(joinParts(parts, this.model.serializeParts()));
+        const event = replyEventId && !this.props.replyToEvent && this.props.room.findEventById(replyEventId);
+        if (event) {
+            dis.dispatch({ action: "reply_to_event", event, context: this.context.timelineRenderingType });
+        }
+        this.editorRef.current?.focus();
+    };
 
     private get isThreadComposer(): boolean {
         return this.props.relation?.rel_type === THREAD_RELATION_TYPE.name;
@@ -243,6 +257,8 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             const parts = this.restoreStoredEditorState(partCreator) || [];
             this.model.reset(parts);
             this.editorRef.current?.focus();
+            this.removeFromUndoSend?.();
+            this.removeFromUndoSend = undoSend.addComposer(this.editorStateKey, this.takeBack);
         }
     }
 
@@ -560,9 +576,16 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             const threadId =
                 this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id : null;
 
+            // Telemat: it waits a few seconds, and an "Undo" brings it back here.
+            const txnId = this.props.mxClient.makeTxnId();
+            undoSend.prepare(this.props.room, txnId, this.editorStateKey, {
+                parts,
+                replyEventId: replyToEvent?.getId(),
+            });
             const prom = doMaybeLocalRoomAction(
                 roomId,
-                (actualRoomId: string) => this.props.mxClient.sendMessage(actualRoomId, threadId ?? null, content!),
+                (actualRoomId: string) =>
+                    this.props.mxClient.sendMessage(actualRoomId, threadId ?? null, content!, txnId),
                 this.props.mxClient,
             );
             if (replyToEvent) {
@@ -620,6 +643,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
     public componentWillUnmount(): void {
         this.unmounted = true;
+        this.removeFromUndoSend?.();
         draftSync.off(DRAFT_UPDATE_EVENT, this.onRemoteDraft);
         dis.unregister(this.dispatcherRef);
         window.removeEventListener("beforeunload", this.saveStoredEditorState);
