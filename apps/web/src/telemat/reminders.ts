@@ -4,9 +4,19 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { ClientEvent, type MatrixClient, type MatrixEvent, RoomEvent, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
+import {
+    ClientEvent,
+    EventType,
+    type MatrixClient,
+    type MatrixEvent,
+    RelationType,
+    type Room,
+    RoomEvent,
+    TypedEventEmitter,
+} from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
+import { isOneToOne } from "./people";
 import { formatSendAt } from "./scheduled";
 
 /**
@@ -140,15 +150,26 @@ class Reminders extends TypedEventEmitter<typeof REMINDERS_UPDATE_EVENT, Reminde
         if ((event.getType() as string) === REMINDERS_TYPE) this.read();
     };
 
-    /** A message the user answers is no longer to be answered. */
-    private onTimeline = (event: MatrixEvent, _room: unknown, toStart?: boolean): void => {
+    /**
+     * A message the user answers is no longer to be answered: with a reply, or in a one-to-one chat where it's the
+     * only one, with anything written.
+     */
+    private onTimeline = (event: MatrixEvent, room?: Room, toStart?: boolean): void => {
         if (toStart || this.all.length === 0 || event.getSender() !== this.client?.getUserId()) return;
         const answered = event.replyEventId;
-        const reminder = answered ? this.of(answered) : undefined;
+        const reminder = answered ? this.of(answered) : this.onlyToAnswer(event, room);
         if (reminder && reminder.created < event.getTs()) {
             this.remove(reminder.eventId).catch((e) => logger.warn("Telemat: couldn't end the reminder", e));
         }
     };
+
+    private onlyToAnswer(event: MatrixEvent, room?: Room): Reminder | undefined {
+        const type = event.getType();
+        const isMessage = type === EventType.RoomMessage || type === EventType.RoomMessageEncrypted;
+        if (!room || !isMessage || event.isRelation(RelationType.Replace) || !isOneToOne(room)) return undefined;
+        const waiting = this.all.filter((r) => r.roomId === room.roomId && r.at === undefined);
+        return waiting.length === 1 ? waiting[0] : undefined;
+    }
 
     private read(): void {
         const { reminders, no_answer: noAnswer } = this.stored();

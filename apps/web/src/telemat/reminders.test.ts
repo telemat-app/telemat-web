@@ -7,8 +7,9 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { ClientEvent, type MatrixClient, MatrixEvent, RoomEvent, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
+import { ClientEvent, type MatrixClient, MatrixEvent, type Room, RoomEvent, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 
+import DMRoomMap from "../utils/DMRoomMap";
 import { type Reminder, reminderPresets, reminders, REMINDERS_TYPE } from "./reminders";
 
 const ME = "@me:example.org";
@@ -51,6 +52,24 @@ describe("reminders", () => {
         await reminders.set("!a", "$1", Date.now() + HOUR);
         vi.advanceTimersByTime(HOUR + 1000);
         expect(notify).toHaveBeenCalledTimes(2);
+    });
+
+    it("takes anything written in a one-to-one chat as the answer to the only message marked there", async () => {
+        const room = { roomId: "!a", client, currentState: { getStateEvents: () => topic } } as unknown as Room;
+        const topic = { getContent: () => ({ topic: "WhatsApp private chat" }) };
+        vi.spyOn(DMRoomMap, "shared").mockReturnValue({ getUserIdForRoomId: () => undefined } as never);
+        const write = async (): Promise<void> => {
+            const event = { type: "m.room.message", sender: ME, origin_server_ts: Date.now() + 1, content: {} };
+            client.emit(RoomEvent.Timeline, new MatrixEvent(event), room, false, false, {} as never);
+            await vi.advanceTimersByTimeAsync(0);
+        };
+        await reminders.set("!a", "$1");
+        await reminders.set("!a", "$2");
+        await write();
+        expect(reminders.all).toHaveLength(2);
+        await reminders.remove("$2");
+        await write();
+        expect(reminders.all).toHaveLength(0);
     });
 
     it("keeps changes made at the same time", async () => {
