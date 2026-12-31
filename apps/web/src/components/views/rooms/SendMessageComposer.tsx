@@ -723,7 +723,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
                 } else if (payload.event) {
                     this.editorRef.current?.insertQuotedMessage(payload.event);
                 } else if (payload.text) {
-                    this.editorRef.current?.insertPlaintext(payload.text);
+                    this.editorRef.current?.insertPlaintext(payload.text, payload.isApart);
                 }
                 break;
         }

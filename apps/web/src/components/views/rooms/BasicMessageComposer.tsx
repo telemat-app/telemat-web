@@ -946,12 +946,17 @@ export default class BasicMessageEditor extends React.Component<IProps, IState> 
         this.focus();
     }
 
-    public insertPlaintext(text: string): void {
+    public insertPlaintext(text: string, isApart = false): void {
         this.modifiedFlag = true;
         const { model } = this.props;
         const { partCreator } = model;
         const caret = this.getCaret();
         const position = model.positionForOffset(caret.offset, caret.atNodeEnd);
+        const before = model.parts
+            .map((part) => part.text)
+            .join("")
+            .slice(0, caret.offset);
+        if (isApart && /\S$/.test(before)) text = " " + text;
         void model.transform(() => {
             const addedLen = model.insert(partCreator.plainWithEmoji(text), position);
             return model.positionForOffset(caret.offset + addedLen, true);

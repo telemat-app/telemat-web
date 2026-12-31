@@ -27,6 +27,7 @@ interface IComposerInsertMentionPayload extends IBaseComposerInsertPayload {
 
 interface IComposerInsertPlaintextPayload extends IBaseComposerInsertPayload {
     text: string;
+    isApart?: boolean; // a space goes before it, unless there is one or it comes first
 }
 
 export type ComposerInsertPayload = IComposerInsertMentionPayload | IComposerInsertPlaintextPayload;

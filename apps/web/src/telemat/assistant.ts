@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { type MatrixClient, type MatrixEvent, MsgType, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
+import { sleep } from "matrix-js-sdk/src/utils";
 
 import { getUserLanguage } from "../i18n/settings";
 import { stripPlainReply } from "../utils/Reply";
@@ -48,12 +49,21 @@ class Assistant extends TypedEventEmitter<
     }
 
     private async findOut(client: MatrixClient): Promise<void> {
+        let response: Response | undefined;
+        for (let wait = 2000; !response; wait = Math.min(wait * 2, 60_000)) {
+            try {
+                response = await authedFetch(client, url(client, "assistant"));
+            } catch {
+                // Offline.
+                await sleep(wait);
+            }
+            if (this.client !== client) return;
+        }
         try {
-            const response = await authedFetch(client, url(client, "assistant"));
             const languages = response.ok ? (await response.json()).languages : undefined;
             if (Array.isArray(languages) && this.client === client) this.languages = languages;
         } catch {
-            // Another homeserver, or none reachable: nothing is offered.
+            // Another homeserver, without this: nothing is offered.
         }
     }
 

@@ -45,6 +45,7 @@ export default function TelematQuickRepliesDialog({ timelineRenderingType, onFin
         dis.dispatch<ComposerInsertPayload>({
             action: Action.ComposerInsert,
             text: reply,
+            isApart: true,
             timelineRenderingType,
             composerType: ComposerType.Send,
         });
