@@ -19,6 +19,7 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { type RoomMessageEventContent } from "../../@types/url-preview";
 import { roomBridge } from "./bridgeLogin";
 import { parseUndelivered } from "./bridgeNotices";
+import { snackbar } from "./snackbar";
 
 export const DELIVERY_UPDATE_EVENT = "telemat.delivery_update";
 
@@ -104,6 +105,7 @@ class Delivery extends TypedEventEmitter<typeof DELIVERY_UPDATE_EVENT, { [DELIVE
         } catch (e) {
             // The message stays as it was, to try once more.
             logger.warn("Telemat: couldn't send a message again", e);
+            snackbar.show({ text: "That didn't work. Are you online?" });
         } finally {
             this.retrying.delete(id);
             this.emit(DELIVERY_UPDATE_EVENT);
