@@ -47,6 +47,8 @@ type RemindersEventHandlerMap = { [REMINDERS_UPDATE_EVENT]: () => void };
 const SHOWN_KEY = "telemat_reminders_shown";
 // setTimeout can't wait longer than about 24 days.
 const MAX_WAIT_MS = 24 * 60 * 60 * 1000;
+// Older reactions come with the first sync, and were counted when they were made.
+const NEW_REACTION_MS = 60 * 1000;
 
 class Reminders extends TypedEventEmitter<typeof REMINDERS_UPDATE_EVENT, RemindersEventHandlerMap> {
     /** The ones that are due first, then by time, then those without one. */
@@ -155,13 +157,24 @@ class Reminders extends TypedEventEmitter<typeof REMINDERS_UPDATE_EVENT, Reminde
      * only one, with anything written.
      */
     private onTimeline = (event: MatrixEvent, room?: Room, toStart?: boolean): void => {
-        if (toStart || this.all.length === 0 || event.getSender() !== this.client?.getUserId()) return;
+        if (toStart || event.getSender() !== this.client?.getUserId()) return;
+        if (room && event.getType() === EventType.Reaction) this.onReaction(event, room);
+        if (this.all.length === 0) return;
         const answered = event.replyEventId;
         const reminder = answered ? this.of(answered) : this.onlyToAnswer(event, room);
         if (reminder && reminder.created < event.getTs()) {
             this.remove(reminder.eventId).catch((e) => logger.warn("Telemat: couldn't end the reminder", e));
         }
     };
+
+    /** A reaction is an answer too. Telemat for Android can't tell from its list of chats, so it's told. */
+    private onReaction(event: MatrixEvent, room: Room): void {
+        const ts = event.getTs();
+        if (ts < Date.now() - NEW_REACTION_MS || ts <= this.noAnswerUntil(room.roomId) || !isOneToOne(room)) return;
+        this.change((content) => {
+            content.no_answer = { ...content.no_answer, [room.roomId]: ts };
+        }).catch((e) => logger.warn("Telemat: couldn't keep that the chat was answered", e));
+    }
 
     private onlyToAnswer(event: MatrixEvent, room?: Room): Reminder | undefined {
         const type = event.getType();

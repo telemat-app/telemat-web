@@ -72,6 +72,22 @@ describe("reminders", () => {
         expect(reminders.all).toHaveLength(0);
     });
 
+    it("takes a new reaction in a one-to-one chat as an answer", async () => {
+        const topic = { getContent: () => ({ topic: "WhatsApp private chat" }) };
+        const room = { roomId: "!a", client, currentState: { getStateEvents: () => topic } } as unknown as Room;
+        vi.spyOn(DMRoomMap, "shared").mockReturnValue({ getUserIdForRoomId: () => undefined } as never);
+        const react = async (ts: number): Promise<void> => {
+            const event = { type: "m.reaction", sender: ME, origin_server_ts: ts, content: {} };
+            client.emit(RoomEvent.Timeline, new MatrixEvent(event), room, false, false, {} as never);
+            await vi.advanceTimersByTimeAsync(0);
+        };
+        await react(Date.now() - HOUR);
+        expect(reminders.noAnswerUntil("!a")).toBe(0);
+        const now = Date.now();
+        await react(now);
+        expect(reminders.noAnswerUntil("!a")).toBe(now);
+    });
+
     it("keeps changes made at the same time", async () => {
         await Promise.all([reminders.set("!a", "$1"), reminders.set("!b", "$2"), reminders.remove("$1")]);
         expect(reminders.all.map((r) => r.eventId)).toEqual(["$2"]);
