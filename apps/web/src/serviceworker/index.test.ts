@@ -96,6 +96,7 @@ describe("serviceworker", () => {
         });
         vi.stubGlobal("fetch", fetchSpy);
         vi.stubGlobal("clients", clients);
+        vi.stubGlobal("registration", { scope: "https://telemat.test/" });
 
         vi.spyOn(console, "error").mockImplementation(() => {});
         vi.spyOn(console, "log").mockImplementation(() => {});
@@ -112,7 +113,7 @@ describe("serviceworker", () => {
     async function interceptMediaRequest(): Promise<{ url: string; init?: RequestInit }> {
         let responded: Promise<Response> | undefined;
         emit("fetch", {
-            request: { method: "GET", url: mediaUrl },
+            request: { method: "GET", url: mediaUrl, headers: new Headers() },
             clientId: "client-1",
             respondWith: (response: Promise<Response>) => {
                 responded = response;

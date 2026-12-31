@@ -11,6 +11,7 @@ import { idbLoad, idbLoadFrom } from "../utils/StorageAccess";
 import { ACCESS_TOKEN_NAME, tryDecryptToken } from "../utils/tokens/tokens";
 import { buildAndEncodePickleKey } from "../utils/tokens/pickling";
 import { forwardLogsToRageshake } from "../rageshake/workerLogs";
+import { handleAppRequest, updateApp } from "./appShell";
 
 declare const self: ServiceWorkerGlobalScope;
 
@@ -30,7 +31,8 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
     // We force all clients to be under our control, immediately. This could be old tabs.
-    event.waitUntil(self.clients.claim());
+    // Telemat: the next opening is from the copy already.
+    event.waitUntil(Promise.all([self.clients.claim(), updateApp()]));
 });
 
 /**
@@ -72,6 +74,13 @@ self.addEventListener("fetch", (event) => {
 
     if (event.request.method !== "GET") {
         return; // not important to us
+    }
+
+    // Telemat: the app itself.
+    const answer = handleAppRequest(event);
+    if (answer) {
+        event.respondWith(answer);
+        return;
     }
 
     // Note: ideally we'd keep the request headers etc, but in practice we can't even see those details.

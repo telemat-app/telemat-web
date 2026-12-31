@@ -184,6 +184,9 @@ export default class WebPlatform extends BasePlatform {
         console.log("startUpdater, current version is " + getNormalizedAppVersion(WebPlatform.VERSION));
         void this.pollForUpdate((version: string, newVersion: string) => {
             const url = new URL(window.location.href);
+            // Telemat: opened from the copy on the device, which gets the new version ready for the next opening
+            // (serviceworker/appShell.ts). The update bar offers it before that.
+            if (!url.search && navigator.serviceWorker?.controller) return;
             if (url.searchParams.has("updated")) {
                 console.log("Update reloaded but still on an old version, stopping");
                 // We just reloaded already and are still on the old version!

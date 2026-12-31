@@ -760,7 +760,9 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         const clickTarget = ev.target as HTMLElement;
 
         // Try to find an anchor element
-        const anchorElement = clickTarget instanceof HTMLAnchorElement ? clickTarget : clickTarget.closest("a");
+        const closestAnchor = clickTarget instanceof HTMLAnchorElement ? clickTarget : clickTarget.closest("a");
+        // Telemat: the link around a photo or video isn't one to copy.
+        const anchorElement = closestAnchor?.querySelector("img, video, canvas") ? null : closestAnchor;
 
         // There is no way to copy non-PNG images into clipboard, so we can't
         // have our own handling for copying images, so we leave it to the
@@ -769,7 +771,8 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         if (clickTarget instanceof HTMLImageElement && !isPhone()) return;
 
         // Return if we're in a browser and click either an a tag, as in those cases we want to use the native browser menu
-        if (!PlatformPeg.get()?.allowOverridingNativeContextMenus() && anchorElement) return;
+        // Telemat: not on a phone, where it's the only way to a message's actions; the menu copies the link.
+        if (!isPhone() && !PlatformPeg.get()?.allowOverridingNativeContextMenus() && closestAnchor) return;
 
         // We don't want to show the menu when editing a message
         if (this.props.editState) return;

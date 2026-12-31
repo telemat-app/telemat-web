@@ -57,7 +57,7 @@
     <noscript>Sorry, Element requires JavaScript to be enabled.</noscript> <!-- TODO: Translate this? -->
     <div id="matrixchat" style="height: 100%;" class="notranslate"></div>
     <!-- Telemat: the screen as it was before a reload, until the app is there -->
-    <script src="telemat-last-screen.js"></script>
+    <script src="telemat-last-screen.js?<%= htmlWebpackPlugin.files.js[0].split("/").at(-2) %>"></script>
 
 <%
     // insert <script> tags for the JS entry points

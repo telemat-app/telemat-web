@@ -16,6 +16,7 @@ import ToastStore from "./ToastStore";
 import { shouldShowComponent } from "../customisations/helpers/UIComponents";
 import { UIComponent } from "../settings/UIFeature";
 import { FEATURES, type Feature } from "./ReleaseAnnouncementFeatures";
+import { isPhone } from "../telemat/phone";
 
 export type { Feature };
 
@@ -125,6 +126,9 @@ export class ReleaseAnnouncementStore extends TypedEventEmitter<ReleaseAnnouncem
     public getReleaseAnnouncement(): Feature | null {
         // Do nothing if the release announcement is disabled or hidden by a module
         if (!this.enabled || !shouldShowComponent(UIComponent.ReleaseAnnouncements)) return null;
+
+        // Telemat: made for a wide window, they cover a phone's screen.
+        if (isPhone()) return null;
 
         // also don't show release announcements if any toasts are on screen
         if (ToastStore.sharedInstance().getToasts().length > 0) return null;

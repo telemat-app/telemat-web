@@ -12,6 +12,7 @@ Please see LICENSE files in the repository root for full details.
 import { type ReactNode } from "react";
 import { type MatrixClient, createClient, Method, SSOAction, decodeBase64 } from "matrix-js-sdk/src/matrix";
 import { type AESEncryptedSecretStoragePayload } from "matrix-js-sdk/src/types";
+import { forgetLastScreen } from "./telemat/lastScreen";
 import { forgetAccount, keepTabAcross, switchToAccount, tabCryptoPrefix, tabNamespace } from "./utils/TabStorage";
 import { announceLogout } from "./utils/TabHandover";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -1217,6 +1218,9 @@ export async function waitForLogoutCleanup(): Promise<void> {
  */
 export async function clearStorage(opts?: { deleteEverything?: boolean }): Promise<void> {
     logger.info(`Clearing storage, deleteEverything=${opts?.deleteEverything}`);
+
+    // Telemat: before the account's name is gone.
+    forgetLastScreen();
 
     // Clear this before awaiting anything, so that we cannot wipe data stored for a login started in the meantime
     // Telemat: the tab keeps its own storage (TabStorage.ts).

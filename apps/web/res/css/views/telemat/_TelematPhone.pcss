@@ -31,7 +31,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_RoomView_MessageList [class*="_layoutBubble_"][class*="_root_"] {
         --event-tile-bubble-margin-inline-start: 40px;
         --event-tile-bubble-margin-inline-end: 24px;
-        --event-tile-bubble-line-max-width: 88%;
+        --event-tile-bubble-line-max-width: 100%;
         --event-tile-bubble-line-margin-inline-end: 0px;
         --event-tile-bubble-hover-background: var(--cpd-color-bg-canvas-default);
 
@@ -41,6 +41,32 @@ Please see LICENSE files in the repository root for full details.
 
         &[class*="_stateOwnEvent_"] > [class*="_slotAvatar_"] {
             display: none;
+        }
+
+        /* The padding is within the width too, or a long message goes over the screen's edge. */
+        [class*="_line_"] {
+            box-sizing: border-box;
+        }
+
+        /* A text uses the bubble's whole width, and the time is on its last line, like in Telegram. */
+        [class*="_line_"]:has(.mx_MTextBody > .mx_EventTile_body:last-child) {
+            padding-inline-end: 11px;
+
+            .mx_MTextBody > .mx_EventTile_body::after {
+                content: "";
+                display: inline-block;
+                width: 50px;
+                height: 1px;
+            }
+        }
+
+        /* Paragraphs, lists etc. have no last line to put it on. */
+        [class*="_line_"]:has(.mx_MTextBody > .mx_EventTile_body :is(p, pre, ul, ol, blockquote, table, details)) {
+            padding-inline-end: 60px;
+
+            .mx_MTextBody > .mx_EventTile_body::after {
+                content: none;
+            }
         }
     }
 
@@ -1115,4 +1141,38 @@ Please see LICENSE files in the repository root for full details.
     .mx_TelematSlides .mx_ImageView_content > [class*="_gutter_"] {
         display: none;
     }
+}
+
+/* Next to the message swiped to the left (see telemat/swipeReply.ts). */
+.mx_TelematSwipeReply {
+    position: absolute;
+    top: calc(50% - 16px);
+    right: -44px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--cpd-color-bg-subtle-primary);
+    pointer-events: none;
+    transition: background-color 0.1s;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 6px;
+        background-color: var(--cpd-color-icon-secondary);
+        mask: url("@vector-im/compound-design-tokens/icons/reply.svg") center / contain no-repeat;
+    }
+}
+
+.mx_TelematSwipeReply_ready {
+    background-color: var(--cpd-color-bg-accent-rest);
+
+    &::before {
+        background-color: var(--cpd-color-icon-on-solid-primary);
+    }
+}
+
+/* "Fixed" at the header, they would come along with the message. */
+.mx_TelematSwiped .mx_MessageActionBar {
+    display: none;
 }

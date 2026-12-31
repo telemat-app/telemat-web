@@ -54,6 +54,13 @@ export const SESSION_LOCK_CONSTANTS = {
     STORAGE_ITEM_CLAIMANT: "react_sdk_session_lock_claimant",
 
     /**
+     * Telemat: LocalStorage key for the session ID of an instance which also holds a lock of the browser, named after
+     * it, for as long as it lives. An instance closed by the phone can't clear its ping, but its browser lock is gone:
+     * res/telemat-last-screen.js then clears the ping, so that the next start doesn't wait for it to expire.
+     */
+    STORAGE_ITEM_ALIVE: "react_sdk_session_lock_alive",
+
+    /**
      * The number of milliseconds after which we consider a lock claim stale
      */
     LOCK_EXPIRY_TIME_MS: 15000,
@@ -115,6 +122,9 @@ export async function getSessionLock(onNewInstance: () => Promise<void>): Promis
      * Non-null while we hold the lock; null if we have not yet claimed it, or have released it. */
     let lockServicer: number | null = null;
 
+    /** Telemat: releases the browser's lock. */
+    let letGo: (() => void) | undefined;
+
     /**
      * See if the lock is free.
      *
@@ -156,6 +166,8 @@ export async function getSessionLock(onNewInstance: () => Promise<void>): Promis
     function serviceLock(): void {
         window.localStorage.setItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_OWNER, sessionIdentifier);
         window.localStorage.setItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_PING, Date.now().toString());
+        // Again each time, as signing in clears the storage.
+        if (letGo) window.localStorage.setItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_ALIVE, sessionIdentifier);
     }
 
     // handler for storage events, used later
@@ -211,6 +223,7 @@ export async function getSessionLock(onNewInstance: () => Promise<void>): Promis
         window.localStorage.removeItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_PING);
         window.localStorage.removeItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_OWNER);
         lockServicer = null;
+        letGo?.();
     }
 
     // first of all, stake a claim for the lock. This tells anyone else holding the lock that we want it.
@@ -272,6 +285,15 @@ export async function getSessionLock(onNewInstance: () => Promise<void>): Promis
     // claim the lock, and kick off a background process to service it every 5 seconds
     serviceLock();
     lockServicer = window.setInterval(serviceLock, 5000);
+
+    // Telemat: held until the page is gone or the lock is released.
+    void navigator.locks
+        ?.request(`telemat_tab_${sessionIdentifier}`, () => {
+            if (lockServicer === null) return;
+            window.localStorage.setItem(SESSION_LOCK_CONSTANTS.STORAGE_ITEM_ALIVE, sessionIdentifier);
+            return new Promise<void>((resolve) => (letGo = resolve));
+        })
+        .catch(() => {});
 
     // Now add a listener for other claimants to the lock.
     window.addEventListener("storage", onStorageEvent);

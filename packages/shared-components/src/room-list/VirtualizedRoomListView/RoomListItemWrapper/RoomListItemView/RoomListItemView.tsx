@@ -250,6 +250,8 @@ export const RoomListItemView = memo(function RoomListItemView({
         <Flex
             as="button"
             ref={mergedRef}
+            // Telemat: for a tap on the picture of the list while the app starts (telemat-last-screen.js).
+            data-telemat-room={item.telematCommunity ? undefined : item.id}
             className={classNames(styles.roomListItem, "mx_RoomListItemView", {
                 [styles.keyboardActive]: keyboardActive,
                 [styles.selected]: isSelected,

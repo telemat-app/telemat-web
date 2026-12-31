@@ -79,6 +79,8 @@ import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
 import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
 import { isCircleVideo } from "../../../telemat/transcripts";
+import { isPhone } from "../../../telemat/phone";
+import { stripPlainReply } from "../../../utils/Reply";
 
 interface IReplyInThreadButton {
     mxEvent: MatrixEvent;
@@ -329,9 +331,20 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
     };
 
     private onCopyClick = (): void => {
-        void copyPlainTextToClipboard(getSelectedText());
+        void copyPlainTextToClipboard(getSelectedText() || this.phoneText());
         this.closeMenu();
     };
+
+    /** Telemat: on a phone, where a long press opens the menu instead of selecting, "Copy" copies the whole message. */
+    private phoneText(): string {
+        if (!isPhone() || this.props.mxEvent.isRedacted()) return "";
+        const { msgtype, body, filename } = this.props.mxEvent.getContent();
+        if (typeof body !== "string") return "";
+        const isText = ["m.text", "m.notice", "m.emote"].includes(msgtype ?? "");
+        // A photo's caption.
+        if (!isText && (!filename || filename === body)) return "";
+        return stripPlainReply(body);
+    }
 
     private onQuoteClick = (): void => {
         const selectedText = getSelectedText();
@@ -517,7 +530,8 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         }
 
         // This is specifically not behind the developerMode flag to give people insight into the Matrix
-        const viewSourceButton = (
+        // Telemat: except on a phone, whose menu has only what's for everyone.
+        const viewSourceButton = (!isPhone() || SettingsStore.getValue("developerMode")) && (
             <IconizedContextMenuOption
                 icon={<InlineCodeIcon />}
                 label={_t("timeline|context_menu|view_source")}
@@ -648,7 +662,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         const selectedText = getSelectedText();
 
         let copyButton: JSX.Element | undefined;
-        if (rightClick && selectedText) {
+        if (rightClick && (selectedText || this.phoneText())) {
             copyButton = (
                 <IconizedContextMenuOption
                     icon={<CopyIcon />}
