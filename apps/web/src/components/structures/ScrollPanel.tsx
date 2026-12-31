@@ -760,11 +760,12 @@ export default class ScrollPanel extends React.Component<IProps> {
             // so don't do anything if the node has disappeared from
             // the currently filled piece of the timeline
             if (trackedNode) {
-                const oldTop = trackedNode.offsetTop;
+                // Where it is on the screen: a list which gets shorter near its end is scrolled by the browser already.
+                const oldTop = trackedNode.getBoundingClientRect().top;
                 if (itemlist && itemlist.style.height !== newHeight) {
                     itemlist.style.height = newHeight;
                 }
-                const newTop = trackedNode.offsetTop;
+                const newTop = trackedNode.getBoundingClientRect().top;
                 const topDiff = newTop - oldTop;
                 // important to scroll by a relative amount as
                 // reading scrollTop and then setting it might

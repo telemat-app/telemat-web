@@ -18,7 +18,9 @@ interface OutgoingRequests {
  */
 export async function uploadOwnKeys(client: MatrixClient): Promise<void> {
     try {
-        await (client.getCrypto() as OutgoingRequests | undefined)?.outgoingRequestsManager?.doProcessOutgoingRequests();
+        await (
+            client.getCrypto() as OutgoingRequests | undefined
+        )?.outgoingRequestsManager?.doProcessOutgoingRequests();
     } catch (e) {
         logger.warn("Telemat: couldn't send this device's keys yet", e);
     }

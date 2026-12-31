@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { describe, expect, it, vi } from "vitest";
 import { type MatrixClient } from "matrix-js-sdk/src/matrix";
+// eslint-disable-next-line no-restricted-imports
 import { RustCrypto } from "matrix-js-sdk/src/rust-crypto/rust-crypto";
 
 import { uploadOwnKeys } from "./ownKeys";
@@ -20,9 +21,10 @@ describe("uploadOwnKeys", () => {
     });
 
     it("doesn't fail without encryption or connection", async () => {
-        await uploadOwnKeys(clientWith(undefined));
+        await expect(uploadOwnKeys(clientWith(undefined))).resolves.toBeUndefined();
         const doProcessOutgoingRequests = vi.fn().mockRejectedValue(new Error("offline"));
-        await uploadOwnKeys(clientWith({ outgoingRequestsManager: { doProcessOutgoingRequests } }));
+        const client = clientWith({ outgoingRequestsManager: { doProcessOutgoingRequests } });
+        await expect(uploadOwnKeys(client)).resolves.toBeUndefined();
     });
 
     it("relies on a field the SDK still has", () => {
