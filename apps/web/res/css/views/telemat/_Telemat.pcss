@@ -613,7 +613,9 @@ Please see LICENSE files in the repository root for full details.
 
         li {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
+            justify-content: flex-end;
             gap: var(--cpd-space-2x);
             padding: var(--cpd-space-1x) 0;
             border-top: 1px solid var(--cpd-color-border-disabled);
@@ -670,10 +672,21 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_TelematScheduled_text {
-        flex: 1;
+        /* The actions go below it where there's little room, as on a phone. */
+        flex: 1 1 240px;
         min-width: 0;
         display: flex;
         flex-direction: column;
+    }
+
+    .mx_TelematScheduled_actions {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+    }
+
+    .mx_TelematScheduled_error {
+        color: var(--cpd-color-text-critical-primary);
     }
 
     .mx_TelematScheduled_time {
@@ -681,10 +694,13 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_TelematScheduled_body {
+        display: -webkit-box;
         overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
         color: var(--cpd-color-text-primary);
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 3;
     }
 }
 
@@ -757,7 +773,8 @@ Please see LICENSE files in the repository root for full details.
         -webkit-line-clamp: 4;
     }
 
-    .mx_TelematScheduledDialog_actions {
+    .mx_TelematScheduledDialog_actions,
+    .mx_TelematScheduled_actions {
         display: flex;
         align-items: center;
         gap: var(--cpd-space-1x);
@@ -768,10 +785,6 @@ Please see LICENSE files in the repository root for full details.
         span {
             padding: var(--cpd-space-1x) var(--cpd-space-2x);
         }
-    }
-
-    .mx_TelematScheduledDialog_error {
-        color: var(--cpd-color-text-critical-primary);
     }
 
     .mx_TelematScheduledDialog_empty {

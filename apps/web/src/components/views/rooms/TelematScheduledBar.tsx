@@ -19,7 +19,7 @@ import {
     scheduledMessageText,
 } from "../../../telemat/scheduled";
 
-/** The room's scheduled messages, above the composer: how many, and each one to send now or cancel. */
+/** The room's scheduled messages, above the composer: how many, and each one to change, send now or delete. */
 export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element | null {
     const client = useMatrixClientContext();
     const [messages, setMessages] = useState(scheduledMessages.inRoom(roomId));
@@ -56,32 +56,79 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
                         ) : (
                             <li key={message.delayId}>
                                 <div className="mx_TelematScheduled_text">
-                                    <span className="mx_TelematScheduled_time">{formatSendAt(message.sendAt)}</span>
+                                    {/* The line above has the time of the only one already. */}
+                                    {messages.length > 1 && (
+                                        <span className="mx_TelematScheduled_time">{formatSendAt(message.sendAt)}</span>
+                                    )}
                                     <span className="mx_TelematScheduled_body">{scheduledMessageText(message)}</span>
                                 </div>
-                                {canEditScheduled(message) && (
-                                    <button type="button" onClick={() => setEditing(message)}>
-                                        Edit
-                                    </button>
-                                )}
-                                <button
-                                    type="button"
-                                    onClick={() => void scheduledMessages.sendNow(client, message.delayId)}
-                                >
-                                    Send now
-                                </button>
-                                <button
-                                    type="button"
-                                    className="mx_TelematScheduled_cancel"
-                                    onClick={() => void scheduledMessages.cancel(client, message.delayId)}
-                                >
-                                    Cancel
-                                </button>
+                                <ScheduledActions message={message} onEdit={() => setEditing(message)} />
                             </li>
                         ),
                     )}
                 </ul>
             )}
+        </div>
+    );
+}
+
+/** What can be done with a scheduled message; sending and deleting ask first, as neither can be undone. */
+export function ScheduledActions({ message, onEdit }: { message: ScheduledMessage; onEdit: () => void }): JSX.Element {
+    const client = useMatrixClientContext();
+    const [confirming, setConfirming] = useState<"send" | "delete" | null>(null);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+
+    const confirm = async (): Promise<void> => {
+        setBusy(true);
+        setError(null);
+        try {
+            if (confirming === "send") await scheduledMessages.sendNow(client, message.delayId);
+            else await scheduledMessages.cancel(client, message.delayId);
+        } catch {
+            setError(confirming === "send" ? "Couldn't send the message" : "Couldn't delete the message");
+        }
+        setBusy(false);
+        setConfirming(null);
+    };
+
+    return (
+        <div className="mx_TelematScheduled_actions">
+            {confirming ? (
+                <>
+                    <span>{confirming === "send" ? "Send it now?" : "Delete it?"}</span>
+                    <button
+                        type="button"
+                        className={confirming === "delete" ? "mx_TelematScheduled_cancel" : undefined}
+                        disabled={busy}
+                        onClick={() => void confirm()}
+                    >
+                        {confirming === "send" ? "Send" : "Delete"}
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => setConfirming(null)}>
+                        Keep
+                    </button>
+                </>
+            ) : (
+                <>
+                    {canEditScheduled(message) && (
+                        <button type="button" onClick={onEdit}>
+                            Edit
+                        </button>
+                    )}
+                    <button type="button" onClick={() => setConfirming("send")}>
+                        Send now
+                    </button>
+                    <button
+                        type="button"
+                        className="mx_TelematScheduled_cancel"
+                        onClick={() => setConfirming("delete")}
+                    >
+                        Delete
+                    </button>
+                </>
+            )}
+            {error && <span className="mx_TelematScheduled_error">{error}</span>}
         </div>
     );
 }

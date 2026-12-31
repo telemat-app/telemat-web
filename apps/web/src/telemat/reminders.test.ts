@@ -125,6 +125,6 @@ describe("reminders", () => {
             "Tomorrow morning",
             "Next Monday",
         ]);
-        expect(labels(new Date(2027, 0, 3, 18, 45))).toEqual(["In 1 hour", "Tomorrow morning"]);
+        expect(labels(new Date(2027, 0, 3, 19, 45))).toEqual(["In 1 hour", "Tomorrow morning"]);
     });
 });

@@ -15,7 +15,6 @@ import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPaylo
 import { messageText } from "../../../telemat/messageText";
 import { isDue, type Reminder, reminders, REMINDERS_UPDATE_EVENT } from "../../../telemat/reminders";
 import {
-    canEditScheduled,
     formatSendAt,
     formatSendTime,
     SCHEDULED_UPDATE_EVENT,
@@ -26,7 +25,7 @@ import {
 } from "../../../telemat/scheduled";
 import { snackbar } from "../../../telemat/snackbar";
 import RoomAvatar from "../avatars/RoomAvatar";
-import { ScheduledEditor } from "../rooms/TelematScheduledBar";
+import { ScheduledActions, ScheduledEditor } from "../rooms/TelematScheduledBar";
 import BaseDialog from "./BaseDialog";
 import { showReminderPicker } from "./TelematReminderDialog";
 
@@ -145,9 +144,6 @@ function ScheduledItem({ message, onOpenChat }: { message: ScheduledMessage; onO
     const client = MatrixClientPeg.safeGet();
     const room = client.getRoom(message.roomId);
     const [editing, setEditing] = useState(false);
-    const [confirming, setConfirming] = useState<"send" | "delete" | null>(null);
-    const [busy, setBusy] = useState(false);
-    const [error, setError] = useState<string | null>(null);
 
     const openChat = (): void => {
         onOpenChat();
@@ -156,18 +152,6 @@ function ScheduledItem({ message, onOpenChat }: { message: ScheduledMessage; onO
             room_id: message.roomId,
             metricsTrigger: undefined,
         });
-    };
-    const confirm = async (): Promise<void> => {
-        setBusy(true);
-        setError(null);
-        try {
-            if (confirming === "send") await scheduledMessages.sendNow(client, message.delayId);
-            else await scheduledMessages.cancel(client, message.delayId);
-        } catch {
-            setError(confirming === "send" ? "Couldn't send the message" : "Couldn't delete the message");
-        }
-        setBusy(false);
-        setConfirming(null);
     };
 
     if (editing) {
@@ -183,43 +167,7 @@ function ScheduledItem({ message, onOpenChat }: { message: ScheduledMessage; onO
                     <span className="mx_TelematScheduledDialog_body">{scheduledMessageText(message)}</span>
                 </span>
             </button>
-            <div className="mx_TelematScheduledDialog_actions">
-                {confirming ? (
-                    <>
-                        <span>{confirming === "send" ? "Send it now?" : "Delete it?"}</span>
-                        <button
-                            type="button"
-                            className={confirming === "delete" ? "mx_TelematScheduled_cancel" : undefined}
-                            disabled={busy}
-                            onClick={() => void confirm()}
-                        >
-                            {confirming === "send" ? "Send" : "Delete"}
-                        </button>
-                        <button type="button" disabled={busy} onClick={() => setConfirming(null)}>
-                            Keep
-                        </button>
-                    </>
-                ) : (
-                    <>
-                        {canEditScheduled(message) && (
-                            <button type="button" onClick={() => setEditing(true)}>
-                                Edit
-                            </button>
-                        )}
-                        <button type="button" onClick={() => setConfirming("send")}>
-                            Send now
-                        </button>
-                        <button
-                            type="button"
-                            className="mx_TelematScheduled_cancel"
-                            onClick={() => setConfirming("delete")}
-                        >
-                            Delete
-                        </button>
-                    </>
-                )}
-                {error && <span className="mx_TelematScheduledDialog_error">{error}</span>}
-            </div>
+            <ScheduledActions message={message} onEdit={() => setEditing(true)} />
         </li>
     );
 }

@@ -29,8 +29,8 @@ export function TelematMessageSettings(): JSX.Element {
             <div className="mx_TelematTranscriptionSettings_languages">
                 <b>Undo sending</b>
                 <p>
-                    A text waits 5 seconds before it goes, with “Undo” next to it, which puts it back in the message box.
-                    Most useful in chats on other messengers, where a sent message can't always be taken back.
+                    A text waits 5 seconds before it goes, with “Undo” next to it. Most useful in chats on
+                    other messengers, where a sent message can't always be taken back.
                 </p>
                 <div className="mx_TelematTranscriptionSettings_chips" role="group" aria-label="Undo sending">
                     {UNDO_SEND_CHOICES.map(([value, label]) => (

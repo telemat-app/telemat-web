@@ -45,6 +45,8 @@ type RemindersEventHandlerMap = { [REMINDERS_UPDATE_EVENT]: () => void };
 
 // Which reminders this device has shown a notification for already.
 const SHOWN_KEY = "telemat_reminders_shown";
+// So many of the last are remembered also when they're gone, as "Undo" brings them back.
+const MAX_SHOWN = 100;
 // setTimeout can't wait longer than about 24 days.
 const MAX_WAIT_MS = 24 * 60 * 60 * 1000;
 // Older reactions come with the first sync, and were counted when they were made.
@@ -209,7 +211,8 @@ class Reminders extends TypedEventEmitter<typeof REMINDERS_UPDATE_EVENT, Reminde
         const shown = readShown();
         const due = timed.filter((reminder) => reminder.at! <= now);
         for (const reminder of due) if (!shown.includes(key(reminder))) this.notify?.(reminder);
-        writeShown(due.map(key));
+        const keys = due.map(key);
+        writeShown([...shown.filter((k) => !keys.includes(k)).slice(-MAX_SHOWN), ...keys]);
         const next = timed.find((reminder) => reminder.at! > now);
         if (!next) return;
         this.timer = setTimeout(
@@ -262,9 +265,9 @@ export function reminderPresets(now = new Date()): { label: string; time: number
     };
     const presets = [
         { label: "In 1 hour", time: now.getTime() + 60 * 60 * 1000 },
-        { label: "This evening", time: at(0, 19).getTime() },
-        { label: "Tomorrow morning", time: at(1, 9).getTime() },
-        { label: "Next Monday", time: at((8 - now.getDay()) % 7 || 7, 9).getTime() },
+        { label: "This evening", time: at(0, 20).getTime() },
+        { label: "Tomorrow morning", time: at(1, 8).getTime() },
+        { label: "Next Monday", time: at((8 - now.getDay()) % 7 || 7, 8).getTime() },
     ];
     // Monday is tomorrow on a Sunday, and the evening may be here already.
     return presets.filter(
