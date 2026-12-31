@@ -17,6 +17,8 @@ import {
     bridgedMediaFailure,
 } from "../../../telemat/bridgeNotices";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
+import { CallTranscriptView } from "./TelematCallTranscript";
+import { parseCallTranscript } from "../../../telemat/callTranscript";
 import { isOwnSender } from "../../../telemat/ownAccounts";
 
 /**
@@ -36,13 +38,15 @@ export function TelematNoticeBody(props: Readonly<IBodyProps>): JSX.Element {
     return <TextualBodyFactory {...props} />;
 }
 
-/** Text messages: a ringing WhatsApp call is shown as a call, an auto-transcription folded under a label. */
+/** Text messages: a ringing WhatsApp call is shown as a call, an auto-transcription or a call's transcript folded under a label. */
 export function TelematTextBody(props: Readonly<IBodyProps>): JSX.Element {
     const content = props.mxEvent.getContent();
     const call = bridgedCall(content);
     if (call) return <BridgedCallView call={call} isOutgoing={false} />;
     const transcript = autoTranscriptText(content);
     if (transcript !== undefined) return <AutoTranscriptView text={transcript} />;
+    const callTranscript = parseCallTranscript(content);
+    if (callTranscript) return <CallTranscriptView transcript={callTranscript} event={props.mxEvent} />;
     return <TextualBodyFactory {...props} />;
 }
 

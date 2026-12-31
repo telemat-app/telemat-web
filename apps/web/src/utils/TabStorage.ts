@@ -393,8 +393,9 @@ function translateStorageEvents(view: TabLocalStorage, storage: Storage): void {
                         oldValue: e.oldValue,
                         newValue: e.newValue,
                         url: e.url,
-                        storageArea: storage,
                     });
+                    // Not in the constructor: it only takes the browser's own storages, and this is a view of one.
+                    Object.defineProperty(translated, "storageArea", { value: storage });
                 }
                 if (typeof listener === "function") listener.call(window, translated);
                 else listener.handleEvent(translated);

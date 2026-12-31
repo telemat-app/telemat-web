@@ -4,11 +4,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type MatrixClient, type MatrixEvent } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { CallStore, CallStoreEvent } from "../stores/CallStore";
 import { type Call, CallEvent } from "../models/Call";
+import { assistant } from "./assistant";
+import { startCallTools, wantsSummary } from "./callTools";
+import { CALL_TRANSCRIPT_OF_KEY } from "./callTranscript";
 import { getTelematSettings } from "./settings";
 import { transcribe } from "./transcripts";
 
@@ -17,13 +20,11 @@ import { transcribe } from "./transcripts";
  * leave (server transcription): Element Call's page hands it the user's utterances (call-tap.js, in
  * widgets/element-call), which go to the homeserver's speech-to-text; the texts are shared in the room as encrypted,
  * hidden `app.telemat.call.transcript` events. Once the call is over, the last one to leave posts the whole
- * conversation, everyone's parts in order, as a message.
+ * conversation, everyone's parts in order, as a message, with a summary if they want one.
  */
 
-/** Hidden events with a participant's parts: `{segments: [{start, end, text}]}`, times in ms. */
+/** Hidden events with a participant's parts: `{segments: [{start, end, text}], summary?}`, times in ms; summary: they want one. */
 export const CALL_TRANSCRIPT_TYPE = "app.telemat.call.transcript";
-/** The key of the message with a whole call's transcript: `{from, to}`. */
-export const CALL_TRANSCRIPT_OF_KEY = "app.telemat.call.transcript_of";
 
 interface Segment {
     start: number;
@@ -31,7 +32,16 @@ interface Segment {
     text: string;
 }
 
-const FLUSH_MS = 60_000;
+/** Something said in a call. */
+export interface CallLine extends Segment {
+    name: string;
+}
+
+// Soon enough for the others to read along.
+const FLUSH_MS = 20_000;
+const RETRY_MS = 3000;
+// The most lines shown in the call.
+const MAX_SHOWN_LINES = 200;
 // How long a call can still be going on after the user left, for the last one to leave to post the transcript.
 const WATCH_MS = 15 * 60_000;
 // Parts of calls before this aren't part of the next one's transcript.
@@ -43,7 +53,23 @@ let started = false;
 const pending = new Map<string, Segment[]>();
 // Transcriptions in order, one at a time.
 let queue: Promise<void> = Promise.resolve();
+let transcribing = 0;
+let failed = false;
 const connected = new Set<string>();
+
+/** How the transcription is going, for the bar in the call. */
+export const callTranscription = {
+    onChange: (): void => {},
+    progress(room: Room): { lines: CallLine[]; pending: number; failed: boolean } {
+        const mine = room.client.getSafeUserId();
+        const name = room.getMember(mine)?.name ?? mine;
+        const lines = [
+            ...sharedLines(room, Math.max(lastPosted(room)?.getTs() ?? 0, Date.now() - MAX_CALL_MS)),
+            ...(pending.get(room.roomId) ?? []).map((s) => ({ ...s, name })),
+        ].sort((a, b) => a.start - b.start);
+        return { lines: lines.slice(-MAX_SHOWN_LINES), pending: transcribing, failed };
+    },
+};
 
 export function startCallTranscription(client: MatrixClient): void {
     if (started) return;
@@ -53,19 +79,10 @@ export function startCallTranscription(client: MatrixClient): void {
         onAudio(client, e.data.wav as ArrayBuffer, e.data.start as number, e.data.end as number);
     });
     CallStore.instance.on(CallStoreEvent.ConnectedCalls, () => onConnectedCalls(client));
-    // Element Call's page waits to hear whether to listen at all; it can load at any time.
-    window.setInterval(tellCallPages, 2000);
+    startCallTools(client);
     window.setInterval(() => {
         for (const roomId of pending.keys()) void flush(client, roomId);
     }, FLUSH_MS);
-}
-
-function tellCallPages(): void {
-    const enabled = getTelematSettings().server_transcription === true;
-    for (const frame of Array.from(document.querySelectorAll("iframe"))) {
-        if (!frame.src.includes("/widgets/element-call/")) continue;
-        frame.contentWindow?.postMessage({ telemat: "call-transcription", enabled }, window.location.origin);
-    }
 }
 
 function onAudio(client: MatrixClient, wav: ArrayBuffer, start: number, end: number): void {
@@ -73,15 +90,26 @@ function onAudio(client: MatrixClient, wav: ArrayBuffer, start: number, end: num
     const call = [...CallStore.instance.connectedCalls][0];
     if (!call || getTelematSettings().server_transcription !== true) return;
     const roomId = call.roomId;
+    const audio = new Blob([wav], { type: "audio/wav" });
+    transcribing++;
+    callTranscription.onChange();
     queue = queue.then(async () => {
         try {
-            const text = await transcribe(client, new Blob([wav], { type: "audio/wav" }));
+            const text = await transcribe(client, audio).catch(async () => {
+                await sleep(RETRY_MS);
+                return transcribe(client, audio);
+            });
+            failed = false;
             if (!text) return;
             const segments = pending.get(roomId) ?? [];
             segments.push({ start, end, text });
             pending.set(roomId, segments);
         } catch (e) {
             logger.warn("Couldn't transcribe a part of the call", e);
+            failed = true;
+        } finally {
+            transcribing--;
+            callTranscription.onChange();
         }
     });
 }
@@ -91,7 +119,10 @@ async function flush(client: MatrixClient, roomId: string): Promise<void> {
     if (!segments?.length) return;
     pending.delete(roomId);
     try {
-        await client.sendEvent(roomId, CALL_TRANSCRIPT_TYPE as never, { segments } as never);
+        await client.sendEvent(roomId, CALL_TRANSCRIPT_TYPE as never, {
+            segments,
+            ...(wantsSummary() && { summary: true }),
+        } as never);
     } catch (e) {
         logger.warn("Couldn't share the call transcript", e);
         pending.set(roomId, [...segments, ...(pending.get(roomId) ?? [])]);
@@ -112,14 +143,15 @@ function onConnectedCalls(client: MatrixClient): void {
 async function onLeft(client: MatrixClient, roomId: string, leftAt: number): Promise<void> {
     await queue;
     await flush(client, roomId);
+    void sumUpLater(client, roomId, leftAt);
     const call = CallStore.instance.getCall(roomId);
     if (!call || call.participants.size === 0) {
         // Others' last parts may still be on their way.
         await sleep(5000);
     } else {
         if (!(await ended(call))) return;
-        // Not all at once, if several saw the call end.
-        await sleep(2000 + Math.random() * 4000);
+        // The last one to leave posts it, and may sum it up first; only if they don't, one of those who left before.
+        await sleep(30_000 + Math.random() * 10_000);
     }
     await postTranscript(client, roomId, leftAt);
 }
@@ -142,21 +174,45 @@ function ended(call: Call): Promise<boolean> {
     });
 }
 
-async function postTranscript(client: MatrixClient, roomId: string, leftAt: number): Promise<void> {
-    const room = client.getRoom(roomId);
-    if (!room) return;
-    const events = room.getLiveTimeline().getEvents();
-    const lastPosted = [...events].reverse().find((e) => e.getContent()[CALL_TRANSCRIPT_OF_KEY]);
-    // Someone else posted it already.
-    if (lastPosted && lastPosted.getTs() > leftAt - 60_000) return;
-    const since = Math.max(lastPosted?.getTs() ?? 0, leftAt - MAX_CALL_MS);
-    const parts = events.filter((e) => e.getType() === CALL_TRANSCRIPT_TYPE && e.getTs() > since);
-    const lines = parts
+/** The message with the last call's transcript. */
+function lastPosted(room: Room): MatrixEvent | undefined {
+    return [...room.getLiveTimeline().getEvents()].reverse().find((e) => e.getContent()[CALL_TRANSCRIPT_OF_KEY]);
+}
+
+/** What everyone said since then, as far as it was shared, in order. */
+function sharedLines(room: Room, since: number): CallLine[] {
+    return room
+        .getLiveTimeline()
+        .getEvents()
+        .filter((e) => e.getType() === CALL_TRANSCRIPT_TYPE && e.getTs() > since)
         .flatMap((e) =>
             segmentsOf(e).map((s) => ({ ...s, name: room.getMember(e.getSender()!)?.name ?? e.getSender()! })),
         )
         .sort((a, b) => a.start - b.start);
+}
+
+/** The call in a few lines; undefined when the user doesn't want that or the server can't. */
+async function summaryOf(lines: CallLine[]): Promise<string | undefined> {
+    if (!assistant.isAvailable || !wantsSummary()) return undefined;
+    try {
+        return (await assistant.summarizeCall(lines.map((l) => ({ sender: l.name, text: l.text })))).text;
+    } catch (e) {
+        logger.warn("Couldn't sum up the call", e);
+        return undefined;
+    }
+}
+
+async function postTranscript(client: MatrixClient, roomId: string, leftAt: number): Promise<void> {
+    const room = client.getRoom(roomId);
+    if (!room) return;
+    const last = lastPosted(room);
+    // Someone else posted it already.
+    if (last && last.getTs() > leftAt - 60_000) return;
+    const lines = sharedLines(room, Math.max(last?.getTs() ?? 0, leftAt - MAX_CALL_MS));
     if (!lines.length) return;
+    const summary = await summaryOf(lines);
+    // Or while it was summed up.
+    if (lastPosted(room) !== last) return;
 
     const from = lines[0].start;
     const to = lines[lines.length - 1].end;
@@ -174,19 +230,65 @@ async function postTranscript(client: MatrixClient, roomId: string, leftAt: numb
         size += text.length + 1;
     }
     for (const [i, chunk] of chunks.entries()) {
+        const first = i === 0 ? summary : undefined;
         const heading = chunks.length > 1 ? `${title} (${i + 1}/${chunks.length})` : title;
         await client.sendEvent(
             roomId,
             "m.room.message" as never,
             {
                 msgtype: "m.text",
-                body: `${heading}\n\n${chunk.join("\n")}`,
+                body: [heading, first, chunk.join("\n")].filter(Boolean).join("\n\n"),
                 format: "org.matrix.custom.html",
-                formatted_body: `<b>${escape(heading)}</b><br><br>${chunk.map(escape).join("<br>")}`,
-                [CALL_TRANSCRIPT_OF_KEY]: { from, to },
+                formatted_body: [`<b>${escape(heading)}</b>`, first && html(first), chunk.map(escape).join("<br>")]
+                    .filter(Boolean)
+                    .join("<br><br>"),
+                [CALL_TRANSCRIPT_OF_KEY]: { from, to, ...(first && { summary: first }) },
             } as never,
         );
     }
+}
+
+/**
+ * The user wants a summary, but the one who posted the transcript doesn't use them: then it follows as a reply, from
+ * the first one of those who want it.
+ */
+async function sumUpLater(client: MatrixClient, roomId: string, leftAt: number): Promise<void> {
+    const room = client.getRoom(roomId);
+    if (!room || !wantsSummary()) return;
+    const mine = client.getSafeUserId();
+    const before = lastPosted(room)?.getTs() ?? 0;
+    const since = Math.max(before, leftAt - MAX_CALL_MS);
+    let posted: MatrixEvent | undefined;
+    while (!posted) {
+        if (Date.now() - leftAt > WATCH_MS) return;
+        await sleep(5000);
+        posted = room
+            .getLiveTimeline()
+            .getEvents()
+            .find((e) => e.getTs() > since && e.getContent()[CALL_TRANSCRIPT_OF_KEY]);
+    }
+    const id = posted.getId();
+    if (posted.getSender() === mine || posted.getContent()[CALL_TRANSCRIPT_OF_KEY].summary) return;
+    const wanting = room
+        .getLiveTimeline()
+        .getEvents()
+        .filter((e) => e.getType() === CALL_TRANSCRIPT_TYPE && e.getTs() > since && e.getContent().summary === true)
+        .map((e) => e.getSender()!);
+    if (wanting.some((userId) => userId < mine)) return;
+    const summary = await summaryOf(sharedLines(room, since));
+    if (!summary) return;
+    const heading = "📝 Summary of the call";
+    await client.sendEvent(
+        roomId,
+        "m.room.message" as never,
+        {
+            "msgtype": "m.text",
+            "body": `${heading}\n\n${summary}`,
+            "format": "org.matrix.custom.html",
+            "formatted_body": `<b>${heading}</b><br><br>${html(summary)}`,
+            "m.relates_to": { "m.in_reply_to": { event_id: id } },
+        } as never,
+    );
 }
 
 function segmentsOf(event: MatrixEvent): Segment[] {
@@ -199,6 +301,10 @@ function segmentsOf(event: MatrixEvent): Segment[] {
 
 function escape(text: string): string {
     return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function html(text: string): string {
+    return escape(text).replace(/\n/g, "<br>");
 }
 
 function sleep(ms: number): Promise<void> {

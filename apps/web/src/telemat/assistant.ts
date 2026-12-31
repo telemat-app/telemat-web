@@ -137,6 +137,11 @@ class Assistant extends TypedEventEmitter<
         return this.ask(this.client!, "summary", { messages, to: this.language }, signal);
     }
 
+    /** Sums up what was said in a call: what it was about, what was decided, and who does what. */
+    public summarizeCall(messages: SummaryLine[]): Promise<{ text: string }> {
+        return this.ask(this.client!, "summary", { kind: "call", messages, to: this.language });
+    }
+
     private async ask<T>(client: MatrixClient, what: string, body: object, signal?: AbortSignal): Promise<T> {
         const response = await authedFetch(client, url(client, what), {
             method: "POST",

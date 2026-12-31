@@ -808,6 +808,20 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+.mx_TelematCallTranscript {
+    .mx_TelematCallTranscript_summary {
+        margin: var(--cpd-space-1x) 0 var(--cpd-space-2x);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* The words themselves are secondary once they're summed up. */
+    .mx_TelematCallTranscript_summary + .mx_TelematFoldable .mx_TelematTranscript {
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+    }
+}
+
 /* Telemat's Accounts settings tab: the messengers connected through the bridges. */
 .mx_TelematAccount {
     padding: var(--cpd-space-3x) 0;

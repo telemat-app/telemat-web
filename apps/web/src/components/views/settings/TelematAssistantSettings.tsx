@@ -41,6 +41,22 @@ export function TelematAssistantSettings(): JSX.Element | null {
                     onChange={(on) => void (on ? askServerAssistant() : setTelematSetting("server_assistant", false))}
                 />
             </div>
+            {enabled && (
+                <div className="mx_TelematTranscriptionSettings_row">
+                    <div>
+                        <b>Sum up my calls</b>
+                        <p>
+                            After a call with transcription, its summary is put on top of the transcript in the chat. The
+                            last one to leave the call posts them.
+                        </p>
+                    </div>
+                    <ToggleSwitch
+                        checked={settings.call_summary === true}
+                        title="Sum up my calls"
+                        onChange={(on) => void setTelematSetting("call_summary", on)}
+                    />
+                </div>
+            )}
             {settings.server_assistant !== false && (
                 <Field
                     element="select"

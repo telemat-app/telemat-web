@@ -25,6 +25,10 @@ export interface TelematSettings {
     server_assistant?: boolean;
     /** ISO 639-1 code of what translations and summaries are written in; by default the app's language. */
     assistant_language?: string;
+    /** Put a summary by the language model on top of a call's transcript; needs `server_assistant`. Off by default. */
+    call_summary?: boolean;
+    /** How calls are recorded, once the user recorded one: with the picture or only the sound, and where it goes. */
+    call_recording?: { picture: boolean; to: "chat" | "device" };
     /** How albums are shown. */
     photo_groups?: "auto" | "gallery" | "collapsed";
     /** Where messages wait a few seconds before they're sent, with an "Undo". By default in bridged chats. */
