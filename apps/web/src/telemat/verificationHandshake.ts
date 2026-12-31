@@ -8,6 +8,7 @@ import { ClientEvent, type MatrixClient, type ReceivedToDeviceMessage } from "ma
 import { logger } from "matrix-js-sdk/src/logger";
 
 import ToastStore from "../stores/ToastStore";
+import { allChatsLoaded } from "./quickStart";
 
 /**
  * Lets the user's devices know whether a request to verify one of them is really displayed on another, Telemat for
@@ -99,8 +100,16 @@ class VerificationHandshake {
         const timers = CHECK_TIMES_MS.map((ms) =>
             window.setTimeout(() => void this.send("check", transactionId, deviceId), ms),
         );
-        timers.push(window.setTimeout(() => onStatus({ shownOn: [], noAnswer: true }), NO_ANSWER_DELAY_MS));
-        const stopTimers = (): void => timers.forEach((timer) => clearTimeout(timer));
+        let stopped = false;
+        // The answers come with the syncs, so none can be expected before the first one is complete.
+        void allChatsLoaded().then(() => {
+            if (stopped) return;
+            timers.push(window.setTimeout(() => onStatus({ shownOn: [], noAnswer: true }), NO_ANSWER_DELAY_MS));
+        });
+        const stopTimers = (): void => {
+            stopped = true;
+            timers.forEach((timer) => clearTimeout(timer));
+        };
         this.watched.set(transactionId, {
             onShown: (deviceName) => {
                 stopTimers();

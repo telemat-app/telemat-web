@@ -286,39 +286,51 @@ Please see LICENSE files in the repository root for full details.
 /* Round video messages (Telegram's video notes). */
 .mx_MVideoBody.mx_TelematCircle {
     .mx_MVideoBody_container {
-        width: 240px !important;
-        height: 240px !important;
-        max-width: 240px !important;
-        max-height: 240px !important;
+        width: var(--telemat-circle-size, 240px) !important;
+        height: var(--telemat-circle-size, 240px) !important;
+        max-width: var(--telemat-circle-size, 240px) !important;
+        max-height: var(--telemat-circle-size, 240px) !important;
         border-radius: 50%;
         overflow: hidden;
+        transition:
+            width 0.25s ease-out,
+            height 0.25s ease-out,
+            max-width 0.25s ease-out,
+            max-height 0.25s ease-out;
     }
 
     video,
     img {
-        width: 240px !important;
-        height: 240px !important;
+        width: var(--telemat-circle-size, 240px) !important;
+        height: var(--telemat-circle-size, 240px) !important;
         object-fit: cover;
         border-radius: 50%;
+        transition:
+            width 0.25s ease-out,
+            height 0.25s ease-out;
     }
 }
 
 /* A round video message's player, like Telegram's: a tap plays it, a ring fills around it, the time left in a badge. */
 .mx_TelematCirclePlayer {
     position: relative;
-    width: 240px;
+    width: var(--telemat-circle-size, 240px);
+    transition: width 0.25s ease-out;
 
     .mx_TelematCirclePlayer_overlay {
         position: absolute;
         top: 0;
         left: 0;
-        width: 240px;
-        height: 240px;
+        width: var(--telemat-circle-size, 240px);
+        height: var(--telemat-circle-size, 240px);
         padding: 0;
         border: none;
         border-radius: 50%;
         background: none;
         cursor: pointer;
+        transition:
+            width 0.25s ease-out,
+            height 0.25s ease-out;
     }
 
     .mx_TelematCirclePlayer_ring {
@@ -373,6 +385,13 @@ Please see LICENSE files in the repository root for full details.
 
     video::-webkit-media-controls {
         display: none !important;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mx_TelematCirclePlayer,
+    .mx_TelematCirclePlayer * {
+        transition: none !important;
     }
 }
 

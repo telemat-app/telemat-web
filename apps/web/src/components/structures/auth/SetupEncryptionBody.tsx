@@ -29,6 +29,7 @@ import ExternalLink from "../../views/elements/ExternalLink";
 import dispatcher from "../../../dispatcher/dispatcher";
 import E2EIcon from "../../views/rooms/E2EIcon.tsx";
 import { E2EStatus } from "../../../utils/ShieldUtils.ts";
+import { uploadOwnKeys } from "../../../telemat/ownKeys";
 import { type ResetIdentityBodyVariant } from "../../views/settings/encryption/ResetIdentityBody.tsx";
 
 interface IProps {
@@ -107,7 +108,11 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
     private onVerifyClick = (): void => {
         const cli = MatrixClientPeg.safeGet();
         const userId = cli.getSafeUserId();
-        const createRequest = (): Promise<VerificationRequest> => cli.getCrypto()!.requestOwnUserVerification();
+        const createRequest = async (): Promise<VerificationRequest> => {
+            // Telemat: the other devices ignore a request from a device whose keys they can't get.
+            await uploadOwnKeys(cli);
+            return cli.getCrypto()!.requestOwnUserVerification();
+        };
         const requestPromise = createRequest();
 
         // We need to call onFinished now to close this dialog, and

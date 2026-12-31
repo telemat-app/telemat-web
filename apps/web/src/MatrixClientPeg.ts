@@ -29,6 +29,7 @@ import SdkConfig from "./SdkConfig";
 import { setDeviceIsolationMode } from "./settings/controllers/DeviceIsolationModeController.ts";
 import { initialiseDehydrationIfEnabled } from "./utils/device/dehydration";
 import { LegacyCryptoStoreError } from "./utils/LegacyCryptoStoreError.ts";
+import { uploadOwnKeys } from "./telemat/ownKeys";
 import { installQuickStart } from "./telemat/quickStart";
 
 export interface MatrixClientPegAssignOpts {
@@ -351,6 +352,9 @@ class MatrixClientPegClass implements IMatrixClientPeg {
      */
     public async start(assignOpts?: MatrixClientPegAssignOpts): Promise<void> {
         const opts = await this.assign(assignOpts);
+
+        // Telemat: the user's other devices need this one's keys to verify it, don't wait for the first sync.
+        void uploadOwnKeys(this.matrixClient!);
 
         // Telemat: show the recent chats first, and load the rest in the background.
         if (!opts.slidingSync) {
