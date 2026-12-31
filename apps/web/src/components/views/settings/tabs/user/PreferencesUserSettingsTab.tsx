@@ -28,6 +28,7 @@ import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { TelematMessageSettings } from "../../TelematMessageSettings";
+import { TelematAssistantSettings } from "../../TelematAssistantSettings";
 import { TelematTranscriptionSettings } from "../../TelematTranscriptionSettings";
 import LanguageDropdown from "../../../elements/LanguageDropdown";
 import PlatformPeg from "../../../../../PlatformPeg";
@@ -267,6 +268,8 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                     <TelematMessageSettings />
 
                     <TelematTranscriptionSettings />
+
+                    <TelematAssistantSettings />
 
                     {SettingsStore.canSetValue("Electron.autoLaunch", null, SettingLevel.PLATFORM) && (
                         <SettingsSubsection

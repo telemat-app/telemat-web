@@ -9,7 +9,7 @@ import { type Room } from "matrix-js-sdk/src/matrix";
 
 import Modal from "../../../Modal";
 import { chatOrigin } from "../../../telemat/origin";
-import { people } from "../../../telemat/people";
+import { people, personName } from "../../../telemat/people";
 import { snackbar } from "../../../telemat/snackbar";
 import RoomAvatar from "../avatars/RoomAvatar";
 import { NetworkIcon } from "../elements/TelematNetworkIcon";
@@ -33,11 +33,12 @@ export function showSamePersonPicker(room: Room): void {
 export default function TelematSamePersonDialog({ room, onFinished }: Props): JSX.Element {
     const [{ likely, others }] = useState(() => people.candidatesFor(room));
     const [search, setSearch] = useState("");
-    const isFound = (chat: Room): boolean => chat.name.toLowerCase().includes(search.trim().toLowerCase());
+    const isFound = (chats: Room[]): boolean =>
+        chats.some((chat) => chat.name.toLowerCase().includes(search.trim().toLowerCase()));
     const groups = [
-        { title: "Same name", chats: likely.filter(isFound) },
-        { title: likely.length > 0 ? "Other chats" : undefined, chats: others.filter(isFound).slice(0, MAX_SHOWN) },
-    ].filter(({ chats }) => chats.length > 0);
+        { title: "Same name", found: likely.filter(isFound) },
+        { title: likely.length > 0 ? "Other chats" : undefined, found: others.filter(isFound).slice(0, MAX_SHOWN) },
+    ].filter(({ found }) => found.length > 0);
 
     const join = (chat: Room): void => {
         onFinished();
@@ -65,23 +66,25 @@ export default function TelematSamePersonDialog({ room, onFinished }: Props): JS
                     onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
                 />
                 {groups.length === 0 && <div className="mx_TelematScheduledDialog_empty">No one found</div>}
-                {groups.map(({ title, chats }) => (
+                {groups.map(({ title, found }) => (
                     <section key={title ?? ""}>
                         {title && <h3>{title}</h3>}
                         <ul className="mx_TelematScheduled_list">
-                            {chats.map((chat) => (
-                                <li key={chat.roomId}>
+                            {found.map((chats) => (
+                                <li key={chats[0].roomId}>
                                     <button
                                         type="button"
                                         className="mx_TelematScheduledDialog_message"
-                                        onClick={() => join(chat)}
+                                        onClick={() => join(chats[0])}
                                     >
-                                        <RoomAvatar size="36px" room={chat} />
+                                        <RoomAvatar size="36px" room={chats[0]} />
                                         <span className="mx_TelematScheduledDialog_text">
-                                            <span className="mx_TelematScheduledDialog_chat">{chat.name}</span>
+                                            <span className="mx_TelematScheduledDialog_chat">{personName(chats)}</span>
                                             <span className="mx_TelematSamePersonDialog_origin">
-                                                <NetworkIcon room={chat} />
-                                                {chatOrigin(chat).label}
+                                                {chats.map((chat) => (
+                                                    <NetworkIcon key={chat.roomId} room={chat} />
+                                                ))}
+                                                {[...new Set(chats.map((chat) => chatOrigin(chat).label))].join(", ")}
                                             </span>
                                         </span>
                                     </button>

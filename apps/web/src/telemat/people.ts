@@ -70,23 +70,33 @@ class People extends TypedEventEmitter<typeof PEOPLE_UPDATE_EVENT, PeopleEventHa
             .sort((a, b) => lastActivity(b) - lastActivity(a));
     }
 
+    /** The same for all the chats with a person, to count them once. */
+    public keyOf(room: Room): string {
+        const ids = this.allGroups().get(room.roomId);
+        return ids ? ids.values().next().value! : room.roomId;
+    }
+
     /** Those of {@link chatsOf} that are in the same place: with it in the archive, or outside. */
     public chatsBeside(room: Room): Room[] {
         const isArchived = (chat: Room): boolean => !!chat.tags[DefaultTagID.LowPriority];
         return this.chatsOf(room).filter((chat) => isArchived(chat) === isArchived(room));
     }
 
-    /** The other one-to-one chats, for the user to say which is with the same person: those with the same name first. */
-    public candidatesFor(room: Room): { likely: Room[]; others: Room[] } {
-        const own = this.allGroups().get(room.roomId);
-        const name = nameKey(room.name);
-        const likely: Room[] = [];
-        const others: Room[] = [];
-        for (const chat of this.oneToOneChats()) {
-            if (chat === room || own?.has(chat.roomId)) continue;
-            (name && nameKey(chat.name) === name ? likely : others).push(chat);
+    /**
+     * The other people, by their chats, for the user to say who is the same person: those with the same name, then
+     * the rest, the newest first.
+     */
+    public candidatesFor(room: Room): { likely: Room[][]; others: Room[][] } {
+        const seen = new Set(this.chatsOf(room));
+        const names = new Set([...seen].map((chat) => nameKey(chat.name)).filter(Boolean));
+        const likely: Room[][] = [];
+        const others: Room[][] = [];
+        for (const chat of this.oneToOneChats().sort((a, b) => lastActivity(b) - lastActivity(a))) {
+            if (seen.has(chat)) continue;
+            const chats = this.chatsOf(chat);
+            chats.forEach((chat) => seen.add(chat));
+            (chats.some((chat) => names.has(nameKey(chat.name))) ? likely : others).push(chats);
         }
-        others.sort((a, b) => lastActivity(b) - lastActivity(a));
         return { likely, others };
     }
 

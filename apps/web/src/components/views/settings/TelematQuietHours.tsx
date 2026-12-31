@@ -6,6 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX, useContext, useState } from "react";
 import { ChatFilter } from "@vector-im/compound-web";
+import ChevronDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
 
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import { SDKContext } from "../../../contexts/SDKContext";
@@ -59,6 +60,7 @@ export function TelematQuietHours(): JSX.Element {
                                       ? "Like all chats"
                                       : "Always"}
                             </span>
+                            <ChevronDownIcon width={20} height={20} aria-hidden />
                         </button>
                         {open === id && (
                             <HoursEditor name={name} hours={hours[id]} onChange={(value) => change(id, value)} />

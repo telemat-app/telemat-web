@@ -18,6 +18,13 @@ export interface TelematSettings {
      * of encrypted rooms, and the user's own voice in calls. Off by default.
      */
     server_transcription?: boolean;
+    /**
+     * Send texts of encrypted chats to the homeserver's language model, for translations and summaries. Unset, the user
+     * is asked the first time; false hides both.
+     */
+    server_assistant?: boolean;
+    /** ISO 639-1 code of what translations and summaries are written in; by default the app's language. */
+    assistant_language?: string;
     /** How albums are shown. */
     photo_groups?: "auto" | "gallery" | "collapsed";
     /** Where messages wait a few seconds before they're sent, with an "Undo". By default in bridged chats. */

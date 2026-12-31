@@ -17,6 +17,7 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { type SerializedPart } from "../editor/parts";
 import { isBridged } from "./origin";
 import { getTelematSettings } from "./settings";
+import { snackbar } from "./snackbar";
 
 export const UNDO_SEND_UPDATE_EVENT = "telemat.undo_send_update";
 
@@ -52,8 +53,10 @@ class UndoSend extends TypedEventEmitter<typeof UNDO_SEND_UPDATE_EVENT, { [UNDO_
 
     public start(client: MatrixClient): void {
         if (this.client === client) return;
+        const sender = client as unknown as { encryptAndSendEvent?: SendEvent };
+        // The SDK's own, not part of its API: without it, everything goes at once.
+        if (!sender.encryptAndSendEvent) return logger.warn("Telemat: messages can't be held to undo sending them");
         this.client = client;
-        const sender = client as unknown as { encryptAndSendEvent: SendEvent };
         const send = sender.encryptAndSendEvent.bind(client);
         sender.encryptAndSendEvent = (room, event, ...rest) => {
             const isDelayed = typeof rest[0] === "number";
@@ -90,13 +93,17 @@ class UndoSend extends TypedEventEmitter<typeof UNDO_SEND_UPDATE_EVENT, { [UNDO_
     }
 
     /**
-     * Has the message about to be sent with this transaction ID wait for a while, if the user wants that in this chat.
+     * Has the message about to be sent wait for a while, if the user wants that in this chat.
      * @param key - the composer it came from, by where it stores its draft
+     * @returns the transaction ID to send it with; none when it's to go at once
      */
-    public prepare(room: Room, txnId: string, key: string, draft: UndoneDraft): void {
+    public prepare(room: Room, key: string, draft: UndoneDraft): [txnId?: string] {
+        if (this.client !== room.client) return [];
         const where = getTelematSettings().undo_send ?? "bridged";
-        if (where === "off" || (where === "bridged" && !isBridged(room))) return;
+        if (where === "off" || (where === "bridged" && !isBridged(room))) return [];
+        const txnId = room.client.makeTxnId();
         this.drafts.set(txnId, { key, draft });
+        return [txnId];
     }
 
     public isHeld(event: MatrixEvent): boolean {
@@ -147,6 +154,8 @@ class UndoSend extends TypedEventEmitter<typeof UNDO_SEND_UPDATE_EVENT, { [UNDO_
             };
             const timer = setTimeout(() => settle(true), HOLD_MS);
             this.held.set(txnId, { event, settle });
+            // Else it's over the message and its "Undo".
+            if (snackbar.current) snackbar.dismiss(snackbar.current);
             room.updatePendingEvent(event, EventStatus.QUEUED);
             this.emit(UNDO_SEND_UPDATE_EVENT);
         });

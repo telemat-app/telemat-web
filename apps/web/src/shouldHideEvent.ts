@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
  */
 
 import { isBridgeChatUpdate, isCallStartedNotice } from "./telemat/bridgeNotices";
+import { delivery } from "./telemat/delivery";
 import DMRoomMap from "./utils/DMRoomMap";
 import { type MatrixEvent, EventType, RelationType, M_POLL_END } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
@@ -60,6 +61,9 @@ export default function shouldHideEvent(ev: MatrixEvent, ctx?: IRoomState): bool
     const isEnabled = ctx
         ? (name: keyof IRoomState) => ctx[name]
         : (name: SettingKey) => SettingsStore.getValue(name, ev.getRoomId());
+
+    // Telemat: that a message didn't reach the messenger shows on the message.
+    if (delivery.isHidden(ev)) return true;
 
     // Hide redacted events
     // Deleted events with a thread are always shown regardless of user preference

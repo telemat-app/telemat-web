@@ -22,6 +22,16 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2026-12-31",
+        items: [
+            "Someone you write with on several messengers is one row in your chats: tap it to choose the messenger. Those with the same phone number are joined on their own; for others, hold the chat and pick “Same person as…”.",
+            "Remind me, in a message's menu, brings it back later. The Unanswered filter shows who waits for your answer.",
+            "Translate, in a message's menu, and Catch me up, in a chat with many unread messages.",
+            "Undo, for 5 seconds after sending to another messenger. A message a messenger didn't take says so, with Try again.",
+            "Quick replies, in More options or by typing “/”. Quiet hours for each messenger, in Settings → Notifications.",
+        ],
+    },
+    {
         date: "2026-12-30",
         items: [
             "Scheduled messages, above your chats and in the menu under your picture, lists those of every chat: change, send or delete them there.",

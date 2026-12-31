@@ -17,6 +17,7 @@ import { type FetchRoomFn, ListNotificationState } from "./ListNotificationState
 import { NotificationStateEvents } from "./NotificationState";
 import { RoomNotificationState } from "./RoomNotificationState";
 import { SummarizedNotificationState } from "./SummarizedNotificationState";
+import { people } from "../../telemat/people";
 import { isRoomVisible } from "../room-list-v3/isRoomVisible";
 import { PosthogAnalytics } from "../../PosthogAnalytics";
 
@@ -155,7 +156,7 @@ export class RoomNotificationStateStore extends AsyncStoreWithClient<EmptyObject
                 // Telemat: nor the archived chats that notify, nor the spaces themselves, like the tabs' badges and
                 // Telemat for Android, so that the browser's tab and the app's icon say the same number.
                 const isCounted = !room.isSpaceRoom() && !room.tags[DefaultTagID.LowPriority];
-                if (isCounted) globalState.add(state);
+                if (isCounted) globalState.add(state, false, people.keyOf(room));
 
                 if (room.tags[DefaultTagID.Favourite] && !room.getType()) numFavourites++;
             }

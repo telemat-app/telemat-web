@@ -31,6 +31,8 @@ export const personChooser = new PersonChooser();
 export function showPersonChooser(at: Element | string, chats: Room[]): void {
     const element =
         typeof at === "string" ? document.querySelector(`[data-telemat-room="${CSS.escape(at)}"]`) : at;
-    const anchor = element?.getBoundingClientRect() ?? new DOMRect(0, window.innerHeight / 3, 0, 0);
+    const rect = element?.getBoundingClientRect() ?? new DOMRect(0, window.innerHeight / 3, 0, 0);
+    // Clear of the edge of a phone's screen, which a row reaches.
+    const anchor = new DOMRect(Math.max(rect.x, 8), rect.y, rect.width, rect.height);
     personChooser.ask({ chats, anchor });
 }

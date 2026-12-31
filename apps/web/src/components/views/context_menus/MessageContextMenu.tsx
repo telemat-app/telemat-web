@@ -42,6 +42,7 @@ import {
     ShareIcon,
     CopyIcon,
     TimeIcon,
+    TranslateIcon,
     TreeIcon,
 } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
@@ -79,6 +80,7 @@ import { CardContext } from "../right_panel/context";
 import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
 import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
+import { assistant } from "../../../telemat/assistant";
 import { isCircleVideo } from "../../../telemat/transcripts";
 import { isPhone } from "../../../telemat/phone";
 import { describeReminder, reminders } from "../../../telemat/reminders";
@@ -323,6 +325,13 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
     private onRemindClick = (): void => {
         showReminderPicker(this.props.mxEvent.getRoomId()!, this.props.mxEvent.getId()!);
+        this.closeMenu();
+    };
+
+    private onTranslateClick = (): void => {
+        const { mxEvent } = this.props;
+        if (assistant.translationOf(mxEvent)) assistant.hideTranslation(mxEvent);
+        else void assistant.translate(mxEvent);
         this.closeMenu();
     };
 
@@ -759,6 +768,18 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             );
         }
 
+        // Telemat: its translation, shown under it.
+        let translateButton: JSX.Element | undefined;
+        if (contentActionable && assistant.canTranslate(mxEvent)) {
+            translateButton = (
+                <IconizedContextMenuOption
+                    icon={<TranslateIcon />}
+                    label={assistant.translationOf(mxEvent) ? "Hide translation" : "Translate"}
+                    onClick={this.onTranslateClick}
+                />
+            );
+        }
+
         let viewInRoomButton: JSX.Element | undefined;
         if (isThreadRootEvent) {
             viewInRoomButton = (
@@ -801,6 +822,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {endPollButton}
                 {forwardButton}
                 {remindButton}
+                {translateButton}
                 {saveMessageButtons}
                 {permalinkButton}
                 {reportEventButton}

@@ -60,6 +60,20 @@ Please see LICENSE files in the repository root for full details.
             }
         }
 
+        /* With something under the text, the time is on the last line of that. */
+        [class*="_line_"]:has(.mx_TelematTranslation, .mx_TelematNotDelivered) {
+            .mx_MTextBody > .mx_EventTile_body::after {
+                content: none;
+            }
+
+            .mx_TelematNotDelivered::after {
+                content: "";
+                display: inline-block;
+                width: 50px;
+                height: 1px;
+            }
+        }
+
         /* "(edited)" follows the text, rather than taking a column beside it. */
         .mx_MTextBody > div[data-textual-body-annotation-wrapper] {
             display: block;

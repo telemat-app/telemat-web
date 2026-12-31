@@ -14,19 +14,24 @@ import { joinParts, undoSend } from "./undoSend";
 
 const text = (body: string): any => ({ type: "plain", text: body });
 
+let count = 0;
+
 describe("undoSend", () => {
     let client: MatrixClient;
     let sent: string[];
     const room = {
         roomId: "!a",
+        get client() {
+            return client;
+        },
         updatePendingEvent: (event: MatrixEvent, status: EventStatus) => event.setStatus(status),
     } as unknown as Room;
 
     const send = (id: string, type = "m.room.message", draft = true): MatrixEvent => {
         const event = new MatrixEvent({ type, content: { body: id } });
-        event.setTxnId(id);
         event.setStatus(EventStatus.SENDING);
-        if (draft) undoSend.prepare(room, id, "draft_!a", { parts: [text(id)] });
+        const [txnId] = draft ? undoSend.prepare(room, "draft_!a", { parts: [text(id)] }) : [];
+        event.setTxnId(txnId ?? id);
         void (client as any).encryptAndSendEvent(room, event);
         return event;
     };
@@ -39,6 +44,7 @@ describe("undoSend", () => {
         client = {
             encryptAndSendEvent: async (_room: Room, event: MatrixEvent) => sent.push(event.getContent().body),
             cancelPendingEvent: vi.fn(),
+            makeTxnId: () => `txn${++count}`,
         } as unknown as MatrixClient;
         undoSend.start(client);
     });

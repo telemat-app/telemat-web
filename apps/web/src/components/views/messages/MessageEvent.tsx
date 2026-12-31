@@ -46,6 +46,9 @@ import {
 } from "./MBodyFactory";
 import { TextualBodyFactory } from "./TextualBodyFactory";
 import { TelematNoticeBody, TelematTextBody } from "./TelematNoticeBody";
+import { TelematNotDelivered } from "./TelematNotDelivered";
+import { TelematTranslation } from "./TelematTranslation";
+import { TelematUndoSend } from "./TelematUndoSend";
 import { TelematAlbum } from "./TelematAlbum";
 import { getAlbum } from "../../../telemat/albums";
 
@@ -353,12 +356,30 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
             inhibitInteraction: this.props.inhibitInteraction,
             id: this.props.id,
         };
+        // An export and a reply's preview have only the message.
+        const addenda = !this.props.forExport && !this.props.overrideBodyTypes && !this.props.telematInAlbum && (
+            <>
+                <TelematTranslation mxEvent={this.props.mxEvent} />
+                <TelematNotDelivered mxEvent={this.props.mxEvent} />
+                <TelematUndoSend mxEvent={this.props.mxEvent} />
+            </>
+        );
         // An album shows it below all of its items.
         if (hasCaption && !this.props.telematInAlbum) {
-            return <CaptionBody {...bodyProps} WrappedBodyType={BodyType} />;
+            return (
+                <>
+                    <CaptionBody {...bodyProps} WrappedBodyType={BodyType} />
+                    {addenda}
+                </>
+            );
         }
 
-        return BodyType ? <BodyType {...bodyProps} /> : null;
+        return BodyType ? (
+            <>
+                <BodyType {...bodyProps} />
+                {addenda}
+            </>
+        ) : null;
     }
 }
 

@@ -272,7 +272,7 @@ Please see LICENSE files in the repository root for full details.
     align-items: flex-start;
     justify-content: space-between;
 
-    > div {
+    > div:first-child {
         flex: 1;
     }
 
@@ -2284,15 +2284,22 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
-/* A message that hasn't left yet, which can still be taken back. */
+/* A message that hasn't left yet, which can still be taken back: on the free side of its bubble. */
 .mx_TelematUndoSend {
-    padding: 4px 8px;
+    position: absolute;
+    inset-inline-end: 0;
+    bottom: 0;
+    padding: var(--cpd-space-2x) var(--cpd-space-3x);
     border: none;
     border-radius: 6px;
     background: none;
     color: var(--cpd-color-text-action-accent);
     font: var(--cpd-font-body-sm-semibold);
     cursor: pointer;
+}
+
+[class*="_layoutBubble_"] .mx_TelematUndoSend {
+    inset-inline-end: 100%;
 }
 
 .mx_TelematQuickReplies {
@@ -2349,6 +2356,7 @@ Please see LICENSE files in the repository root for full details.
 }
 
 .mx_TelematQuietHours {
+    width: 100%;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -2360,8 +2368,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_TelematQuietHours_tab {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--cpd-space-4x);
+        gap: var(--cpd-space-2x);
         width: 100%;
         padding: var(--cpd-space-3x) var(--cpd-space-1x);
         border: 0;
@@ -2373,9 +2380,20 @@ Please see LICENSE files in the repository root for full details.
     }
 
     .mx_TelematQuietHours_value {
+        flex: 1;
         color: var(--cpd-color-text-secondary);
         font: var(--cpd-font-body-md-regular);
         text-align: end;
+    }
+
+    .mx_TelematQuietHours_tab svg {
+        flex: none;
+        color: var(--cpd-color-icon-secondary);
+        transition: transform 0.1s linear;
+    }
+
+    .mx_TelematQuietHours_tab[aria-expanded="true"] svg {
+        transform: rotate(180deg);
     }
 
     .mx_TelematQuietHours_editor {
@@ -2394,5 +2412,93 @@ Please see LICENSE files in the repository root for full details.
             max-width: 160px;
             margin: 0;
         }
+    }
+}
+
+/* A message's translation, under it, told apart from what was written by a line at its side. */
+.mx_TelematTranslation {
+    max-width: 640px;
+    margin-top: var(--cpd-space-1x);
+    padding-inline-start: var(--cpd-space-2x);
+    border-inline-start: 2px solid var(--cpd-color-border-accent-subtle);
+
+    .mx_TelematTranslation_text {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* What's under a message is under it also where the bubble lays its contents out in a row. */
+.mx_EventTile_line:has(.mx_TelematTranslation, .mx_TelematNotDelivered) {
+    flex-direction: column;
+}
+
+/* Next to the arrow up to the first unread message. */
+.mx_TelematCatchUpButton {
+    position: absolute;
+    top: 0;
+    right: 46px;
+    height: 38px;
+    padding: 0 var(--cpd-space-4x);
+    border: 1.3px solid var(--cpd-color-icon-tertiary);
+    border-radius: 19px;
+    box-sizing: border-box;
+    background: var(--cpd-color-bg-canvas-default);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-sm-semibold);
+    line-height: 35px;
+    white-space: nowrap;
+}
+
+.mx_TelematCatchUp {
+    width: 480px;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    .mx_TelematCatchUp_loading {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        color: var(--cpd-color-text-secondary);
+
+        .mx_Spinner {
+            flex: none;
+            width: auto;
+        }
+    }
+
+    .mx_TelematCatchUp_about,
+    .mx_TelematCatchUp_note {
+        margin: 0 0 var(--cpd-space-3x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+    }
+
+    .mx_TelematCatchUp_text {
+        margin-bottom: var(--cpd-space-4x);
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* A message that didn't reach the messenger. */
+.mx_TelematNotDelivered {
+    margin-top: var(--cpd-space-1x);
+    color: var(--cpd-color-text-critical-primary);
+    font: var(--cpd-font-body-sm-regular);
+
+    svg {
+        margin-inline-end: var(--cpd-space-1x);
+        vertical-align: text-bottom;
+    }
+
+    button {
+        padding: 0 var(--cpd-space-1x);
+        border: none;
+        background: none;
+        color: inherit;
+        font: var(--cpd-font-body-sm-semibold);
+        text-decoration: underline;
+        cursor: pointer;
     }
 }

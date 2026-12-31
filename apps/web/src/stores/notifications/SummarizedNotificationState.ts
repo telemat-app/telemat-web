@@ -17,6 +17,8 @@ import { NotificationState } from "./NotificationState";
  */
 export class SummarizedNotificationState extends NotificationState {
     private totalStatesWithUnread = 0;
+    /** Telemat: whose chats with unread messages were counted. */
+    private readonly unreadPeople = new Set<string>();
 
     public constructor() {
         super();
@@ -44,8 +46,9 @@ export class SummarizedNotificationState extends NotificationState {
      * @param other The other notification state to append.
      * @param includeSymbol If true, the notification state's symbol will be taken if one
      * is present.
+     * @param personKey Telemat: who the chat is with, whose chats count as one.
      */
-    public add(other: NotificationState, includeSymbol = false): void {
+    public add(other: NotificationState, includeSymbol = false, personKey?: string): void {
         if (other.symbol && includeSymbol) {
             this._symbol = other.symbol;
         }
@@ -55,7 +58,8 @@ export class SummarizedNotificationState extends NotificationState {
         if (other.level > this.level) {
             this._level = other.level;
         }
-        if (other.hasUnreadCount) {
+        if (other.hasUnreadCount && !(personKey && this.unreadPeople.has(personKey))) {
+            if (personKey) this.unreadPeople.add(personKey);
             this.totalStatesWithUnread++;
         }
     }

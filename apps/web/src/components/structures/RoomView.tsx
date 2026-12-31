@@ -101,6 +101,8 @@ import ErrorDialog from "../views/dialogs/ErrorDialog";
 import UploadBar from "./UploadBar";
 import MessageComposer from "../views/rooms/MessageComposer";
 import JumpToBottomButton from "../views/rooms/JumpToBottomButton";
+import { isWorthCatchingUp } from "../../telemat/catchUp";
+import { showCatchUp } from "../views/dialogs/TelematCatchUpDialog";
 import TopUnreadMessagesBar from "../views/rooms/TopUnreadMessagesBar";
 import { fetchInitialEvent } from "../../utils/EventUtils";
 import { type ComposerInsertPayload, ComposerType } from "../../dispatcher/payloads/ComposerInsertPayload";
@@ -2024,6 +2026,12 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         this.activeTimelinePanel?.jumpToReadMarker();
     };
 
+    private onCatchUpClick = (): void => {
+        const { room } = this.state;
+        if (!room || !this.messagePanel) return;
+        void showCatchUp(room, this.messagePanel.state.readMarkerEventId, this.jumpToReadMarker);
+    };
+
     // update the read marker to match the read-receipt
     private forgetReadMarker = (ev: ButtonEvent): void => {
         ev.stopPropagation();
@@ -2654,7 +2662,15 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
         // Do not show TopUnreadMessagesBar if we have search results showing, it makes no sense
         if (this.state.showTopUnreadMessagesBar && !this.state.search) {
             topUnreadMessagesBar = (
-                <TopUnreadMessagesBar onScrollUpClick={this.jumpToReadMarker} onCloseClick={this.forgetReadMarker} />
+                <TopUnreadMessagesBar
+                    onScrollUpClick={this.jumpToReadMarker}
+                    onCloseClick={this.forgetReadMarker}
+                    onCatchUpClick={
+                        isWorthCatchingUp(this.state.room, this.messagePanel?.state.readMarkerEventId ?? null)
+                            ? this.onCatchUpClick
+                            : undefined
+                    }
+                />
             );
         }
         let jumpToBottom;

@@ -210,11 +210,13 @@ export function RoomListHeaderView({ vm }: Readonly<RoomListHeaderViewProps>): J
                             tooltip={_t("room_list|primary_filters")}
                         >
                             <FilterIcon
-                                color={
-                                    telematFilters === "filtering"
-                                        ? "var(--cpd-color-icon-on-solid-primary)"
-                                        : "var(--cpd-color-icon-secondary)"
-                                }
+                                // Not the colour, which the button sets on everything in it.
+                                style={{
+                                    fill:
+                                        telematFilters === "filtering"
+                                            ? "var(--cpd-color-icon-on-solid-primary)"
+                                            : "var(--cpd-color-icon-secondary)",
+                                }}
                                 aria-hidden
                             />
                         </IconButton>

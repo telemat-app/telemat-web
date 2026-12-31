@@ -6,7 +6,13 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { autoTranscriptText, bridgedCallPreview, bridgedMediaFailurePreview } from "../../../telemat/bridgeNotices";
+import {
+    autoTranscriptText,
+    bridgedCallPreview,
+    bridgedMediaFailurePreview,
+    parseUndelivered,
+} from "../../../telemat/bridgeNotices";
+import { delivery } from "../../../telemat/delivery";
 import { type IContent, type MatrixEvent, MsgType, RelationType } from "matrix-js-sdk/src/matrix";
 
 import { type Preview } from "./Preview";
@@ -83,10 +89,13 @@ export class MessageEventPreview implements Preview {
             body =
                 bridgedCallPreview(eventContent) ??
                 bridgedMediaFailurePreview(eventContent) ??
+                (parseUndelivered(eventContent) ? "⚠️ Not delivered" : undefined) ??
                 (transcript !== undefined ? `🎤 ${transcript}` : body);
         }
 
         body = mediaPreview(msgtype, eventContent) ?? body;
+
+        if (delivery.failureOf(event)) body = `⚠️ Not delivered: ${body}`;
 
         body = sanitizeForTranslation(body);
 

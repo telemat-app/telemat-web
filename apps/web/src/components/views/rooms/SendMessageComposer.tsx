@@ -577,15 +577,14 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
                 this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id : null;
 
             // Telemat: it waits a few seconds, and an "Undo" brings it back here.
-            const txnId = this.props.mxClient.makeTxnId();
-            undoSend.prepare(this.props.room, txnId, this.editorStateKey, {
+            const heldAs = undoSend.prepare(this.props.room, this.editorStateKey, {
                 parts,
                 replyEventId: replyToEvent?.getId(),
             });
             const prom = doMaybeLocalRoomAction(
                 roomId,
                 (actualRoomId: string) =>
-                    this.props.mxClient.sendMessage(actualRoomId, threadId ?? null, content!, txnId),
+                    this.props.mxClient.sendMessage(actualRoomId, threadId ?? null, content!, ...heldAs),
                 this.props.mxClient,
             );
             if (replyToEvent) {

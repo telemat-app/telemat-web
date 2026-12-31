@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { people, PEOPLE_UPDATE_EVENT } from "../../telemat/people";
 import { throttle } from "lodash";
 import { type Room } from "matrix-js-sdk/src/matrix";
 
@@ -21,6 +22,7 @@ export class SpaceNotificationState extends NotificationState {
 
     public constructor() {
         super();
+        people.on(PEOPLE_UPDATE_EVENT, this.onRoomNotificationStateUpdate);
     }
 
     public get symbol(): string | null {
@@ -52,6 +54,7 @@ export class SpaceNotificationState extends NotificationState {
 
     public destroy(): void {
         super.destroy();
+        people.off(PEOPLE_UPDATE_EVENT, this.onRoomNotificationStateUpdate);
         this.calculateTotalState.cancel();
         for (const state of Object.values(this.states)) {
             state.off(NotificationStateEvents.Update, this.onRoomNotificationStateUpdate);
@@ -67,19 +70,22 @@ export class SpaceNotificationState extends NotificationState {
         (): void => {
             const snapshot = this.snapshot();
 
-            this._count = 0;
             this._level = NotificationLevel.None;
+            const unread = new Set<string>();
             for (const state of Object.values(this.states)) {
                 // We ignore unreads in LowPriority rooms, see https://github.com/vector-im/element-web/issues/16836
                 if (state.isLowPriorityActivity) continue;
 
                 // Telemat: the chats with unread messages are counted, not the messages, like in Telemat for Android,
-                // and a chat that doesn't notify, e.g. a muted one, puts no dot on its tab.
+                // and a chat that doesn't notify, e.g. a muted one, puts no dot on its tab. A person with several chats
+                // is one row, and counts once.
                 if (state.level <= NotificationLevel.Activity) continue;
 
-                this._count += 1;
+                unread.add(people.keyOf(state.room));
                 this._level = Math.max(this.level, state.level);
             }
+
+            this._count = unread.size;
 
             // finally, publish an update if needed
             this.emitIfUpdated(snapshot);

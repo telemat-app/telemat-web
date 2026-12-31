@@ -164,6 +164,15 @@ export function bridgedMediaFailure(content: Content): BridgedMediaFailure | und
     return parseBridgedMediaFailure(body);
 }
 
+const UNDELIVERED = /^\u26a0\ufe0f? Your message (was not|may not have been) bridged: ([\s\S]+)$/;
+
+/** The bridge's notice that a message of the user's didn't, or perhaps didn't, reach the messenger, and why. */
+export function parseUndelivered(content: Content): { isCertain: boolean; reason: string } | undefined {
+    const { msgtype, body } = content;
+    const match = msgtype === "m.notice" && typeof body === "string" ? UNDELIVERED.exec(body) : null;
+    return match ? { isCertain: match[1] === "was not", reason: match[2].trim() } : undefined;
+}
+
 /** A short line for the room list, e.g. "Image · not bridged · See you there!". */
 export function bridgedMediaFailurePreview(content: Content): string | undefined {
     const failure = bridgedMediaFailure(content);

@@ -15,6 +15,8 @@ import AccessibleButton, { type ButtonEvent } from "../elements/AccessibleButton
 interface IProps {
     onScrollUpClick: (e: ButtonEvent) => void;
     onCloseClick: (e: ButtonEvent) => void;
+    /** Telemat: sums up what's unread; given only when that's a lot. */
+    onCatchUpClick?: () => void;
 }
 
 export default class TopUnreadMessagesBar extends React.PureComponent<IProps> {
@@ -35,6 +37,11 @@ export default class TopUnreadMessagesBar extends React.PureComponent<IProps> {
                 >
                     <CloseIcon />
                 </AccessibleButton>
+                {this.props.onCatchUpClick && (
+                    <AccessibleButton className="mx_TelematCatchUpButton" onClick={this.props.onCatchUpClick}>
+                        Catch me up
+                    </AccessibleButton>
+                )}
             </div>
         );
     }

@@ -11,6 +11,7 @@ import { Tooltip } from "@vector-im/compound-web";
 import { CheckCircleIcon, CircleIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
+import { delivery, DELIVERY_UPDATE_EVENT } from "../../../../telemat/delivery";
 import { undoSend, UNDO_SEND_UPDATE_EVENT } from "../../../../telemat/undoSend";
 import { _t } from "../../../../languageHandler";
 import { StaticNotificationState } from "../../../../stores/notifications/StaticNotificationState";
@@ -88,16 +89,9 @@ interface SentReceiptProps {
 
 function SentReceipt({ mxEvent, messageState }: Readonly<SentReceiptProps>): JSX.Element {
     const isHeld = useEventEmitterState(undoSend, UNDO_SEND_UPDATE_EVENT, () => undoSend.isHeld(mxEvent));
-    if (isHeld) {
-        // Telemat: it hasn't left yet.
-        return (
-            <div className="mx_ReadReceiptGroup">
-                <button type="button" className="mx_TelematUndoSend" onClick={() => undoSend.undo(mxEvent)}>
-                    Undo
-                </button>
-            </div>
-        );
-    }
+    const isUndelivered = useEventEmitterState(delivery, DELIVERY_UPDATE_EVENT, () => !!delivery.failureOf(mxEvent));
+    // Telemat: the message itself says that it hasn't left yet, or isn't there.
+    if (isHeld || isUndelivered) return <></>;
 
     const isSent = !messageState || messageState === "sent";
     const isFailed = messageState === "not_sent";

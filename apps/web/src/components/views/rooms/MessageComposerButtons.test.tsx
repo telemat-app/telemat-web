@@ -100,7 +100,7 @@ describe("MessageComposerButtons", () => {
                 "Emoji",
                 "Attachment",
                 "More options",
-                ["Sticker", "Voice Message", "Poll", "Location"],
+                ["Sticker", "Voice Message", "Poll", "Location", "Quick replies"],
             ]);
         });
     });
@@ -136,7 +136,7 @@ describe("MessageComposerButtons", () => {
             "Emoji",
             "Voice Message",
             "More options",
-            ["Attachment", "Sticker", "Poll", "Location"],
+            ["Attachment", "Sticker", "Poll", "Location", "Quick replies"],
         ]);
     });
 
@@ -157,7 +157,7 @@ describe("MessageComposerButtons", () => {
                 "Emoji",
                 "Voice Message",
                 "More options",
-                ["Attachment", "Sticker", "Poll", "Location"],
+                ["Attachment", "Sticker", "Poll", "Location", "Quick replies"],
             ]);
         });
 
@@ -182,6 +182,7 @@ describe("MessageComposerButtons", () => {
                     "Sticker",
                     // "Poll", // should be hidden
                     "Location",
+                    "Quick replies",
                 ],
             ]);
         });
