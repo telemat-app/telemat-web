@@ -28,6 +28,7 @@ import { checkInputableElement, RovingTabIndexProvider } from "../../accessibili
 import { KeyBindingAction } from "../../accessibility/KeyboardShortcuts";
 import { getKeyBindingsManager } from "../../KeyBindingsManager";
 import Modal, { ModalManagerEvent } from "../../Modal";
+import { onPhoneBack } from "../../telemat/phoneBack";
 
 // Shamelessly ripped off Modal.js.  There's probably a better way
 // of doing reusable widgets like dialog boxes & menus where we go and
@@ -118,6 +119,7 @@ interface IState {
 // this will allow the ContextMenu to manage its own focus using arrow keys as per the ARIA guidelines.
 export default class ContextMenu extends React.PureComponent<React.PropsWithChildren<IProps>, IState> {
     private readonly initialFocus: HTMLElement;
+    private removePhoneBack?: () => void;
 
     public static defaultProps = {
         hasBackground: true,
@@ -135,10 +137,12 @@ export default class ContextMenu extends React.PureComponent<React.PropsWithChil
 
     public componentDidMount(): void {
         Modal.on(ModalManagerEvent.Opened, this.onModalOpen);
+        this.removePhoneBack = onPhoneBack(() => this.props.onFinished?.());
     }
 
     public componentWillUnmount(): void {
         Modal.off(ModalManagerEvent.Opened, this.onModalOpen);
+        this.removePhoneBack?.();
         // return focus to the thing which had it before us
         this.initialFocus.focus();
     }

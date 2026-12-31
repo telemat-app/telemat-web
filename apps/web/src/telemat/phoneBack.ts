@@ -59,7 +59,32 @@ export function usePhoneBack(active: boolean, onBack: () => void): void {
     useEffect(() => (active ? onPhoneBack(() => latest.current()) : undefined), [active]);
 }
 
-/** Has the phone's back button close dialogs and the panel over the chat, as in an app; returns the undo. */
+// The menus and sheets of Compound, which are put right into the body and close with Escape.
+const MENU = '[data-state="open"]:is([role="menu"], [role="dialog"])';
+
+function watchMenus(): () => void {
+    let remove: (() => void) | undefined;
+    const observer = new MutationObserver(() => {
+        const open = [...document.body.children].some(
+            (child) => child.id !== "matrixchat" && (child.matches(MENU) || child.querySelector(MENU)),
+        );
+        if (open && !remove) {
+            remove = onPhoneBack(() =>
+                document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })),
+            );
+        } else if (!open) {
+            remove?.();
+            remove = undefined;
+        }
+    });
+    observer.observe(document.body, { childList: true });
+    return () => {
+        observer.disconnect();
+        remove?.();
+    };
+}
+
+/** Has the phone's back button close dialogs, menus and the panel over the chat, as in an app; returns the undo. */
 export function closeWithPhoneBack(): () => void {
     const dialogs: (() => void)[] = [];
     const onOpened = (): void => {
@@ -89,7 +114,9 @@ export function closeWithPhoneBack(): () => void {
     Modal.on(ModalManagerEvent.Closed, onClosed);
     panel.on(UPDATE_EVENT, onPanel);
     onPanel();
+    const removeMenus = watchMenus();
     return () => {
+        removeMenus();
         Modal.off(ModalManagerEvent.Opened, onOpened);
         Modal.off(ModalManagerEvent.Closed, onClosed);
         panel.off(UPDATE_EVENT, onPanel);
