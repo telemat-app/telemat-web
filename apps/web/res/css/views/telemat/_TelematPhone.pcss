@@ -60,6 +60,15 @@ Please see LICENSE files in the repository root for full details.
             }
         }
 
+        /* "(edited)" follows the text, rather than taking a column beside it. */
+        .mx_MTextBody > div[data-textual-body-annotation-wrapper] {
+            display: block;
+
+            > .mx_EventTile_body {
+                display: inline;
+            }
+        }
+
         /* Paragraphs, lists etc. have no last line to put it on. */
         [class*="_line_"]:has(.mx_MTextBody > .mx_EventTile_body :is(p, pre, ul, ol, blockquote, table, details)) {
             padding-inline-end: 60px;

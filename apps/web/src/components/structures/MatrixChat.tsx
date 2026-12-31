@@ -165,6 +165,7 @@ import { type URLParams } from "../../vector/url_utils.ts";
 import { type QrLoginCredentials } from "../views/auth/LoginWithQR.tsx";
 import { configureFromCompletedOAuthLogin } from "../../Lifecycle";
 import { LegacyCryptoUnsupportedViewModel } from "../../viewmodels/crypto/legacyCryptoUnsupportedViewModel.ts";
+import { isPhone } from "../../telemat/phone";
 
 const AUTH_SCREENS = ["register", "mobile_register", "login", "forgot_password", "start_sso", "start_cas", "welcome"];
 
@@ -1055,6 +1056,9 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 };
                 if (push ?? false) {
                     RightPanelStore.instance.pushCard(threadViewCard);
+                } else if (isPhone()) {
+                    // Full screen there, so going back leads to the chat it was opened from, not to the list of threads.
+                    RightPanelStore.instance.setCards([threadViewCard]);
                 } else {
                     RightPanelStore.instance.setCards([{ phase: RightPanelPhases.ThreadPanel }, threadViewCard]);
                 }
