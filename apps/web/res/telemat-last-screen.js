@@ -100,10 +100,15 @@ Please see LICENSE files in the repository root for full details.
         const screen = document.createElement("div");
         screen.className = "mx_TelematLastScreen";
         screen.setAttribute("aria-hidden", "true");
-        screen.inert = true;
         screen.style.cssText = "position:fixed;inset:0;z-index:3000;overflow:hidden;visibility:hidden";
         screen.style.backgroundColor = saved.background;
-        screen.innerHTML = saved.html;
+        // Only what's in it is inert: the picture itself takes the taps, or they'd reach what's hidden under it, e.g.
+        // the "Sign out" of the app's starting screen.
+        const picture = document.createElement("div");
+        picture.inert = true;
+        picture.style.cssText = "position:absolute;inset:0";
+        picture.innerHTML = saved.html;
+        screen.append(picture);
         const spinner = document.createElement("div");
         spinner.className = "mx_TelematPull mx_TelematPull_refreshing";
         spinner.style.top = "72px";

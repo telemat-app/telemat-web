@@ -158,7 +158,9 @@ async function start(): Promise<void> {
             const isAndroid = /Android/.test(navigator.userAgent);
             // Telemat: only Android has an app to suggest; iPhones use the web app, laid out like a phone's
             // messenger. "Use the web version anyway" is remembered on the device, not just for the tab.
-            if (isAndroid && !isIos) {
+            // The installed web app is a choice already made.
+            const isInstalled = !!window.matchMedia?.("(display-mode: standalone)").matches;
+            if (isAndroid && !isIos && !isInstalled) {
                 if (
                     sessionStorage.getItem("skip_mobile_redirect") !== "true" &&
                     localStorage.getItem("skip_mobile_redirect") !== "true"

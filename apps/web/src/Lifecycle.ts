@@ -1013,8 +1013,11 @@ let _isLoggingOut = false;
 
 /**
  * Logs the current session out and transitions to the logged-out state
+ *
+ * @param alone Telemat: whether the other tabs stay signed in. Each is a device of its own, so when the server signs
+ * this one out, that says nothing about them.
  */
-export async function logout(): Promise<void> {
+export async function logout({ alone = false }: { alone?: boolean } = {}): Promise<void> {
     const client = MatrixClientPeg.get();
     if (!client) return;
 
@@ -1030,7 +1033,8 @@ export async function logout(): Promise<void> {
 
     _isLoggingOut = true;
     // Telemat: the account's devices in the other tabs sign out too.
-    announceLogout(client.getSafeUserId());
+    logger.info(`Telemat: signing out${alone ? ", only here" : ""}`);
+    if (!alone) announceLogout(client.getSafeUserId());
     void PlatformPeg.get()?.destroyPickleKey(client.getSafeUserId(), client.getDeviceId() ?? "");
 
     if (tabNamespace()) {
@@ -1042,7 +1046,11 @@ export async function logout(): Promise<void> {
     try {
         await client.logout(true);
     } catch (err) {
-        logger.warn("Failed to call logout API: token will not be invalidated", err);
+        // Telemat: e.g. stopping a client that was still starting failed; the server is told nonetheless.
+        logger.warn("Failed to call logout API, trying once more", err);
+        await client.logout().catch((e) => {
+            logger.warn("Failed to call logout API: token will not be invalidated", e);
+        });
     }
     await onLoggedOut();
 }
@@ -1234,7 +1242,11 @@ export async function clearStorage(opts?: { deleteEverything?: boolean }): Promi
         const pendingInvites = ThreepidInviteStore.instance.getWireInvites();
         const registrationTime = window.localStorage.getItem("mx_registration_time");
 
+        // Telemat: the choice of the web app over the Android one is the device's, not the account's.
+        const skipMobileGuide = window.localStorage.getItem("skip_mobile_redirect");
+
         window.localStorage.clear();
+        if (skipMobileGuide) window.localStorage.setItem("skip_mobile_redirect", skipMobileGuide);
 
         try {
             await StorageAccess.idbClear("account");

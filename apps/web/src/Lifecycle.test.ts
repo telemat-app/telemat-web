@@ -950,6 +950,20 @@ describe("Lifecycle", () => {
 
             expect(mockClient.logout).toHaveBeenCalledWith(true);
         });
+
+        it("should tell the server even when stopping the client fails", async () => {
+            mockClient.logout.mockRejectedValueOnce(new Error("still starting"));
+            await logout();
+
+            expect(mockClient.logout).toHaveBeenCalledTimes(2);
+        });
+
+        it("should keep the choice of the web app over the Android one", async () => {
+            localStorage.setItem("skip_mobile_redirect", "true");
+            await logout();
+
+            expect(localStorage.getItem("skip_mobile_redirect")).toBe("true");
+        });
     });
 
     describe("overwritelogin", () => {

@@ -590,7 +590,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         }
         serveTabs(
             () => MatrixClientPeg.get(),
-            () => void Lifecycle.logout(),
+            () => void Lifecycle.logout({ alone: true }),
         );
         document.addEventListener("visibilitychange", this.resumeIfPaused);
         window.addEventListener("focus", this.resumeIfPaused);
@@ -813,7 +813,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             case "logout":
                 this.stores.legacyCallHandler.hangupAllCalls();
                 void Promise.all([...CallStore.instance.connectedCalls].map((call) => call.disconnect())).finally(() =>
-                    Lifecycle.logout(),
+                    Lifecycle.logout({ alone: payload.byServer }),
                 );
                 break;
             case "require_registration":
@@ -1829,6 +1829,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
             dis.dispatch(
                 {
                     action: "logout",
+                    byServer: true,
                 },
                 true,
             );
@@ -2203,11 +2204,21 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     private onLogoutClick(this: void, event: ButtonEvent): void {
-        dis.dispatch({
-            action: "logout",
-        });
         event.stopPropagation();
         event.preventDefault();
+        // Telemat: it deletes what's kept on this device, so never with one tap.
+        const { finished } = Modal.createDialog(QuestionDialog, {
+            title: "Sign out?",
+            description:
+                "Telemat is still starting. If it doesn't get any further, loading the page again may help. After " +
+                "signing out you need to sign in again, and to have your recovery key or another device for your " +
+                "encrypted messages.",
+            button: _t("action|logout"),
+            danger: true,
+        });
+        void finished.then(([confirmed]) => {
+            if (confirmed) dis.dispatch({ action: "logout" });
+        });
     }
 
     private handleResize = (): void => {

@@ -3,7 +3,7 @@
 exports[`<LoginSplashView /> > Renders a spinner 1`] = `
 <DocumentFragment>
   <div
-    class="mx_MatrixChat_splash"
+    class="mx_MatrixChat_splash mx_LoginSplashView"
   >
     <div
       class="mx_Spinner"
@@ -27,17 +27,6 @@ exports[`<LoginSplashView /> > Renders a spinner 1`] = `
         />
       </svg>
     </div>
-    <div
-      class="mx_LoginSplashView_splashButtons"
-    >
-      <div
-        class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_link_inline"
-        role="button"
-        tabindex="0"
-      >
-        Logout
-      </div>
-    </div>
   </div>
 </DocumentFragment>
 `;
@@ -45,7 +34,7 @@ exports[`<LoginSplashView /> > Renders a spinner 1`] = `
 exports[`<LoginSplashView /> > Renders an error message 1`] = `
 <DocumentFragment>
   <div
-    class="mx_MatrixChat_splash"
+    class="mx_MatrixChat_splash mx_LoginSplashView"
   >
     <div
       class="mx_LoginSplashView_syncError"

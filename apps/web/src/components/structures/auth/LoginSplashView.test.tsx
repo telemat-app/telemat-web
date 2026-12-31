@@ -9,10 +9,10 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect } from "vitest";
-import { render, type RenderResult } from "test-utils-rtl";
+import { act, render, type RenderResult } from "test-utils-rtl";
 import React, { type ComponentProps } from "react";
 
-import { LoginSplashView } from "./LoginSplashView";
+import { LoginSplashView, OFFER_LOGOUT_AFTER_MS } from "./LoginSplashView";
 
 describe("<LoginSplashView />", () => {
     function getComponent(props: Partial<ComponentProps<typeof LoginSplashView>> = {}): RenderResult {
@@ -34,9 +34,18 @@ describe("<LoginSplashView />", () => {
         expect(rendered.asFragment()).toMatchSnapshot();
     });
 
+    it("offers to sign out only when the start takes long", () => {
+        vi.useFakeTimers();
+        const rendered = getComponent();
+        expect(rendered.queryByRole("button", { name: "Logout" })).toBeNull();
+        act(() => vi.advanceTimersByTime(OFFER_LOGOUT_AFTER_MS));
+        expect(rendered.getByRole("button", { name: "Logout" })).toBeInTheDocument();
+        vi.useRealTimers();
+    });
+
     it("Calls onLogoutClick", () => {
         const onLogoutClick = vi.fn();
-        const rendered = getComponent({ onLogoutClick });
+        const rendered = getComponent({ onLogoutClick, syncError: new Error("boohoo") });
         expect(onLogoutClick).not.toHaveBeenCalled();
         rendered.getByRole("button", { name: "Logout" }).click();
         expect(onLogoutClick).toHaveBeenCalled();
