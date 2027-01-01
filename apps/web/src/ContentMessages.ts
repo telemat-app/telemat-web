@@ -404,6 +404,8 @@ export interface AttachmentHooks {
     onFailed(reason: string | null): void;
     /** Last changes to the message, right before it's sent. */
     finish(content: MediaEventContent): void;
+    /** Takes the message, instead of it being sent. */
+    take?(content: MediaEventContent): void;
 }
 
 export default class ContentMessages {
@@ -706,6 +708,11 @@ export default class ContentMessages {
             const threadId = relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id : null;
 
             hooks?.finish(content);
+            if (hooks?.take) {
+                hooks.take(content);
+                dis.dispatch<UploadFinishedPayload>({ action: Action.UploadFinished, upload });
+                return;
+            }
             const response = await matrixClient.sendMessage(roomId, threadId ?? null, content as MediaEventContent);
 
             if (SettingsStore.getValue("Performance.addSendMessageTimingMetadata")) {

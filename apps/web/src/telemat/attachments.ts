@@ -20,6 +20,7 @@ import Modal from "../Modal";
 import { doMaybeLocalRoomAction } from "../utils/local-room";
 import { attachMentions } from "../utils/messages";
 import { addReplyToMessageContent } from "../utils/Reply";
+import { deleteMedia, mediaUris, scheduledMessages } from "./scheduled";
 
 /** A file attached to a message that's being written. */
 export interface Attachment {
@@ -102,14 +103,17 @@ interface AttachedMessage {
     replyToEvent?: MatrixEvent;
     /** What was written along with the files. */
     text?: RoomMessageEventContent;
+    /** When the homeserver is to send it, in ms since the epoch, rather than now. */
+    sendAt?: number;
 }
 
 /**
  * Sends a composer's files as ordinary messages right after each other, which Telemat shows as one album and other apps
  * as a series of photos. The last one has the text, as its caption, and is the reply. They're all uploaded before the
- * first is sent, so they arrive together. The files that couldn't be uploaded are attached again.
+ * first is sent, so they arrive together. The files that couldn't be uploaded are attached again; those that couldn't be
+ * scheduled too, all of them.
  *
- * @returns whether anything was sent, so also the text.
+ * @returns whether anything was sent or scheduled, so also the text.
  */
 export async function sendAttached({
     client,
@@ -117,11 +121,13 @@ export async function sendAttached({
     relation,
     replyToEvent,
     text,
+    sendAt,
 }: AttachedMessage): Promise<boolean> {
     const key = attachmentsKey(roomId, relation);
     const files = composerAttachments.take(key);
     const uploaded = files.map(() => false);
     const failures: string[] = [];
+    const contents: RoomMessageEventContent[] = [];
 
     await doMaybeLocalRoomAction(
         roomId,
@@ -157,10 +163,21 @@ export async function sendAttached({
                             }
                             if (text?.body.trim()) addCaption(content, text);
                         },
+                        take: sendAt === undefined ? undefined : (content) => contents.push(content),
                     },
                 );
             }
             await previous;
+            if (sendAt === undefined || !contents.length) return;
+            const threadId = relation?.rel_type === THREAD_RELATION_TYPE.name ? relation.event_id! : null;
+            try {
+                await scheduledMessages.schedule(client, actualRoomId, threadId, contents, sendAt);
+            } catch (e) {
+                logger.error("Couldn't schedule the attached files", e);
+                void deleteMedia(client, contents.flatMap(mediaUris));
+                uploaded.fill(false);
+                failures.push(...files.map(() => "The server didn't schedule the message."));
+            }
         },
         client,
     ).catch((e) => {
@@ -172,8 +189,8 @@ export async function sendAttached({
     if (unsent.length) composerAttachments.add(key, unsent);
     if (failures.length) {
         Modal.createDialog(ErrorDialog, {
-            title: failures.length === 1 ? "A file wasn't sent" : `${failures.length} files weren't sent`,
-            description: `${[...new Set(failures)].join(" ")} You'll find what wasn't sent in the message box.`,
+            title: `${failures.length === 1 ? "A file wasn't" : `${failures.length} files weren't`} ${sendAt === undefined ? "sent" : "scheduled"}`,
+            description: `${[...new Set(failures)].join(" ")} You'll find what's left in the message box.`,
         });
     }
     return unsent.length < files.length;

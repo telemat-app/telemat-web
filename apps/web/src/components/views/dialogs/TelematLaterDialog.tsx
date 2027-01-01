@@ -26,6 +26,7 @@ import {
 import { snackbar } from "../../../telemat/snackbar";
 import RoomAvatar from "../avatars/RoomAvatar";
 import { ScheduledActions, ScheduledEditor } from "../rooms/TelematScheduledBar";
+import { ScheduledFiles } from "../rooms/TelematScheduledFiles";
 import BaseDialog from "./BaseDialog";
 import { showReminderPicker } from "./TelematReminderDialog";
 
@@ -61,8 +62,8 @@ export default function TelematLaterDialog({ onFinished }: Props): JSX.Element {
             <div className="mx_Dialog_content mx_TelematScheduled">
                 {messages.length === 0 && all.length === 0 && (
                     <div className="mx_TelematScheduledDialog_empty">
-                        No reminders and no scheduled messages. “Remind me” in a message's menu brings it back later; the
-                        clock by Send sends what you wrote later.
+                        No reminders and no scheduled messages. “Remind me” in a message's menu brings it back later;
+                        the clock by Send sends what you wrote later.
                     </div>
                 )}
                 {groups.map(({ title, reminders }) => (
@@ -164,6 +165,9 @@ function ScheduledItem({ message, onOpenChat }: { message: ScheduledMessage; onO
                 <span className="mx_TelematScheduledDialog_text">
                     <span className="mx_TelematScheduledDialog_chat">{room?.name ?? "A chat you left"}</span>
                     <span>{formatSendTime(message.sendAt)}</span>
+                    <span className="mx_TelematScheduledDialog_files">
+                        <ScheduledFiles message={message} />
+                    </span>
                     <span className="mx_TelematScheduledDialog_body">{scheduledMessageText(message)}</span>
                 </span>
             </button>

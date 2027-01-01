@@ -10,13 +10,16 @@ import { TimeIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import Modal from "../../../Modal";
 import TelematScheduleDialog from "../dialogs/TelematScheduleDialog";
+import { ScheduledFiles } from "./TelematScheduledFiles";
 import {
     canEditScheduled,
     formatSendAt,
+    hasScheduledFiles,
     type ScheduledMessage,
     SCHEDULED_UPDATE_EVENT,
     scheduledMessages,
     scheduledMessageText,
+    scheduledText,
 } from "../../../telemat/scheduled";
 
 /** The room's scheduled messages, above the composer: how many, and each one to change, send now or delete. */
@@ -60,6 +63,7 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
                                     {messages.length > 1 && (
                                         <span className="mx_TelematScheduled_time">{formatSendAt(message.sendAt)}</span>
                                     )}
+                                    <ScheduledFiles message={message} />
                                     <span className="mx_TelematScheduled_body">{scheduledMessageText(message)}</span>
                                 </div>
                                 <ScheduledActions message={message} onEdit={() => setEditing(message)} />
@@ -83,8 +87,8 @@ export function ScheduledActions({ message, onEdit }: { message: ScheduledMessag
         setBusy(true);
         setError(null);
         try {
-            if (confirming === "send") await scheduledMessages.sendNow(client, message.delayId);
-            else await scheduledMessages.cancel(client, message.delayId);
+            if (confirming === "send") await scheduledMessages.sendNow(client, message);
+            else await scheduledMessages.cancel(client, message);
         } catch {
             setError(confirming === "send" ? "Couldn't send the message" : "Couldn't delete the message");
         }
@@ -143,10 +147,12 @@ interface EditorProps {
 /** A scheduled message's text and time, being changed. */
 export function ScheduledEditor({ message, title, onDone }: EditorProps): JSX.Element {
     const client = useMatrixClientContext();
-    const [body, setBody] = useState(scheduledMessageText(message));
+    const [body, setBody] = useState(scheduledText(message));
     const [sendAt, setSendAt] = useState(message.sendAt);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const hasFiles = hasScheduledFiles(message);
+    const canSave = !saving && (hasFiles || !!body.trim());
 
     const pickTime = async (): Promise<void> => {
         const [picked] = await Modal.createDialog(TelematScheduleDialog, { initial: sendAt }).finished;
@@ -167,15 +173,17 @@ export function ScheduledEditor({ message, title, onDone }: EditorProps): JSX.El
     return (
         <li className="mx_TelematScheduled_editor">
             {title && <strong>{title}</strong>}
+            <ScheduledFiles message={message} />
             <textarea
                 value={body}
+                placeholder={hasFiles ? "Add a caption" : undefined}
                 autoFocus
                 rows={Math.min(6, body.split("\n").length + 1)}
                 onChange={(e) => setBody(e.target.value)}
                 onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && body.trim()) {
+                    if (e.key === "Enter" && !e.shiftKey) {
                         e.preventDefault();
-                        void save();
+                        if (canSave) void save();
                     } else if (e.key === "Escape") {
                         onDone();
                     }
@@ -193,7 +201,7 @@ export function ScheduledEditor({ message, title, onDone }: EditorProps): JSX.El
                 <button
                     type="button"
                     className="mx_TelematScheduled_save"
-                    disabled={saving || !body.trim()}
+                    disabled={!canSave}
                     onClick={() => void save()}
                 >
                     Save

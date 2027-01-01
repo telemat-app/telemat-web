@@ -12,6 +12,7 @@ import { mkEvent, stubClient } from "test-utils";
 
 import { attachmentsKey, composerAttachments, sendAttached } from "./attachments";
 import Modal from "../Modal";
+import { scheduledMessages } from "./scheduled";
 
 const ROOM = "!room:example.org";
 const file = (name: string): File => new File([name], name, { type: "application/pdf" });
@@ -104,6 +105,24 @@ describe("attachments", () => {
         client.uploadContent.mockRejectedValue(new Error("offline"));
         composerAttachments.add(ROOM, [file("1"), file("2")]);
         expect(await sendAttached({ client, roomId: ROOM })).toBe(false);
+        expect(names()).toEqual(["1", "2"]);
+        expect(Modal.createDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it("schedules the uploaded files together, or gives them all back", async () => {
+        const schedule = vi.spyOn(scheduledMessages, "schedule").mockResolvedValue();
+        composerAttachments.add(ROOM, [file("1"), file("2")]);
+        const text = { msgtype: MsgType.Text, body: "hi" } as any;
+        expect(await sendAttached({ client, roomId: ROOM, text, sendAt: 5000 })).toBe(true);
+        expect(sent).toEqual([]);
+        expect(schedule).toHaveBeenCalledTimes(1);
+        const [, roomId, threadId, contents, sendAt] = schedule.mock.calls[0];
+        expect([roomId, threadId, sendAt]).toEqual([ROOM, null, 5000]);
+        expect(contents).toMatchObject([{ body: "1" }, { body: "hi", filename: "2" }]);
+
+        schedule.mockRejectedValue(new Error("no"));
+        composerAttachments.add(ROOM, [file("1"), file("2")]);
+        expect(await sendAttached({ client, roomId: ROOM, text, sendAt: 5000 })).toBe(false);
         expect(names()).toEqual(["1", "2"]);
         expect(Modal.createDialog).toHaveBeenCalledTimes(1);
     });

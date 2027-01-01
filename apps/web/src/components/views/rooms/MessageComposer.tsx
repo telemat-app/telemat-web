@@ -840,18 +840,15 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     toggleButtonMenu={this.toggleButtonMenu}
                                 />
                             )}
-                            {showSendButton &&
-                                !this.state.haveRecording &&
-                                !this.state.isWysiwygLabEnabled &&
-                                !this.hasAttachments && (
-                                    <AccessibleButton
-                                        className="mx_MessageComposer_button mx_TelematScheduleButton"
-                                        onClick={this.scheduleMessage}
-                                        title="Schedule message"
-                                    >
-                                        <TimeIcon />
-                                    </AccessibleButton>
-                                )}
+                            {showSendButton && !this.state.haveRecording && !this.state.isWysiwygLabEnabled && (
+                                <AccessibleButton
+                                    className="mx_MessageComposer_button mx_TelematScheduleButton"
+                                    onClick={this.scheduleMessage}
+                                    title="Schedule message"
+                                >
+                                    <TimeIcon />
+                                </AccessibleButton>
+                            )}
                             {canSendMessages && (
                                 <TelematRecordButton
                                     voice={this.heldVoice}

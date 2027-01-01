@@ -416,7 +416,11 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
      */
     public async scheduleMessage(sendAt: number): Promise<void> {
         const model = this.model;
-        if (model.isEmpty) return;
+        const hasAttachments = composerAttachments.get(this.attachmentsKey).length > 0;
+        if (model.isEmpty) {
+            if (hasAttachments) await this.sendWithAttachments(undefined, [], sendAt);
+            return;
+        }
         const replyToEvent = this.props.replyToEvent;
         const content = createMessageContent(
             this.props.mxClient.getSafeUserId(),
@@ -424,14 +428,23 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
             replyToEvent,
             this.props.relation,
         );
-        if (!content.body.trim()) return;
+        if (!content.body.trim() && !hasAttachments) return;
+        const clearComposer = (): void => {
+            model.reset([]);
+            this.editorRef.current?.clearUndoHistory();
+            this.editorRef.current?.focus();
+            this.clearStoredEditorState();
+        };
+        if (hasAttachments) {
+            // Uploading takes a while, in which the next message can be written.
+            const parts = model.serializeParts();
+            clearComposer();
+            return this.sendWithAttachments(content, parts, sendAt);
+        }
         const threadId =
             this.props.relation?.rel_type === THREAD_RELATION_TYPE.name ? this.props.relation.event_id! : null;
-        await scheduledMessages.schedule(this.props.mxClient, this.props.room.roomId, threadId, content, sendAt);
-        model.reset([]);
-        this.editorRef.current?.clearUndoHistory();
-        this.editorRef.current?.focus();
-        this.clearStoredEditorState();
+        await scheduledMessages.schedule(this.props.mxClient, this.props.room.roomId, threadId, [content], sendAt);
+        clearComposer();
         if (replyToEvent) {
             dis.dispatch({ action: "reply_to_event", event: null, context: this.context.timelineRenderingType });
         }
@@ -622,12 +635,16 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
     }
 
     /** Sends the attached files, with the text, if any; if none could be sent, everything is back in the composer. */
-    private async sendWithAttachments(text?: RoomMessageEventContent, parts: SerializedPart[] = []): Promise<void> {
+    private async sendWithAttachments(
+        text?: RoomMessageEventContent,
+        parts: SerializedPart[] = [],
+        sendAt?: number,
+    ): Promise<void> {
         const { room, relation, replyToEvent, mxClient } = this.props;
         const context = this.context.timelineRenderingType;
-        const sending = sendAttached({ client: mxClient, roomId: room.roomId, relation, replyToEvent, text });
+        const sending = sendAttached({ client: mxClient, roomId: room.roomId, relation, replyToEvent, text, sendAt });
         if (replyToEvent) dis.dispatch({ action: "reply_to_event", event: null, context });
-        if (SettingsStore.getValue("scrollToBottomOnMessageSent")) {
+        if (sendAt === undefined && SettingsStore.getValue("scrollToBottomOnMessageSent")) {
             dis.dispatch({ action: "scroll_to_bottom", timelineRenderingType: context });
         }
         if (await sending) return;

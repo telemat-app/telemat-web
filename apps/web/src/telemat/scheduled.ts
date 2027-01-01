@@ -5,19 +5,34 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { EventEmitter } from "events";
-import { EventType, type IContent, type MatrixClient, MatrixEvent } from "matrix-js-sdk/src/matrix";
+import { EventType, type IContent, type MatrixClient, MatrixEvent, MsgType } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { type RoomMessageEventContent } from "../../@types/url-preview";
+import { authedFetch } from "./authedFetch";
+
+/** One delayed event of a scheduled message. */
+interface ScheduledPart {
+    delayId: string;
+    content: IContent;
+}
 
 /** A message the homeserver sends later (MSC4140 delayed events), like Telegram's scheduled messages. */
 export interface ScheduledMessage {
+    /** The first part's. */
     delayId: string;
     roomId: string;
-    content: IContent;
     /** When the homeserver sends it, in ms since the epoch. */
     sendAt: number;
+    /** In the order they're sent: one for a text, one per file otherwise, the last with the text as its caption. */
+    parts: ScheduledPart[];
 }
+
+/** On events with files scheduled here: which of them were scheduled together, in `group`. */
+const SCHEDULED_KEY = "app.telemat.scheduled";
+
+/** How much later each file is sent than the one before it, so that they arrive in order. */
+const PART_INTERVAL_MS = 1000;
 
 export const SCHEDULED_UPDATE_EVENT = "telemat.scheduled_update";
 
@@ -51,7 +66,7 @@ class ScheduledMessages extends EventEmitter {
                 scheduled?: DelayedEventItem[];
             };
             const items = response.delayed_events ?? response.scheduled ?? [];
-            const messages = items
+            const events = items
                 .filter(
                     (item) =>
                         (item.type === EventType.RoomMessage || item.type === EventType.RoomMessageEncrypted) &&
@@ -62,16 +77,15 @@ class ScheduledMessages extends EventEmitter {
                     roomId: item.room_id,
                     content: item.content,
                     sendAt: (item.running_since ?? item.delayed_since_ts ?? 0) + (item.delay ?? item.delay_ms ?? 0),
-                }))
-                .sort((a, b) => a.sendAt - b.sendAt);
+                }));
             // One scheduled in an encrypted chat is encrypted already: the user's devices have its key, to show it.
             await Promise.all(
-                messages.map(async (message) => {
-                    if (!message.content.ciphertext) return;
-                    message.content = (await decryptScheduled(client, message)) ?? message.content;
+                events.map(async (event) => {
+                    if (!event.content.ciphertext) return;
+                    event.content = (await decryptScheduled(client, event)) ?? event.content;
                 }),
             );
-            this.messages = messages;
+            this.messages = groupScheduled(events);
             this.refreshOnceSent(client);
             this.emit(SCHEDULED_UPDATE_EVENT);
         } catch (e) {
@@ -87,21 +101,46 @@ class ScheduledMessages extends EventEmitter {
         this.timer = setTimeout(() => void this.refresh(client), Math.min(wait, 60 * 60 * 1000));
     }
 
+    /** Has the homeserver send a text, or uploaded files, which are one message here. All of them are scheduled or none. */
     public async schedule(
         client: MatrixClient,
         roomId: string,
         threadId: string | null,
-        content: RoomMessageEventContent,
+        contents: RoomMessageEventContent[],
         sendAt: number,
     ): Promise<void> {
-        await client._unstable_sendDelayedEvent(
-            roomId,
-            Math.max(1000, sendAt - Date.now()),
-            threadId,
-            EventType.RoomMessage,
-            content,
-        );
+        await this.sendDelayed(client, roomId, threadId, contents, sendAt);
         await this.refresh(client);
+    }
+
+    private async sendDelayed(
+        client: MatrixClient,
+        roomId: string,
+        threadId: string | null,
+        contents: IContent[],
+        sendAt: number,
+    ): Promise<void> {
+        const mark = contents.some((content) => mediaUris(content).length > 0) && {
+            [SCHEDULED_KEY]: { group: crypto.randomUUID() },
+        };
+        const delay = Math.max(1000, sendAt - Date.now());
+        const scheduled: string[] = [];
+        try {
+            // One after another, each with a longer delay: the homeserver sends them in this order.
+            for (const [i, content] of contents.entries()) {
+                const { delay_id: delayId } = await client._unstable_sendDelayedEvent(
+                    roomId,
+                    delay + i * PART_INTERVAL_MS,
+                    threadId,
+                    EventType.RoomMessage,
+                    { ...content, ...mark } as RoomMessageEventContent,
+                );
+                scheduled.push(delayId);
+            }
+        } catch (e) {
+            await Promise.allSettled(scheduled.map((id) => client._unstable_cancelScheduledDelayedEvent(id)));
+            throw e;
+        }
     }
 
     /**
@@ -109,34 +148,98 @@ class ScheduledMessages extends EventEmitter {
      * the old one cancelled: the message is never lost, at worst it's there twice.
      */
     public async replace(client: MatrixClient, message: ScheduledMessage, body: string, sendAt: number): Promise<void> {
-        const { format: _format, formatted_body: _formatted, ...rest } = message.content;
-        const content = (
-            body === message.content.body ? message.content : { ...rest, body }
-        ) as RoomMessageEventContent;
-        await client._unstable_sendDelayedEvent(
-            message.roomId,
-            Math.max(1000, sendAt - Date.now()),
-            null,
-            EventType.RoomMessage,
-            content,
-        );
-        await this.cancel(client, message.delayId);
+        const contents = message.parts.map(({ content }) => content);
+        if (body !== scheduledText(message)) contents.push(withText(contents.pop()!, body));
+        await this.sendDelayed(client, message.roomId, null, contents, sendAt);
+        try {
+            for (const { delayId } of message.parts) await client._unstable_cancelScheduledDelayedEvent(delayId);
+        } finally {
+            await this.refresh(client);
+        }
     }
 
-    public async cancel(client: MatrixClient, delayId: string): Promise<void> {
-        await client._unstable_cancelScheduledDelayedEvent(delayId);
-        await this.refresh(client);
+    /** Deletes a message before it's sent, and its files. */
+    public async cancel(client: MatrixClient, message: ScheduledMessage): Promise<void> {
+        const cancelled: IContent[] = [];
+        try {
+            for (const { delayId, content } of message.parts) {
+                await client._unstable_cancelScheduledDelayedEvent(delayId);
+                cancelled.push(content);
+            }
+        } finally {
+            // Only files uploaded to be scheduled: another app may have scheduled one that's used elsewhere.
+            const unused = cancelled.filter((content) => content[SCHEDULED_KEY]).flatMap(mediaUris);
+            void deleteMedia(client, unused);
+            await this.refresh(client);
+        }
     }
 
-    public async sendNow(client: MatrixClient, delayId: string): Promise<void> {
-        await client._unstable_sendScheduledDelayedEvent(delayId);
-        await this.refresh(client);
+    public async sendNow(client: MatrixClient, message: ScheduledMessage): Promise<void> {
+        try {
+            for (const { delayId } of message.parts) await client._unstable_sendScheduledDelayedEvent(delayId);
+        } finally {
+            await this.refresh(client);
+        }
     }
 }
 
 export const scheduledMessages = new ScheduledMessages();
 
-async function decryptScheduled(client: MatrixClient, message: ScheduledMessage): Promise<IContent | null> {
+/** A delayed event, as the homeserver lists it. */
+interface DelayedMessage extends ScheduledPart {
+    roomId: string;
+    sendAt: number;
+}
+
+/** The scheduled messages, soonest first: the events scheduled together are one. */
+export function groupScheduled(events: DelayedMessage[]): ScheduledMessage[] {
+    const messages = new Map<string, ScheduledMessage>();
+    for (const { delayId, roomId, content, sendAt } of [...events].sort((a, b) => a.sendAt - b.sendAt)) {
+        const group = content[SCHEDULED_KEY]?.group;
+        const key = typeof group === "string" ? `${roomId} ${group}` : delayId;
+        const message = messages.get(key);
+        if (message) message.parts.push({ delayId, content });
+        else messages.set(key, { delayId, roomId, sendAt, parts: [{ delayId, content }] });
+    }
+    return [...messages.values()];
+}
+
+/** The uploaded files of a message: the file itself and its small picture. */
+export function mediaUris(content: IContent): string[] {
+    const { url, file, info } = content;
+    return [url, file?.url, info?.thumbnail_url, info?.thumbnail_file?.url].filter(
+        (uri) => typeof uri === "string" && uri.startsWith("mxc://"),
+    );
+}
+
+/**
+ * Deletes files the user uploaded, which aren't used by any message. Matrix has no request for it: where the homeserver
+ * doesn't have the module (telemat-server, own_media.py), they stay there, unseen.
+ */
+export async function deleteMedia(client: MatrixClient, uris: string[]): Promise<void> {
+    if (!uris.length) return;
+    try {
+        const url = `${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/delete_media`;
+        const response = await authedFetch(client, url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ uris }),
+        });
+        if (!response.ok) logger.warn(`Couldn't delete unused files: HTTP ${response.status}`);
+    } catch (e) {
+        logger.warn("Couldn't delete unused files", e);
+    }
+}
+
+/** The same message with another text, or caption: without one, a file's body is its name. */
+function withText(content: IContent, text: string): IContent {
+    const { format: _format, formatted_body: _formatted, filename, ...rest } = content;
+    if (!mediaUris(content).length) return { ...rest, body: text };
+    const name = filename ?? content.body;
+    return text ? { ...rest, filename: name, body: text } : { ...rest, body: name };
+}
+
+async function decryptScheduled(client: MatrixClient, message: DelayedMessage): Promise<IContent | null> {
     const event = new MatrixEvent({
         type: EventType.RoomMessageEncrypted,
         content: message.content,
@@ -155,13 +258,30 @@ async function decryptScheduled(client: MatrixClient, message: ScheduledMessage)
 
 /** Whether a scheduled message's text is known, to change it: not one encrypted by a device without its key. */
 export function canEditScheduled(message: ScheduledMessage): boolean {
-    return typeof message.content.body === "string" && !message.content.ciphertext;
+    return message.parts.every(({ content }) => typeof content.body === "string" && !content.ciphertext);
 }
 
-/** The text a scheduled message shows: its body, which an encrypted one doesn't show here. */
+export function hasScheduledFiles(message: ScheduledMessage): boolean {
+    return message.parts.some(({ content }) => mediaUris(content).length > 0);
+}
+
+/** What was written: the text, or the caption of files, which may be empty. */
+export function scheduledText(message: ScheduledMessage): string {
+    const { body, filename, ciphertext } = message.parts[message.parts.length - 1].content;
+    if (ciphertext || typeof body !== "string") return "";
+    if (hasScheduledFiles(message) && (filename === undefined || filename === body)) return "";
+    return body;
+}
+
+/** What a scheduled message shows: its text, which an encrypted one may not show here, or how many files it has. */
 export function scheduledMessageText(message: ScheduledMessage): string {
-    const body = message.content.body;
-    return typeof body === "string" && body ? body : "Encrypted message";
+    const text = scheduledText(message);
+    if (text) return text;
+    if (!hasScheduledFiles(message)) return "Encrypted message";
+    const count = message.parts.length;
+    const isAll = (type: MsgType): boolean => message.parts.every(({ content }) => content.msgtype === type);
+    const noun = isAll(MsgType.Image) ? "photo" : isAll(MsgType.Video) ? "video" : "file";
+    return count === 1 ? noun[0].toUpperCase() + noun.slice(1) : `${count} ${noun}s`;
 }
 
 /** The scheduled messages, soonest first, by the day they're sent on. */
