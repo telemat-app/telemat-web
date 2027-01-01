@@ -491,7 +491,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             redactButton = (
                 <IconizedContextMenuOption
                     icon={<DeleteIcon />}
-                    label={_t("action|remove")}
+                    label={_t("action|delete")}
                     onClick={this.onRedactClick}
                 />
             );

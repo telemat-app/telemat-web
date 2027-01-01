@@ -12,6 +12,8 @@ import React from "react";
 import { _t } from "../../../languageHandler";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import Modal from "../../../Modal";
+import { deletedMessages } from "../../../telemat/deletedMessages";
+import { isBridged, networkName } from "../../../telemat/origin";
 import ErrorDialog from "./ErrorDialog";
 import TextInputDialog from "./TextInputDialog";
 
@@ -19,6 +21,15 @@ interface IProps {
     event: MatrixEvent;
     onFinished(success?: false, reason?: void): void;
     onFinished(success: true, reason?: string): void;
+}
+
+/** Telemat: what deleting a message does. */
+function deletionExplained(roomId?: string): string {
+    const room = MatrixClientPeg.safeGet().getRoom(roomId);
+    const network = room && isBridged(room) ? networkName(room) : undefined;
+    const where = network ? `, and on ${network} too, if it still allows that` : "";
+    const kept = deletedMessages.isKeeping ? " You can still see what it said, from its menu." : "";
+    return `It's deleted for everyone in the chat${where}.${kept}`;
 }
 
 /*
@@ -29,16 +40,18 @@ export default class ConfirmRedactDialog extends React.Component<IProps> {
         let description = _t("redact|confirm_description");
         if (this.props.event.isState()) {
             description += " " + _t("redact|confirm_description_state");
+        } else {
+            description = deletionExplained(this.props.event.getRoomId());
         }
 
         return (
             <TextInputDialog
                 onFinished={this.props.onFinished}
-                title={_t("redact|confirm_button")}
+                title="Delete message?"
                 description={description}
                 placeholder={_t("redact|reason_label")}
                 focus
-                button={_t("action|remove")}
+                button={_t("action|delete")}
             />
         );
     }

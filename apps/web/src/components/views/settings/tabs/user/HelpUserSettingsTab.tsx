@@ -17,6 +17,7 @@ import UpdateCheckButton from "../../UpdateCheckButton";
 import CopyableText from "../../../elements/CopyableText";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
+import { TelematWhatsSynced } from "../../TelematWhatsSynced";
 import { SettingsSubsection, SettingsSubsectionText } from "../../shared/SettingsSubsection";
 import ExternalLink from "../../../elements/ExternalLink";
 import MatrixClientContext from "../../../../../contexts/MatrixClientContext";
@@ -250,6 +251,7 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
                             See what's new in Telemat
                         </AccessibleButton>
                     </SettingsSubsection>
+                    <TelematWhatsSynced />
                     <SettingsSubsection heading={_t("setting|help_about|versions")}>
                         <SettingsSubsectionText>
                             <CopyableText getTextToCopy={this.getVersionTextToCopy}>

@@ -26,6 +26,8 @@ export const NEWS: News[] = [
         items: [
             "Photos and files can be scheduled too: attach them and press the clock. Deleted before it's sent, a scheduled message's files are deleted from the server as well.",
             "“Show deleted message”, in a deleted message's menu, shows what it said, if you keep deleted messages: Settings → Preferences.",
+            "A chat deleted on Telegram, WhatsApp, Instagram or Messenger stays here, in Archived chats.",
+            "Settings → Help & About says what’s synced between your devices and with your other messengers.",
         ],
     },
     {

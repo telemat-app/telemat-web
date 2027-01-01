@@ -46,6 +46,7 @@ import { type IMatrixClientCreds } from "../../utils/createMatrixClient";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { assistant } from "../../telemat/assistant";
 import { deletedMessages } from "../../telemat/deletedMessages";
+import { isBridged, networkName } from "../../telemat/origin";
 import { delivery } from "../../telemat/delivery";
 import { draftSync } from "../../telemat/draftSync";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
@@ -1459,6 +1460,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         const warnings = this.leaveRoomWarnings(roomId);
 
         const isSpace = roomToLeave?.isSpaceRoom();
+        // Telemat: a chat of another messenger stays there.
+        const network = roomToLeave && !isSpace && isBridged(roomToLeave) ? networkName(roomToLeave) : undefined;
         const { finished } = Modal.createDialog(
             QuestionDialog,
             {
@@ -1472,6 +1475,11 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 description: warnings.length > 0 ? <span>{warnings}</span> : undefined,
                 button: _t("action|leave"),
                 danger: warnings.length > 0,
+                ...(network && {
+                    title: `Remove “${roomToLeave?.name}” from Telemat?`,
+                    description: `The chat and its messages are only removed from Telemat, on all your devices. Nothing changes on ${network}: the chat stays there, and you stay in it.`,
+                    button: "Remove",
+                }),
             },
             "mx_LeaveRoomDialog",
         );

@@ -8,6 +8,7 @@ import { type IEvent, type MatrixClient, MatrixEvent } from "matrix-js-sdk/src/m
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { authedFetch } from "./authedFetch";
+import { getTelematSettings } from "./settings";
 
 /** A deleted message, as the homeserver kept it for the user. */
 export interface KeptMessage {
@@ -37,6 +38,11 @@ class DeletedMessages {
     public isSupported = false;
     /** Whether it does for the user, until they choose themselves (`keep_deleted` in the settings). */
     public isOnByDefault = false;
+
+    /** Whether a copy of what's deleted now is kept. */
+    public get isKeeping(): boolean {
+        return this.isSupported && (getTelematSettings().keep_deleted ?? this.isOnByDefault);
+    }
 
     public async start(client: MatrixClient): Promise<void> {
         this.isSupported = false;
