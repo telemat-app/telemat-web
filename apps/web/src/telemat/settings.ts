@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { type Wallpaper } from "./wallpaper";
 import { MatrixClientPeg } from "../MatrixClientPeg";
 import { type NotifyHours } from "./quietHours";
 
@@ -35,6 +36,9 @@ export interface TelematSettings {
     undo_send?: "off" | "bridged" | "all";
     /** Whether the homeserver keeps copies of messages deleted in the user's chats, for them alone. */
     keep_deleted?: boolean;
+    /** The ornament behind the messages of all chats, and those of chats with their own, by room ID. */
+    wallpaper?: Wallpaper;
+    chat_wallpapers?: Record<string, string>;
     /** Texts sent often, put in the message box from its menu. */
     quick_replies?: string[];
     /** When chats notify, by the room ID of their tab's space, or "all" for those in none of these; else always. */

@@ -2371,6 +2371,104 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* The ornament behind the messages, which stays in place as they scroll. */
+.mx_TelematWallpaper {
+    position: absolute;
+    inset: 0;
+    background-repeat: repeat;
+    background-position: center top;
+    pointer-events: none;
+
+    ~ .mx_RoomView_messagePanel {
+        position: relative;
+    }
+}
+
+.mx_RoomView_timeline:has(> .mx_TelematWallpaper) {
+    /* What others write, on a plain ground of its own rather than a grey one over the colours. */
+    .mx_EventTile {
+        --event-tile-bubble-other-background: var(--cpd-color-bg-canvas-default);
+    }
+
+    /* What's written right on the ground gets one too. */
+    .mx_TimelineSeparator > :not(hr),
+    .mx_EventTile_info .mx_EventTile_line,
+    .mx_GenericEventListSummary_toggle {
+        padding: var(--cpd-space-1x) var(--cpd-space-3x);
+        border-radius: var(--cpd-space-4x);
+        background: var(--cpd-color-bg-canvas-default);
+    }
+
+    .mx_TimelineSeparator > hr {
+        opacity: 0;
+    }
+}
+
+.mx_TelematWallpaperPicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-4x);
+}
+
+.mx_TelematWallpaperPicker_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+}
+
+.mx_TelematWallpaperPicker_hint {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_TelematWallpaperPicker_group {
+    margin: var(--cpd-space-5x) 0 var(--cpd-space-2x);
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-md-semibold);
+}
+
+.mx_TelematWallpaperPicker_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+    gap: var(--cpd-space-3x);
+}
+
+.mx_TelematWallpaperPicker_choice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-1x);
+    min-width: 0;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-sm-medium);
+    text-align: center;
+    cursor: pointer;
+}
+
+.mx_TelematWallpaperPicker_preview {
+    position: relative;
+    display: block;
+    height: 104px;
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-3x);
+    overflow: hidden;
+
+    [aria-checked="true"] > & {
+        outline: 3px solid var(--cpd-color-border-accent-subtle);
+        outline-color: var(--cpd-color-bg-accent-rest);
+        outline-offset: 1px;
+    }
+}
+
+.mx_TelematWallpaperPicker_ornament {
+    position: absolute;
+    inset: 0;
+    background-size: auto 130px;
+}
+
 /* Choosing files: over each one, what chooses it. */
 :has(> .mx_TelematSelectFile) {
     position: relative;

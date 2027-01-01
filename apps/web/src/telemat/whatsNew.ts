@@ -24,6 +24,7 @@ export const NEWS: News[] = [
     {
         date: "2027-01-02",
         items: [
+            "Chat backgrounds: ornaments of many cultures, from Petrykivka flowers to Bukhara carpets, woven robots and holidays. Settings → Appearance, or “Background…” in a chat's menu.",
             "Share or download several files at once: “Select files” in the menu of a photo or a file.",
             "Verify another device with a code, when a verification request doesn't appear: Settings → Devices.",
             "On phones, hold the send button to schedule a message; it's also in More options. With a mouse, click it with the right button.",

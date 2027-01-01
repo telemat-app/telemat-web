@@ -17,7 +17,7 @@ import {
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { isEqual } from "lodash";
-import { CheckIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import { CheckIcon, ImageIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -60,6 +60,7 @@ import { snackbar } from "../../telemat/snackbar";
 import { isUnanswered } from "../../telemat/unanswered";
 import { startAnonymousViewing } from "../../telemat/anonymousViewing";
 import { showSamePersonPicker } from "../../components/views/dialogs/TelematSamePersonDialog";
+import { showChatWallpaperPicker } from "../../components/views/settings/TelematWallpaperPicker";
 
 /**
  * View section type without `isSelected` field
@@ -571,6 +572,7 @@ export class RoomListItemViewModel
                     ),
             });
         }
+        items.push({ label: "Background…", Icon: ImageIcon, onSelect: () => showChatWallpaperPicker(room) });
         if (!isOneToOne(room)) return items;
         items.push({ label: "Same person as…", Icon: UserProfileIcon, onSelect: () => showSamePersonPicker(room) });
         const count = people.chatsOf(room).length;

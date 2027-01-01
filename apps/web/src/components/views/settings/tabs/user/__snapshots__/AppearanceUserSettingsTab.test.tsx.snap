@@ -226,6 +226,880 @@ exports[`AppearanceUserSettingsTab > should render 1`] = `
             </div>
           </div>
           <div
+            class="mx_SettingsSubsection"
+          >
+            <div
+              class="mx_SettingsSubsectionHeading"
+            >
+              <h2
+                class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
+              >
+                Chat background
+              </h2>
+            </div>
+            <div
+              class="mx_SettingsSubsection_description"
+            >
+              <div
+                class="mx_SettingsSubsection_text"
+              >
+                Ornaments of many cultures, on all your devices. A chat can have its own: “Background…” in its menu.
+              </div>
+            </div>
+            <div
+              class="mx_SettingsSubsection_content"
+            >
+              <div
+                class="mx_TelematWallpaperPicker"
+              >
+                <div
+                  aria-label="How much of it is seen"
+                  class="mx_TelematWallpaperPicker_row"
+                  role="group"
+                >
+                  <button
+                    aria-pressed="false"
+                    aria-selected="false"
+                    class="_chat-filter"
+                    role="button"
+                    tabindex="0"
+                  >
+                    Soft
+                  </button>
+                  <button
+                    aria-pressed="true"
+                    aria-selected="true"
+                    class="_chat-filter"
+                    role="button"
+                    tabindex="0"
+                  >
+                    Medium
+                  </button>
+                  <button
+                    aria-pressed="false"
+                    aria-selected="false"
+                    class="_chat-filter"
+                    role="button"
+                    tabindex="0"
+                  >
+                    Rich
+                  </button>
+                </div>
+                <div
+                  class="mx_TelematWallpaperPicker_row"
+                >
+                  <button
+                    aria-pressed="false"
+                    aria-selected="false"
+                    class="_chat-filter"
+                    role="button"
+                    tabindex="0"
+                  >
+                    Change for holidays
+                  </button>
+                  <span
+                    class="mx_TelematWallpaperPicker_hint"
+                  >
+                    For a few days around each one, then back to yours
+                  </span>
+                </div>
+                <div
+                  aria-label="Background"
+                  role="radiogroup"
+                >
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="true"
+                      aria-label="Plain. No background"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="No background"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      />
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Plain
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Ukraine
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Petrykivka. Flowers of brush strokes, from the village of Petrykivka"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Flowers of brush strokes, from the village of Petrykivka"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/petrykivka-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Petrykivka
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Pryimachenko. A beast and a bird in the spirit of Maria Pryimachenko"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="A beast and a bird in the spirit of Maria Pryimachenko"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/pryimachenko-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Pryimachenko
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Vyshyvanka. The embroidered shirt, in cross-stitch"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The embroidered shirt, in cross-stitch"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/vyshyvanka-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Vyshyvanka
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Rushnyk. The tree of life with two birds, on an embroidered cloth"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The tree of life with two birds, on an embroidered cloth"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/rushnyk-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Rushnyk
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Carpets
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Bukhara. The octagons of a Turkmen carpet"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The octagons of a Turkmen carpet"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/bukhara-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Bukhara
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Persian garden. Palmettes, vines and the curved leaf, boteh"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Palmettes, vines and the curved leaf, boteh"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/persian-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Persian garden
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Kilim. Anatolian medallions with ram's horns"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Anatolian medallions with ram's horns"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/kilim-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Kilim
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Suzani. Embroidered suns and pomegranates of Uzbekistan"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Embroidered suns and pomegranates of Uzbekistan"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/suzani-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Suzani
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Around the world
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Zellige. Moroccan stars of cut tiles"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Moroccan stars of cut tiles"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/zellige-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Zellige
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Jali. A pierced stone screen of Mughal India"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="A pierced stone screen of Mughal India"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/jali-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Jali
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Seigaiha. The waves of a calm sea, Japan"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The waves of a calm sea, Japan"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/seigaiha-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Seigaiha
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Azulejo. Painted tiles of Portugal"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Painted tiles of Portugal"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/azulejo-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Azulejo
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Kente. Woven strips of Ghana"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Woven strips of Ghana"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/kente-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Kente
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Andes. The stepped cross of Andean weaving"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The stepped cross of Andean weaving"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/andes-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Andes
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Nature
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Meadow. Poppies, cornflowers, camomile and wheat"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Poppies, cornflowers, camomile and wheat"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/meadow-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Meadow
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Forest. Spruces, ferns, mushrooms and acorns"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Spruces, ferns, mushrooms and acorns"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/forest-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Forest
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Sea. Fish, shells and seaweed"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Fish, shells and seaweed"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/sea-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Sea
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Technology
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Circuit. A circuit board laid out like a carpet"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="A circuit board laid out like a carpet"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/circuit-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Circuit
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Robots. A woven row of robots"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="A woven row of robots"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/robots-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Robots
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Orbits. Planets, rockets and stars"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Planets, rockets and stars"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/orbits-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Orbits
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    For fun
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Cats. They own the carpet"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="They own the carpet"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/cats-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Cats
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Varenyky. Dumplings with character, and cherries"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Dumplings with character, and cherries"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/varenyky-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Varenyky
+                      </span>
+                    </button>
+                  </div>
+                  <h3
+                    class="mx_TelematWallpaperPicker_group"
+                  >
+                    Holidays
+                  </h3>
+                  <div
+                    class="mx_TelematWallpaperPicker_grid"
+                  >
+                    <button
+                      aria-checked="false"
+                      aria-label="Malanka. New Year: the masked goat goes from house to house"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="New Year: the masked goat goes from house to house"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/malanka-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Malanka
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Christmas spider. Christmas: the spider whose web turned to silver, and straw pavuky"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Christmas: the spider whose web turned to silver, and straw pavuky"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/pavuk-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Christmas spider
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Jianzhi. Lunar New Year: flowers cut from paper for the windows"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Lunar New Year: flowers cut from paper for the windows"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/jianzhi-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Jianzhi
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Nowruz. The new year of spring: goldfish, sprouts and hyacinths"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="The new year of spring: goldfish, sprouts and hyacinths"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/nowruz-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Nowruz
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Pysanky. Easter: eggs written with wax"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Easter: eggs written with wax"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/pysanka-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Pysanky
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Ivana Kupala. Midsummer: wreaths on the river, a fire and the fern flower"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Midsummer: wreaths on the river, a fire and the fern flower"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/kupala-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Ivana Kupala
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Wheat and storks. Ukraine's Independence Day"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Ukraine's Independence Day"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/nyva-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Wheat and storks
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Kolam. Diwali: rice flour drawings and clay lamps"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Diwali: rice flour drawings and clay lamps"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/kolam-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Kolam
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Samhain. Halloween as it began: lanterns carved of turnips"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Halloween as it began: lanterns carved of turnips"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/samhain-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Samhain
+                      </span>
+                    </button>
+                    <button
+                      aria-checked="false"
+                      aria-label="Papel picado. Día de Muertos: cut paper and marigolds"
+                      class="mx_TelematWallpaperPicker_choice"
+                      role="radio"
+                      title="Día de Muertos: cut paper and marigolds"
+                      type="button"
+                    >
+                      <span
+                        class="mx_TelematWallpaperPicker_preview"
+                      >
+                        <span
+                          class="mx_TelematWallpaperPicker_ornament"
+                          style="background-image: url("ornaments/papel-light.svg"); opacity: 0.7;"
+                        />
+                      </span>
+                      <span
+                        class="mx_TelematWallpaperPicker_title"
+                      >
+                        Papel picado
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
             class="mx_SettingsSubsection mx_SettingsSubsection_newUi"
             data-testid="layoutPanel"
           >

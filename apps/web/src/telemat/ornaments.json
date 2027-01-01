@@ -1,0 +1,197 @@
+[
+    {
+        "group": "Ukraine",
+        "ornaments": [
+            {
+                "id": "petrykivka",
+                "title": "Petrykivka",
+                "about": "Flowers of brush strokes, from the village of Petrykivka"
+            },
+            {
+                "id": "pryimachenko",
+                "title": "Pryimachenko",
+                "about": "A beast and a bird in the spirit of Maria Pryimachenko"
+            },
+            {
+                "id": "vyshyvanka",
+                "title": "Vyshyvanka",
+                "about": "The embroidered shirt, in cross-stitch"
+            },
+            {
+                "id": "rushnyk",
+                "title": "Rushnyk",
+                "about": "The tree of life with two birds, on an embroidered cloth"
+            }
+        ]
+    },
+    {
+        "group": "Carpets",
+        "ornaments": [
+            {
+                "id": "bukhara",
+                "title": "Bukhara",
+                "about": "The octagons of a Turkmen carpet"
+            },
+            {
+                "id": "persian",
+                "title": "Persian garden",
+                "about": "Palmettes, vines and the curved leaf, boteh"
+            },
+            {
+                "id": "kilim",
+                "title": "Kilim",
+                "about": "Anatolian medallions with ram's horns"
+            },
+            {
+                "id": "suzani",
+                "title": "Suzani",
+                "about": "Embroidered suns and pomegranates of Uzbekistan"
+            }
+        ]
+    },
+    {
+        "group": "Around the world",
+        "ornaments": [
+            {
+                "id": "zellige",
+                "title": "Zellige",
+                "about": "Moroccan stars of cut tiles"
+            },
+            {
+                "id": "jali",
+                "title": "Jali",
+                "about": "A pierced stone screen of Mughal India"
+            },
+            {
+                "id": "seigaiha",
+                "title": "Seigaiha",
+                "about": "The waves of a calm sea, Japan"
+            },
+            {
+                "id": "azulejo",
+                "title": "Azulejo",
+                "about": "Painted tiles of Portugal"
+            },
+            {
+                "id": "kente",
+                "title": "Kente",
+                "about": "Woven strips of Ghana"
+            },
+            {
+                "id": "andes",
+                "title": "Andes",
+                "about": "The stepped cross of Andean weaving"
+            }
+        ]
+    },
+    {
+        "group": "Nature",
+        "ornaments": [
+            {
+                "id": "meadow",
+                "title": "Meadow",
+                "about": "Poppies, cornflowers, camomile and wheat"
+            },
+            {
+                "id": "forest",
+                "title": "Forest",
+                "about": "Spruces, ferns, mushrooms and acorns"
+            },
+            {
+                "id": "sea",
+                "title": "Sea",
+                "about": "Fish, shells and seaweed"
+            }
+        ]
+    },
+    {
+        "group": "Technology",
+        "ornaments": [
+            {
+                "id": "circuit",
+                "title": "Circuit",
+                "about": "A circuit board laid out like a carpet"
+            },
+            {
+                "id": "robots",
+                "title": "Robots",
+                "about": "A woven row of robots"
+            },
+            {
+                "id": "orbits",
+                "title": "Orbits",
+                "about": "Planets, rockets and stars"
+            }
+        ]
+    },
+    {
+        "group": "For fun",
+        "ornaments": [
+            {
+                "id": "cats",
+                "title": "Cats",
+                "about": "They own the carpet"
+            },
+            {
+                "id": "varenyky",
+                "title": "Varenyky",
+                "about": "Dumplings with character, and cherries"
+            }
+        ]
+    },
+    {
+        "group": "Holidays",
+        "ornaments": [
+            {
+                "id": "malanka",
+                "title": "Malanka",
+                "about": "New Year: the masked goat goes from house to house"
+            },
+            {
+                "id": "pavuk",
+                "title": "Christmas spider",
+                "about": "Christmas: the spider whose web turned to silver, and straw pavuky"
+            },
+            {
+                "id": "jianzhi",
+                "title": "Jianzhi",
+                "about": "Lunar New Year: flowers cut from paper for the windows"
+            },
+            {
+                "id": "nowruz",
+                "title": "Nowruz",
+                "about": "The new year of spring: goldfish, sprouts and hyacinths"
+            },
+            {
+                "id": "pysanka",
+                "title": "Pysanky",
+                "about": "Easter: eggs written with wax"
+            },
+            {
+                "id": "kupala",
+                "title": "Ivana Kupala",
+                "about": "Midsummer: wreaths on the river, a fire and the fern flower"
+            },
+            {
+                "id": "nyva",
+                "title": "Wheat and storks",
+                "about": "Ukraine's Independence Day"
+            },
+            {
+                "id": "kolam",
+                "title": "Kolam",
+                "about": "Diwali: rice flour drawings and clay lamps"
+            },
+            {
+                "id": "samhain",
+                "title": "Samhain",
+                "about": "Halloween as it began: lanterns carved of turnips"
+            },
+            {
+                "id": "papel",
+                "title": "Papel picado",
+                "about": "Día de Muertos: cut paper and marigolds"
+            }
+        ]
+    }
+]

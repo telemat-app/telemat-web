@@ -18,6 +18,8 @@ interface InstallPromptEvent extends Event {
 export type InstallWay = "ask" | "ios" | "firefox" | null;
 
 const HIDDEN_KEY = "telemat_install_hidden";
+// Set by the installed app, which shares its storage with the browser on Android.
+const INSTALLED_KEY = "telemat_installed";
 
 let offer: InstallPromptEvent | undefined;
 let isInstalled = false;
@@ -26,18 +28,31 @@ const changed = (): void => listeners.forEach((onChange) => onChange());
 
 /** Keeps the browser's offer for Telemat's own button. It comes once, soon after the page loads, so call this early. */
 export function watchInstall(): void {
+    if (isApp()) setInstalled(true);
     window.addEventListener("beforeinstallprompt", (ev) => {
         ev.preventDefault();
         offer = ev as InstallPromptEvent;
         // It's only offered while it isn't installed, so it was removed since.
-        isInstalled = false;
+        setInstalled(false);
         changed();
     });
     window.addEventListener("appinstalled", () => {
         offer = undefined;
-        isInstalled = true;
+        setInstalled(true);
         changed();
     });
+}
+
+function setInstalled(installed: boolean): void {
+    isInstalled = installed;
+    if (installed) localStorage.setItem(INSTALLED_KEY, "true");
+    else localStorage.removeItem(INSTALLED_KEY);
+}
+
+/** Said by the user, where the browser can't tell, e.g. Firefox or with the Android app. */
+export function alreadyInstalled(): void {
+    setInstalled(true);
+    changed();
 }
 
 /** Whether this is the installed app rather than a browser's tab. */
@@ -49,7 +64,7 @@ function isApp(): boolean {
 }
 
 export function installWay(): InstallWay {
-    if (isInstalled || isApp()) return null;
+    if (isInstalled || localStorage.getItem(INSTALLED_KEY) || isApp()) return null;
     if (offer) return "ask";
     const { userAgent, maxTouchPoints } = navigator;
     // iPads call themselves Macs.

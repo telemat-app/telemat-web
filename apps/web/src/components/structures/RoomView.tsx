@@ -147,6 +147,7 @@ import { ModuleApi } from "../../modules/Api.ts";
 import { RoomUploadContextProvider } from "../../viewmodels/room/RoomUploadViewModel.tsx";
 import { EventPresentationContextProvider } from "../../utils/EventPresentationContextProvider";
 import { TelematAnonymousBanner } from "../views/rooms/TelematAnonymousBanner";
+import { TelematWallpaper } from "../views/elements/TelematWallpaper";
 
 const DEBUG = false;
 const PREVENT_MULTIPLE_JITSI_WITHIN = 30_000;
@@ -2730,6 +2731,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                         <TelematAnonymousBanner room={this.state.room} />
                         {pinnedMessageBanner}
                         <main className={timelineClasses} data-testid="timeline">
+                            <TelematWallpaper roomId={this.state.room.roomId} />
                             <FileDropTarget parent={this.roomView.current} />
                             {topUnreadMessagesBar}
                             {jumpToBottom}
