@@ -143,6 +143,11 @@
         "group": "Holidays",
         "ornaments": [
             {
+                "id": "korovai",
+                "title": "Korovai",
+                "about": "A birthday: the festive bread of Ukraine, and candles"
+            },
+            {
                 "id": "malanka",
                 "title": "Malanka",
                 "about": "New Year: the masked goat goes from house to house"

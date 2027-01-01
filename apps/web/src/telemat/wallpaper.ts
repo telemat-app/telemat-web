@@ -7,8 +7,7 @@ Please see LICENSE files in the repository root for full details.
 import { useTheme } from "../hooks/useTheme";
 import { getCustomTheme } from "../theme";
 import catalogue from "./ornaments.json";
-import { getTelematSettings, type TelematSettings } from "./settings";
-import { MatrixClientPeg } from "../MatrixClientPeg";
+import { changeTelematSettings, type TelematSettings } from "./settings";
 
 /** Whether the theme shown now is a dark one. */
 export function useIsDark(): boolean {
@@ -106,35 +105,29 @@ export function holidayOrnament(day: Date): string | undefined {
     return undefined;
 }
 
-/** The ornament behind a chat's messages on a day: the chat's own, a holiday's, or the one for all chats. */
+/** The ornament behind a chat's messages on a day: the chat's own, its person's birthday's or a holiday's, or the one for all. */
 export function wallpaperOf(
     settings: TelematSettings,
-    roomId: string | undefined,
+    roomId: string,
     day = new Date(),
+    isBirthday = false,
 ): string | undefined {
-    const own = roomId ? settings.chat_wallpapers?.[roomId] : undefined;
-    const general = (settings.wallpaper?.holidays && holidayOrnament(day)) || settings.wallpaper?.id;
-    const id = own ?? general;
+    const holiday = isBirthday ? "korovai" : holidayOrnament(day);
+    const general = (settings.wallpaper?.holidays && holiday) || settings.wallpaper?.id;
+    const id = settings.chat_wallpapers?.[roomId] ?? general;
     // Another version of the app may have more of them.
     return id && IDS.has(id) ? id : undefined;
 }
 
 export const ornamentUrl = (id: string, isDark: boolean): string => `ornaments/${id}-${isDark ? "dark" : "light"}.svg`;
 
-async function change(edit: (settings: TelematSettings) => TelematSettings): Promise<void> {
-    await MatrixClientPeg.safeGet().setAccountData(
-        "app.telemat.settings" as never,
-        edit({ ...getTelematSettings() }) as never,
-    );
-}
-
 export async function setWallpaper(values: Wallpaper): Promise<void> {
-    await change((settings) => ({ ...settings, wallpaper: { ...settings.wallpaper, ...values } }));
+    await changeTelematSettings((settings) => ({ ...settings, wallpaper: { ...settings.wallpaper, ...values } }));
 }
 
 /** Gives one chat its own, "none" for a plain one, or takes it away. */
 export async function setChatWallpaper(roomId: string, id: string | undefined): Promise<void> {
-    await change((settings) => {
+    await changeTelematSettings((settings) => {
         const { [roomId]: _, ...others } = settings.chat_wallpapers ?? {};
         return { ...settings, chat_wallpapers: id ? { ...others, [roomId]: id } : others };
     });

@@ -39,6 +39,9 @@ export interface TelematSettings {
     /** The ornament behind the messages of all chats, and those of chats with their own, by room ID. */
     wallpaper?: Wallpaper;
     chat_wallpapers?: Record<string, string>;
+    /** Birthdays, by a chat with the person, and whether to remind of them the day before too. */
+    birthdays?: Record<string, string>;
+    birthday_day_before?: boolean;
     /** Texts sent often, put in the message box from its menu. */
     quick_replies?: string[];
     /** When chats notify, by the room ID of their tab's space, or "all" for those in none of these; else always. */
@@ -82,6 +85,11 @@ export async function setTelematSetting<K extends keyof TelematSettings>(
 ): Promise<void> {
     const content = { ...getTelematSettings(), [key]: value };
     await MatrixClientPeg.safeGet().setAccountData(SETTINGS_TYPE as never, content as never);
+}
+
+/** Changes several of them, or part of one. */
+export async function changeTelematSettings(edit: (settings: TelematSettings) => TelematSettings): Promise<void> {
+    await MatrixClientPeg.safeGet().setAccountData(SETTINGS_TYPE as never, edit(getTelematSettings()) as never);
 }
 
 /** Turns server transcription on or off; sending voice messages with text needs it, so it's turned off with it. */

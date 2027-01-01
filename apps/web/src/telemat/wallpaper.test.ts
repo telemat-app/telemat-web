@@ -59,6 +59,7 @@ describe("wallpaper", () => {
         expect(wallpaperOf(settings, "!b", on("2026-12-24"))).toBeUndefined();
         expect(wallpaperOf(settings, "!c", on("2026-12-24"))).toBe("pavuk");
         expect(wallpaperOf(settings, "!c", on("2027-09-10"))).toBe("kilim");
+        expect(wallpaperOf(settings, "!c", on("2026-12-24"), true)).toBe("korovai");
         expect(wallpaperOf({ wallpaper: { id: "of a newer version" } }, "!c")).toBeUndefined();
         expect(wallpaperOf({}, "!c", on("2026-12-24"))).toBeUndefined();
     });

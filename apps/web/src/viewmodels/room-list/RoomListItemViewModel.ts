@@ -17,7 +17,13 @@ import {
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { isEqual } from "lodash";
-import { CheckIcon, ImageIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import {
+    CalendarIcon,
+    CheckIcon,
+    ImageIcon,
+    LinkIcon,
+    UserProfileIcon,
+} from "@vector-im/compound-design-tokens/assets/web/icons";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -52,6 +58,7 @@ import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
 import { lastActivityTime } from "../../telemat/lastActivity";
+import { isBirthdayToday } from "../../telemat/birthdays";
 import { isOneToOne, people, personName } from "../../telemat/people";
 import { showPersonChooser } from "../../telemat/personChooser";
 import { typingText, watchTyping } from "../../telemat/typing";
@@ -60,6 +67,7 @@ import { snackbar } from "../../telemat/snackbar";
 import { isUnanswered } from "../../telemat/unanswered";
 import { startAnonymousViewing } from "../../telemat/anonymousViewing";
 import { showSamePersonPicker } from "../../components/views/dialogs/TelematSamePersonDialog";
+import { showBirthday } from "../../components/views/dialogs/TelematBirthdayDialog";
 import { showChatWallpaperPicker } from "../../components/views/settings/TelematWallpaperPicker";
 
 /**
@@ -433,7 +441,7 @@ export class RoomListItemViewModel
         return {
             id: room.roomId,
             room,
-            name: room.name,
+            name: withBirthday(room.name, room),
             isBold: notifState.hasAnyNotificationOrActivity,
             messagePreview,
             timestamp: lastActivityTime(room),
@@ -505,7 +513,7 @@ export class RoomListItemViewModel
         return {
             ...item,
             telematPerson: true,
-            name: personName(chats),
+            name: withBirthday(personName(chats), chats[0]),
             isBold: hasActivity,
             isFavourite: chats.some((room) => !!room.tags[DefaultTagID.Favourite]),
             canMarkAsRead,
@@ -574,6 +582,7 @@ export class RoomListItemViewModel
         }
         items.push({ label: "Background…", Icon: ImageIcon, onSelect: () => showChatWallpaperPicker(room) });
         if (!isOneToOne(room)) return items;
+        items.push({ label: "Birthday…", Icon: CalendarIcon, onSelect: () => showBirthday(room) });
         items.push({ label: "Same person as…", Icon: UserProfileIcon, onSelect: () => showSamePersonPicker(room) });
         const count = people.chatsOf(room).length;
         if (count > 1) {
@@ -730,4 +739,9 @@ export class RoomListItemViewModel
         if (tag === DefaultTagID.LowPriority) return _t("room_list|section|low_priority");
         return customSectionData[tag]?.name || tag;
     }
+}
+
+/** Telemat: a cake by the name, only on the day. */
+function withBirthday(name: string, room: Room): string {
+    return isBirthdayToday(room) ? `${name} 🎂` : name;
 }

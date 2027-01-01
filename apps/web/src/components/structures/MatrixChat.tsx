@@ -53,6 +53,8 @@ import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore"
 import { undoSend } from "../../telemat/undoSend";
 import { reminders } from "../../telemat/reminders";
 import { people } from "../../telemat/people";
+import { notifyOfBirthday } from "../../telemat/birthdayNotice";
+import { watchBirthdays } from "../../telemat/birthdays";
 import { notifyOfReminder } from "../../telemat/reminderNotice";
 import { verificationHandshake } from "../../telemat/verificationHandshake";
 import PlatformPeg from "../../PlatformPeg";
@@ -249,6 +251,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
 
     private firstSyncComplete = false;
     private firstSyncPromise: PromiseWithResolvers<void>;
+    private stopWatchingBirthdays?: () => void;
 
     private screenAfterLogin?: IScreen;
 
@@ -645,6 +648,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
     }
 
     public componentWillUnmount(): void {
+        this.stopWatchingBirthdays?.();
         document.removeEventListener("visibilitychange", this.resumeIfPaused);
         window.removeEventListener("focus", this.resumeIfPaused);
         window.removeEventListener("storage", this.onLockReleased);
@@ -1975,6 +1979,8 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         void deletedMessages.start(MatrixClientPeg.safeGet());
         undoSend.start(MatrixClientPeg.safeGet());
         reminders.start(MatrixClientPeg.safeGet(), notifyOfReminder);
+        this.stopWatchingBirthdays?.();
+        this.stopWatchingBirthdays = watchBirthdays(notifyOfBirthday);
         people.start(MatrixClientPeg.safeGet());
         // Telemat: what's new is in its own list, not in pop-ups over the page.
         ReleaseAnnouncementStore.instance.disable();
