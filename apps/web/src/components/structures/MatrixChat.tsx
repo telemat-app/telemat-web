@@ -53,6 +53,8 @@ import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore"
 import { undoSend } from "../../telemat/undoSend";
 import { reminders } from "../../telemat/reminders";
 import { people } from "../../telemat/people";
+import { calm } from "../../telemat/calm";
+import { notifyOfDigest } from "../../telemat/digestNotice";
 import { notifyOfBirthday } from "../../telemat/birthdayNotice";
 import { watchBirthdays } from "../../telemat/birthdays";
 import { notifyOfReminder } from "../../telemat/reminderNotice";
@@ -1982,6 +1984,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         this.stopWatchingBirthdays?.();
         this.stopWatchingBirthdays = watchBirthdays(notifyOfBirthday);
         people.start(MatrixClientPeg.safeGet());
+        calm.start(MatrixClientPeg.safeGet(), notifyOfDigest);
         // Telemat: what's new is in its own list, not in pop-ups over the page.
         ReleaseAnnouncementStore.instance.disable();
         // Telemat: answers the other devices which ask whether their verification request is displayed here.
@@ -2335,7 +2338,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         if (state === SyncState.Error) {
             this.subTitleStatus += `[${_t("common|offline")}] `;
         }
-        if (numUnreadRooms > 0) {
+        if (numUnreadRooms > 0 && !calm.state.dots) {
             this.subTitleStatus += `[${numUnreadRooms}]`;
         } else if (notificationState.level >= NotificationLevel.Activity) {
             this.subTitleStatus += `*`;

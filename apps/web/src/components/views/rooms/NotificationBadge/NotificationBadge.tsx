@@ -26,6 +26,9 @@ interface Props {
      */
     hideIfDot?: boolean;
 
+    /** If true, a dot is shown instead of a count. */
+    forceDot?: boolean;
+
     showUnsentTooltip?: boolean;
     tabIndex?: number;
     ariaLabel?: string;
@@ -36,6 +39,7 @@ interface Props {
 export function NotificationBadge({
     notification,
     hideIfDot,
+    forceDot,
     showUnsentTooltip,
     tabIndex,
     ariaLabel,
@@ -48,6 +52,7 @@ export function NotificationBadge({
             new NotificationBadgeViewModel({
                 ...notificationBadgeDataFromNotification(notification),
                 hideIfDot,
+                forceDot,
                 hideBold,
                 showUnsentTooltip,
                 tabIndex,
@@ -72,6 +77,10 @@ export function NotificationBadge({
     useEffect(() => {
         vm.setHideIfDot(!!hideIfDot);
     }, [vm, hideIfDot]);
+
+    useEffect(() => {
+        vm.setForceDot(!!forceDot);
+    }, [vm, forceDot]);
 
     useEffect(() => {
         vm.setHideBold(!!hideBold);

@@ -8,7 +8,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { describe, expect, it } from "vitest";
 
-import { easter, holidayOrnament, orthodoxEaster, wallpaperOf } from "./wallpaper";
+import { currentOrnament, easter, holidayOrnament, orthodoxEaster, wallpaperOf } from "./wallpaper";
 
 const on = (iso: string): Date => new Date(`${iso}T12:00:00`);
 const date = (day: Date): string => `${day.getFullYear()}-${day.getMonth() + 1}-${day.getDate()}`;
@@ -50,9 +50,20 @@ describe("wallpaper", () => {
         for (const [day, id] of Object.entries(days)) expect([day, holidayOrnament(on(day))]).toEqual([day, id]);
     });
 
+    it("changes every hour within its group, from the one chosen", () => {
+        const noon = on("2027-09-10");
+        const since = Math.floor(noon.getTime() / 3_600_000);
+        const after = (hours: number): Date => new Date(noon.getTime() + hours * 3_600_000);
+        const seen = [0, 1, 2, 3].map((hours) => currentOrnament({ id: "forest", since }, after(hours)));
+        expect(seen).toEqual(["forest", "sea", "meadow", "forest"]);
+        expect(currentOrnament({ id: "forest", since, hourly: false }, after(1))).toBe("forest");
+        expect(currentOrnament({ id: "samhain", since }, after(1))).toBe("samhain");
+        expect(currentOrnament({ id: "none", since }, after(1))).toBe("none");
+    });
+
     it("prefers a chat's own, then a holiday's, then the one for all chats", () => {
         const settings = {
-            wallpaper: { id: "kilim", holidays: true },
+            wallpaper: { id: "kilim", holidays: true, hourly: false },
             chat_wallpapers: { "!a": "cats", "!b": "none" },
         };
         expect(wallpaperOf(settings, "!a", on("2026-12-24"))).toBe("cats");
@@ -61,6 +72,14 @@ describe("wallpaper", () => {
         expect(wallpaperOf(settings, "!c", on("2027-09-10"))).toBe("kilim");
         expect(wallpaperOf(settings, "!c", on("2026-12-24"), true)).toBe("korovai");
         expect(wallpaperOf({ wallpaper: { id: "of a newer version" } }, "!c")).toBeUndefined();
-        expect(wallpaperOf({}, "!c", on("2026-12-24"))).toBeUndefined();
+        expect(wallpaperOf({}, "!c", on("2026-12-24"))).toBeOneOf([
+            "persian",
+            "bukhara",
+            "kilim",
+            "suzani",
+            "shyrdak",
+            "beniourain",
+        ]);
+        expect(wallpaperOf({ wallpaper: { id: "none" } }, "!c")).toBeUndefined();
     });
 });

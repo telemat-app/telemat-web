@@ -11,6 +11,8 @@ export enum UserTab {
     // Telemat: the messengers connected through the bridges.
     Accounts = "USER_TELEMAT_ACCOUNTS_TAB",
     Appearance = "USER_APPEARANCE_TAB",
+    // Telemat: focus, the evening and the like.
+    Calm = "USER_TELEMAT_CALM_TAB",
     Notifications = "USER_NOTIFICATIONS_TAB",
     Preferences = "USER_PREFERENCES_TAB",
     Keyboard = "USER_KEYBOARD_TAB",

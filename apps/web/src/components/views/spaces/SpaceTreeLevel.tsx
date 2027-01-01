@@ -30,6 +30,8 @@ import {
 import RoomAvatar from "../avatars/RoomAvatar";
 import { type SpaceKey } from "../../../stores/spaces";
 import SpaceTreeLevelLayoutStore from "../../../stores/spaces/SpaceTreeLevelLayoutStore";
+import { useEventEmitterState } from "../../../hooks/useEventEmitter";
+import { calm, CALM_UPDATE_EVENT } from "../../../telemat/calm";
 import { NotificationBadge } from "../rooms/NotificationBadge/NotificationBadge";
 import { _t } from "../../../languageHandler";
 import defaultDispatcher from "../../../dispatcher/dispatcher";
@@ -108,6 +110,7 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
         avatar = <RoomAvatar size={size} room={space} type="square" />;
     }
 
+    const { dots } = useEventEmitterState(calm, CALM_UPDATE_EVENT, () => calm.state);
     let notifBadge;
     if (spaceKey && notificationState) {
         let ariaLabel = _t("a11y_jump_first_unread_room");
@@ -126,6 +129,7 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
                 <NotificationBadge
                     onClick={jumpToNotification}
                     notification={notificationState}
+                    forceDot={dots}
                     className="mx_SpacePanel_notificationBadge"
                     ariaLabel={ariaLabel}
                     tabIndex={tabIndex}

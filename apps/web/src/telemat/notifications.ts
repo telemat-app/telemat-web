@@ -10,11 +10,12 @@ import { type IActionsObject } from "matrix-js-sdk/src/pushprocessor";
 import { getRoomNotifsState, RoomNotifState } from "../RoomNotifs";
 import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
 import { SDKContextClass } from "../contexts/SDKContextClass";
+import { calm } from "./calm";
 import { isQuietNow } from "./quietHours";
 
 /**
- * Telemat's notification rules, like Telemat for Android, WhatsApp and Telegram: archived chats and those in their
- * quiet hours stay quiet, and a reaction to the user's own message notifies, "Reacted 👍 to: <the message>".
+ * Telemat's notification rules, like Telemat for Android, WhatsApp and Telegram: archived chats, those in their quiet
+ * hours and those outside the user's focus stay quiet, groups may wait to notify together, and a reaction to the user's own message notifies, "Reacted 👍 to: <the message>".
  */
 
 // The homeserver's push rule for reactions to the user's own messages. Its condition (MSC3664, the reacted-to event's
@@ -40,6 +41,9 @@ export function telematPushActions(
     if (!RINGS_WHEN_ARCHIVED.has(ev.getType())) {
         if (room.tags[DefaultTagID.LowPriority]) return null;
         if (isQuietNow(room, SDKContextClass.instance.spaceStore)) return null;
+        if (!calm.isInFocus(room)) return null;
+        // Groups and channels notify together later, except for what's for the user alone.
+        if (calm.isInDigest(room) && !actions?.tweaks?.highlight) return null;
     }
     if (ev.getType() !== EventType.Reaction || actions?.notify) return actions;
     if (!reactedToOwnMessage(client, room, ev)) return actions;

@@ -4,22 +4,27 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, useState } from "react";
+import React, { type JSX, useEffect, useRef, useState } from "react";
 import { type Room } from "matrix-js-sdk/src/matrix";
+import { logger } from "matrix-js-sdk/src/logger";
 
 import { useAccountData } from "../../../hooks/useAccountData";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import Modal from "../../../Modal";
 import {
+    addBirthdays,
     type Birthday,
     birthdayOf,
     comingBirthdays,
     daysIn,
     nextBirthday,
     setBirthday,
+    telegramBirthdays,
 } from "../../../telemat/birthdays";
 import { setTelematSetting, type TelematSettings } from "../../../telemat/settings";
 import { snackbar } from "../../../telemat/snackbar";
+import { networkName } from "../../../telemat/origin";
+import AccessibleButton from "../elements/AccessibleButton";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
 import StyledCheckbox from "../elements/StyledCheckbox";
@@ -35,6 +40,50 @@ function describe(birthday: Birthday): string {
     const day = date.toLocaleDateString(undefined, { day: "numeric", month: "long" });
     const when = inDays === 0 ? "today" : inDays === 1 ? "tomorrow" : `${day}, in ${inDays} days`;
     return age ? `${when} · turns ${age}` : when;
+}
+
+/** Fills in the birthdays people show on Telegram, which takes a while the first time. */
+function FromTelegram(): JSX.Element {
+    const client = MatrixClientPeg.safeGet();
+    const [text, setText] = useState<string>();
+    const [isBusy, setBusy] = useState(false);
+    const isGone = useRef(false);
+    useEffect(() => {
+        isGone.current = false;
+        return () => void (isGone.current = true);
+    }, []);
+
+    const fill = async (): Promise<void> => {
+        setBusy(true);
+        let added = 0;
+        try {
+            for (;;) {
+                const { birthdays, checked, total, done } = await telegramBirthdays(client);
+                added += await addBirthdays(client, birthdays);
+                if (done) break;
+                setText(
+                    `Asking Telegram: ${checked} of ${total || "…"} people. You can close this and come back later.`,
+                );
+                await new Promise((resolve) => setTimeout(resolve, 5000));
+                if (isGone.current) return;
+            }
+            setText(added === 0 ? "No new ones on Telegram" : `Added ${added} from Telegram`);
+        } catch (e) {
+            logger.warn("Failed to get the birthdays from Telegram", e);
+            setText("Telegram didn't give them. Try again later.");
+        }
+        setBusy(false);
+    };
+    return (
+        <p>
+            {!isBusy && (
+                <AccessibleButton kind="link_inline" onClick={() => void fill()}>
+                    Fill in those shown on Telegram
+                </AccessibleButton>
+            )}{" "}
+            <span role="status">{text}</span>
+        </p>
+    );
 }
 
 interface Props {
@@ -54,6 +103,8 @@ export default function TelematBirthdayDialog({ room, onFinished }: Props): JSX.
     const [year, setYear] = useState(before?.year ? String(before.year) : "");
     const isYearValid = !year || (/^\d{4}$/.test(year) && +year >= 1900 && +year <= today.getFullYear());
     const others = comingBirthdays(client, settings).filter((other) => other.room !== room);
+
+    const [hasTelegram] = useState(() => client.getVisibleRooms().some((chat) => networkName(chat) === "Telegram"));
 
     const save = (birthday: Birthday | undefined, done: string): void => {
         onFinished();
@@ -104,6 +155,7 @@ export default function TelematBirthdayDialog({ room, onFinished }: Props): JSX.
                 >
                     Remind me the day before too, for all birthdays
                 </StyledCheckbox>
+                {hasTelegram && <FromTelegram />}
                 {others.length > 0 && (
                     <>
                         <h3>Coming up</h3>

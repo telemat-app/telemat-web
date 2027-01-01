@@ -14,6 +14,9 @@ import Modal from "../../../Modal";
 import { type TelematSettings } from "../../../telemat/settings";
 import { snackbar } from "../../../telemat/snackbar";
 import {
+    chooseWallpaper,
+    currentOrnament,
+    DEFAULT_ORNAMENT,
     holidayOrnament,
     OPACITY,
     type Ornament,
@@ -47,9 +50,9 @@ function Picker({ roomId }: PickerProps): JSX.Element {
     const isDark = useIsDark();
     const { wallpaper } = settings;
     const strength = wallpaper?.strength ?? "medium";
-    const selected = roomId ? settings.chat_wallpapers?.[roomId] : (wallpaper?.id ?? "none");
+    const selected = roomId ? settings.chat_wallpapers?.[roomId] : (wallpaper?.id ?? DEFAULT_ORNAMENT);
     const pick = (id: string | undefined): void =>
-        save(roomId ? setChatWallpaper(roomId, id) : setWallpaper({ id: id ?? "none" }));
+        save(roomId ? setChatWallpaper(roomId, id) : chooseWallpaper(id ?? "none"));
 
     const choice = (id: string | undefined, title: string, about: string, preview?: ReactNode): JSX.Element => (
         <button
@@ -77,6 +80,10 @@ function Picker({ roomId }: PickerProps): JSX.Element {
             />,
         );
     const [today] = useState(() => holidayOrnament(new Date()));
+    const now = ORNAMENTS.flatMap(({ ornaments }) => ornaments).find(
+        ({ id }) => id === currentOrnament(wallpaper, new Date()),
+    );
+    const isHourly = wallpaper?.hourly !== false;
     const holiday = ORNAMENTS.flatMap(({ ornaments }) => ornaments).find(({ id }) => id === today);
 
     return (
@@ -94,6 +101,18 @@ function Picker({ roomId }: PickerProps): JSX.Element {
                                 {label}
                             </ChatFilter>
                         ))}
+                    </div>
+                    <div className="mx_TelematWallpaperPicker_row">
+                        <ChatFilter
+                            selected={isHourly}
+                            aria-pressed={isHourly}
+                            onClick={() => save(setWallpaper({ hourly: !isHourly }))}
+                        >
+                            Change every hour
+                        </ChatFilter>
+                        <span className="mx_TelematWallpaperPicker_hint">
+                            {isHourly && now ? `Now: ${now.title}` : "To the next one of the same group"}
+                        </span>
                     </div>
                     <div className="mx_TelematWallpaperPicker_row">
                         <ChatFilter

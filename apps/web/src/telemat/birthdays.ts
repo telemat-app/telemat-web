@@ -7,6 +7,7 @@ Please see LICENSE files in the repository root for full details.
 import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
 
 import { MatrixClientPeg } from "../MatrixClientPeg";
+import { authedFetch } from "./authedFetch";
 import { people } from "./people";
 import { changeTelematSettings, getTelematSettings, type TelematSettings } from "./settings";
 
@@ -98,6 +99,39 @@ export function comingBirthdays(
             return room && birthday ? [{ room, birthday, next: nextBirthday(birthday) }] : [];
         })
         .sort((a, b) => a.next.inDays - b.next.inDays);
+}
+
+interface TelegramBirthdays {
+    birthdays: { room_id: string; birthday: string }[];
+    /** How many of the people have been looked up, as Telegram tells one at a time. */
+    checked: number;
+    total: number;
+    done: boolean;
+}
+
+/** The birthdays people show to the user on Telegram, as far as its bridge has looked them up. */
+export async function telegramBirthdays(client: MatrixClient): Promise<TelegramBirthdays> {
+    const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridge`);
+    url.searchParams.set("bridge", "telegram");
+    url.searchParams.set("path", "/v3/seva/birthdays");
+    const response = await authedFetch(client, url);
+    if (!response.ok) throw new Error(`The bridge answered ${response.status}`);
+    return response.json();
+}
+
+/** Writes down those that aren't yet, by any chat with the person, and says how many. */
+export async function addBirthdays(client: MatrixClient, found: TelegramBirthdays["birthdays"]): Promise<number> {
+    let added: [string, string][] = [];
+    await changeTelematSettings((settings) => {
+        added = found.flatMap(({ room_id: roomId, birthday }): [string, string][] => {
+            const room = client.getRoom(roomId);
+            return room && parseBirthday(birthday) && !birthdayOf(room, settings) ? [[roomId, birthday]] : [];
+        });
+        return added.length
+            ? { ...settings, birthdays: { ...settings.birthdays, ...Object.fromEntries(added) } }
+            : settings;
+    });
+    return added.length;
 }
 
 /** Tells of the day's birthdays, each once on this device, and of tomorrow's where the user wants that. */

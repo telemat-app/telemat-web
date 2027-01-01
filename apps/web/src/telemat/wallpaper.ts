@@ -25,25 +25,34 @@ export function useIsDark(): boolean {
 export type WallpaperStrength = "soft" | "medium" | "rich";
 
 export interface Wallpaper {
-    /** An ornament of the catalogue, or "none". */
+    /** An ornament of the catalogue, or "none"; unset, the default one. */
     id?: string;
     strength?: WallpaperStrength;
     /** Whether a holiday's ornament takes its place on the days of the holiday. */
     holidays?: boolean;
+    /** Whether it changes every hour to the next one of its group; unset, it does. */
+    hourly?: boolean;
+    /** The hour it was chosen in, counted from 1970: it's the first to be seen. */
+    since?: number;
 }
 
 export interface Ornament {
     id: string;
     title: string;
     about: string;
+    /** The colours it's drawn on, in light and dark themes. */
+    ground: string[];
 }
 
 /** The ornaments to choose from; they're drawn by make.py of telemat-server, for the Android app too. */
 export const ORNAMENTS: { group: string; ornaments: Ornament[] }[] = catalogue;
 
-export const OPACITY: Record<WallpaperStrength, number> = { soft: 0.4, medium: 0.7, rich: 1 };
+export const OPACITY: Record<WallpaperStrength, number> = { soft: 0.35, medium: 0.6, rich: 1 };
 
-const IDS = new Set(ORNAMENTS.flatMap(({ ornaments }) => ornaments.map(({ id }) => id)));
+/** The ornament of who hasn't chosen one, or none. */
+export const DEFAULT_ORNAMENT = "persian";
+
+const BY_ID = new Map(ORNAMENTS.flatMap(({ ornaments }) => ornaments).map((ornament) => [ornament.id, ornament]));
 
 // The first day of each: both follow the moon, so they're listed.
 const LUNAR_NEW_YEAR = ["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11", "2033-01-31", "2034-02-19", "2035-02-08"]; // prettier-ignore
@@ -105,6 +114,21 @@ export function holidayOrnament(day: Date): string | undefined {
     return undefined;
 }
 
+const HOUR = 3_600_000;
+
+/** The group of an ornament, if its ornaments take turns: those of holidays wait for their days. */
+const turnsOf = (id: string): Ornament[] | undefined =>
+    ORNAMENTS.find(({ group, ornaments }) => group !== "Holidays" && ornaments.some((o) => o.id === id))?.ornaments;
+
+/** The ornament for all chats at a time, as they change every hour. */
+export function currentOrnament(wallpaper: Wallpaper | undefined, now: Date): string {
+    const id = wallpaper?.id ?? DEFAULT_ORNAMENT;
+    const turns = wallpaper?.hourly === false ? undefined : turnsOf(id);
+    if (!turns) return id;
+    const hours = Math.max(0, Math.floor(now.getTime() / HOUR) - (wallpaper?.since ?? 0));
+    return turns[(turns.findIndex((o) => o.id === id) + hours) % turns.length].id;
+}
+
 /** The ornament behind a chat's messages on a day: the chat's own, its person's birthday's or a holiday's, or the one for all. */
 export function wallpaperOf(
     settings: TelematSettings,
@@ -113,17 +137,24 @@ export function wallpaperOf(
     isBirthday = false,
 ): string | undefined {
     const holiday = isBirthday ? "korovai" : holidayOrnament(day);
-    const general = (settings.wallpaper?.holidays && holiday) || settings.wallpaper?.id;
+    const general = (settings.wallpaper?.holidays && holiday) || currentOrnament(settings.wallpaper, day);
     const id = settings.chat_wallpapers?.[roomId] ?? general;
     // Another version of the app may have more of them.
-    return id && IDS.has(id) ? id : undefined;
+    return BY_ID.has(id) ? id : undefined;
 }
+
+/** The colour an ornament is drawn on. */
+export const groundOf = (id: string, isDark: boolean): string | undefined => BY_ID.get(id)?.ground[isDark ? 1 : 0];
 
 export const ornamentUrl = (id: string, isDark: boolean): string => `ornaments/${id}-${isDark ? "dark" : "light"}.svg`;
 
 export async function setWallpaper(values: Wallpaper): Promise<void> {
     await changeTelematSettings((settings) => ({ ...settings, wallpaper: { ...settings.wallpaper, ...values } }));
 }
+
+/** Chooses the ornament for all chats, "none" for a plain background. */
+export const chooseWallpaper = (id: string): Promise<void> =>
+    setWallpaper({ id, since: Math.floor(Date.now() / HOUR) });
 
 /** Gives one chat its own, "none" for a plain one, or takes it away. */
 export async function setChatWallpaper(roomId: string, id: string | undefined): Promise<void> {

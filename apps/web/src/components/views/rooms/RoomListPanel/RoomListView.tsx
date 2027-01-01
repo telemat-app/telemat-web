@@ -21,6 +21,7 @@ import { Landmark, LandmarkNavigation } from "../../../../accessibility/Landmark
 import { RoomListViewModel } from "../../../../viewmodels/room-list/RoomListViewModel";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { ArchivedChats, ArchiveHeader } from "./ArchivedChats";
+import { FocusBar } from "./FocusBar";
 import { DisconnectedRow } from "./DisconnectedRow";
 import { LaterRow } from "./LaterRow";
 import { useEmptyList } from "./EmptyList";
@@ -111,6 +112,7 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
+            <FocusBar />
             <ArchiveHeader />
             <ChatFilters />
             <AccountChips />

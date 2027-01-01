@@ -82,7 +82,10 @@ export const NotificationDecoration: React.FC<NotificationDecorationProps> = ({
             )}
             {invited && <EmailSolidIcon width="20px" height="20px" fill="var(--cpd-color-icon-accent-primary)" />}
             {isMention && <MentionIcon width="20px" height="20px" fill="var(--cpd-color-icon-accent-primary)" />}
-            {(isMention || isNotification) && <UnreadCounter count={count || null} />}
+            {(isMention || isNotification) && (
+                // Telemat: without a number it's only a dot.
+                <UnreadCounter count={count || null} style={count ? undefined : { transform: "scale(0.5)" }} />
+            )}
             {isActivityNotification && <Unread />}
             {muted && <NotificationsOffSolidIcon width="20px" height="20px" fill="var(--cpd-color-icon-tertiary)" />}
         </Flex>

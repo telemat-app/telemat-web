@@ -17,6 +17,7 @@ import { UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 import { UPDATE_EVENT } from "../../../../stores/AsyncStore";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { filterKeysFor } from "../../../../viewmodels/room-list/RoomListViewModel";
+import { calm, CALM_UPDATE_EVENT } from "../../../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chatFilters";
 import { useShowArchived } from "../../../../telemat/offered";
 import { usePhoneBack } from "../../../../telemat/phoneBack";
@@ -56,6 +57,7 @@ export function ArchivedChats(): JSX.Element | null {
     const roomListStore = sdkContext.roomListStore;
     const spaceStore = sdkContext.spaceStore;
     const showArchived = useShowArchived();
+    const { isFocused } = useEventEmitterState(calm, CALM_UPDATE_EVENT, () => calm.state);
     const [archived, setArchived] = useState<Archived>({ count: 0, unread: 0, rooms: [] });
 
     const recount = useCallback(() => {
@@ -89,7 +91,7 @@ export function ArchivedChats(): JSX.Element | null {
         };
     }, [roomListStore, spaceStore, recount]);
 
-    if (showArchived || archived.count === 0) return null;
+    if (showArchived || archived.count === 0 || isFocused) return null;
     return (
         <button className="mx_TelematArchived" onClick={() => chatFilters.setShowArchived(true)}>
             <span className="mx_TelematArchived_icon" aria-hidden>

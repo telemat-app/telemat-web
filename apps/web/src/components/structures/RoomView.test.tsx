@@ -109,6 +109,9 @@ vi.mock("./NewTimelinePanel", () => ({
     },
 }));
 
+// The background changes by the hour.
+vi.mock("../views/elements/TelematWallpaper", () => ({ TelematWallpaper: () => null }));
+
 describe("RoomView", () => {
     let cli: MockedObject<MatrixClient>;
     let room: Room;

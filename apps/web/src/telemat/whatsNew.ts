@@ -22,6 +22,14 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2027-01-03",
+        items: [
+            "Settings → Calm: focus on your favourite chats, let groups notify together a few times a day, an evening mode with warmer colours, dots instead of numbers, and a chat list with the names only.",
+            "Chat backgrounds blend in with the whole chat, are smaller, and there are 19 more, from Japan to Samoa. They start with carpets and change every hour; both can be turned off in Settings → Appearance.",
+            "Birthdays can be filled in from Telegram: “Birthday…” in a chat's menu.",
+        ],
+    },
+    {
         date: "2027-01-02",
         items: [
             "Chat backgrounds: ornaments of many cultures, from Petrykivka flowers to Bukhara carpets, woven robots and holidays. Settings → Appearance, or “Background…” in a chat's menu.",

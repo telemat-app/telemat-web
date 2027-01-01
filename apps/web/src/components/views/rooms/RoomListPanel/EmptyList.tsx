@@ -10,10 +10,12 @@ import { Button } from "@vector-im/compound-web";
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { FilterEnum } from "../../../../stores/room-list-v3/skip-list/filters";
+import { calm, CALM_UPDATE_EVENT } from "../../../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chatFilters";
+import { endFocus } from "./FocusBar";
 
 const NOTHING: Partial<Record<FilterEnum, string>> = {
-    [FilterEnum.UnreadFilter]: "No unread chats",
+    [FilterEnum.UnreadFilter]: "You're all caught up 🍵",
     [FilterEnum.UnansweredFilter]: "Nobody waits for your answer",
     [FilterEnum.PeopleFilter]: "No chats with people",
     [FilterEnum.RoomsFilter]: "No groups",
@@ -32,8 +34,19 @@ export function useEmptyList(): JSX.Element | undefined {
         communityId: chatFilters.communityId,
         showArchived: chatFilters.showArchived,
     }));
+    const { isFocused } = useEventEmitterState(calm, CALM_UPDATE_EVENT, () => calm.state);
     const isFiltering = filter !== undefined || communityId !== undefined;
-    if (!isFiltering && !showArchived) return undefined;
+    if (!isFiltering && !showArchived) {
+        if (!isFocused) return undefined;
+        return (
+            <div className="mx_TelematEmptyList" data-testid="empty-room-list">
+                <span>No favourites here</span>
+                <Button kind="tertiary" onClick={endFocus}>
+                    End the focus
+                </Button>
+            </div>
+        );
+    }
 
     let title = (filter && NOTHING[filter]) ?? (showArchived ? "No archived chats" : "No chats");
     const community = communityId && client?.getRoom(communityId)?.name;
@@ -44,7 +57,6 @@ export function useEmptyList(): JSX.Element | undefined {
             <span>{title}</span>
             <Button
                 kind="tertiary"
-
                 onClick={() => (isFiltering ? chatFilters.clear() : chatFilters.setShowArchived(false))}
             >
                 {!isFiltering ? "Back to the chats" : showArchived ? "Show all archived chats" : "Show all chats"}

@@ -58,6 +58,7 @@ import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
 import { lastActivityTime } from "../../telemat/lastActivity";
+import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { isBirthdayToday } from "../../telemat/birthdays";
 import { isOneToOne, people, personName } from "../../telemat/people";
 import { showPersonChooser } from "../../telemat/personChooser";
@@ -160,6 +161,12 @@ export class RoomListItemViewModel
         );
         this.disposables.track(() => {
             SettingsStore.unwatchSetting(settingsWatchRef);
+        });
+
+        // Telemat: dots for the numbers, or no previews.
+        this.disposables.trackListener(calm, CALM_UPDATE_EVENT, () => {
+            this.updateItem();
+            void this.loadAndSetMessagePreview();
         });
 
         // Subscribe to settings changes for section toggle
@@ -326,6 +333,7 @@ export class RoomListItemViewModel
 
         const typing = typingText(this.props.room);
         if (typing) return typing;
+        if (calm.state.hidePreviews) return undefined;
 
         const messagePreviewTag = this.getMessagePreviewTag();
         const preview = await MessagePreviewStore.instance.getPreviewForRoom(this.props.room, messagePreviewTag);
@@ -453,7 +461,8 @@ export class RoomListItemViewModel
                 isActivityNotification: notifState.isActivityNotification,
                 isNotification: notifState.isNotification,
                 hasUnreadCount: notifState.hasUnreadCount,
-                count: notifState.count,
+                // Without one, it's a dot.
+                count: calm.state.dots ? 0 : notifState.count,
                 muted: isNotificationMute,
                 callType: hasParticipantsInCall ? callType : undefined,
             },
@@ -526,7 +535,7 @@ export class RoomListItemViewModel
                 isActivityNotification: !hasUnreadCount && counted.some((state) => state.isActivityNotification),
                 isNotification: counted.some((state) => state.isNotification),
                 hasUnreadCount,
-                count: counted.reduce((sum, state) => sum + state.count, 0),
+                count: calm.state.dots ? 0 : counted.reduce((sum, state) => sum + state.count, 0),
                 muted: loud.length === 0,
             },
         };

@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { type CalmSettings } from "./calm";
 import { type Wallpaper } from "./wallpaper";
 import { MatrixClientPeg } from "../MatrixClientPeg";
 import { type NotifyHours } from "./quietHours";
@@ -39,6 +40,8 @@ export interface TelematSettings {
     /** The ornament behind the messages of all chats, and those of chats with their own, by room ID. */
     wallpaper?: Wallpaper;
     chat_wallpapers?: Record<string, string>;
+    /** What makes the app calmer. */
+    calm?: CalmSettings;
     /** Birthdays, by a chat with the person, and whether to remind of them the day before too. */
     birthdays?: Record<string, string>;
     birthday_day_before?: boolean;

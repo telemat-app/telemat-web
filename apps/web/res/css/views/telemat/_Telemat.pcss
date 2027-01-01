@@ -2377,6 +2377,8 @@ Please see LICENSE files in the repository root for full details.
     inset: 0;
     background-repeat: repeat;
     background-position: center top;
+    /* It fades out towards the header and the message box. */
+    mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
     pointer-events: none;
 
     ~ .mx_RoomView_messagePanel {
@@ -2384,13 +2386,27 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+.mx_RoomView:has(.mx_TelematWallpaper) {
+    background: var(--telemat-ground);
+
+    .mx_RoomHeader,
+    .mx_RoomView_body,
+    .mx_MessageComposer {
+        background: var(--telemat-ground);
+    }
+
+    .mx_MessageComposer_wrapper {
+        border-top: none;
+    }
+}
+
 .mx_RoomView_timeline:has(> .mx_TelematWallpaper) {
-    /* What others write, on a plain ground of its own rather than a grey one over the colours. */
-    .mx_EventTile {
+    /* What others write, white rather than grey on the colours. */
+    .cpd-theme-light & .mx_EventTile {
         --event-tile-bubble-other-background: var(--cpd-color-bg-canvas-default);
     }
 
-    /* What's written right on the ground gets one too. */
+    /* The ornament keeps away from what's written right on it. */
     .mx_TimelineSeparator > :not(hr),
     .mx_NewRoomIntro,
     .mx_GenericEventListSummary:not([data-layout="bubble"] *),
@@ -2398,7 +2414,7 @@ Please see LICENSE files in the repository root for full details.
     .mx_GenericEventListSummary_toggle {
         padding: var(--cpd-space-1x) var(--cpd-space-3x);
         border-radius: var(--cpd-space-4x);
-        background: var(--cpd-color-bg-canvas-default);
+        background: var(--telemat-ground);
     }
 
     .mx_NewRoomIntro {
@@ -2495,7 +2511,39 @@ Please see LICENSE files in the repository root for full details.
 .mx_TelematWallpaperPicker_ornament {
     position: absolute;
     inset: 0;
-    background-size: auto 130px;
+    background-size: auto 90px;
+}
+
+/* Above the chats while only the favourites are listed. */
+.mx_TelematFocusBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cpd-space-2x);
+    margin: var(--cpd-space-2x) var(--cpd-space-3x);
+    padding: var(--cpd-space-2x) var(--cpd-space-2x) var(--cpd-space-2x) var(--cpd-space-4x);
+    border-radius: 12px;
+    background: var(--cpd-color-bg-subtle-secondary);
+}
+
+.mx_TelematFocusBar_text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+
+    strong {
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-semibold);
+    }
+}
+
+/* Nothing of the other chats, also not how many wait in the tabs. */
+:root[data-focus] {
+    .mx_SpacePanel_badgeContainer {
+        display: none;
+    }
 }
 
 /* Choosing files: over each one, what chooses it. */

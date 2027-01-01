@@ -30,6 +30,7 @@ import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import { Communities } from "../../telemat/communities";
 import { people, PEOPLE_UPDATE_EVENT } from "../../telemat/people";
 import { PeopleRows } from "../../telemat/peopleRows";
+import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
 import {
     RoomNotificationStateStore,
@@ -141,6 +142,18 @@ export function filterKeysFor(activeFilter: FilterEnum | undefined, showArchived
     if (activeFilter !== undefined) keys.push(activeFilter);
     keys.push(showArchived ? FilterEnum.LowPriorityFilter : NOT_ARCHIVED_FILTER);
     return keys;
+}
+
+/** Only the favourites, while the user focuses (Telemat). */
+function inFocus(result: RoomsResult): RoomsResult {
+    if (!calm.state.isFocused) return result;
+    return {
+        ...result,
+        sections: result.sections.map((section) => ({
+            ...section,
+            rooms: section.rooms.filter((room) => calm.isInFocus(room)),
+        })),
+    };
 }
 
 /**
@@ -264,7 +277,11 @@ export class RoomListViewModel
         const peopleRows = new PeopleRows(props.spaceStore);
         const roomsResult = peopleRows.apply(
             communities.apply(
-                props.roomListStore.getSortedRoomsInActiveSpace(filterKeysFor(activeFilter, chatFilters.showArchived)),
+                inFocus(
+                    props.roomListStore.getSortedRoomsInActiveSpace(
+                        filterKeysFor(activeFilter, chatFilters.showArchived),
+                    ),
+                ),
                 chatFilters.communityId,
             ),
         );
@@ -311,6 +328,7 @@ export class RoomListViewModel
         this.disposables.trackListener(chatFilters, CHAT_FILTERS_UPDATE_EVENT, this.onChatFiltersUpdate);
 
         this.disposables.trackListener(people, PEOPLE_UPDATE_EVENT, () => this.refilter());
+        this.disposables.trackListener(calm, CALM_UPDATE_EVENT, () => this.refilter());
 
         // Subscribe to room list loaded
         this.disposables.trackListener(this.props.roomListStore, RoomListStoreV3Event.ListsLoaded, this.onListsLoaded);
@@ -461,7 +479,7 @@ export class RoomListViewModel
     private sortedRooms(filterKeys?: FilterKey[]): RoomsResult {
         const result = this.peopleRows.apply(
             this.communities.apply(
-                this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys),
+                inFocus(this.props.roomListStore.getSortedRoomsInActiveSpace(filterKeys)),
                 chatFilters.communityId,
             ),
         );
