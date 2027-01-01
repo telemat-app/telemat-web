@@ -6,7 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import React, { type JSX, createRef, type ReactNode, useEffect } from "react";
+import React, { type JSX, createRef, type ReactNode, useEffect, useRef } from "react";
 import classNames from "classnames";
 import {
     type IEventRelation,
@@ -92,13 +92,59 @@ let instanceCount = 0;
 interface ISendButtonProps {
     onClick: (ev: ButtonEvent) => void;
     title?: string; // defaults to something generic
+    onSchedule?: () => void;
+}
+
+/** How long the send button is held to schedule, as long as browsers take for a context menu. */
+const HOLD_MS = 500;
+
+/** Lifting the finger clicks what has opened under it, which would close it at once. */
+function ignoreClickOfHold(): void {
+    const ignore = (ev: MouseEvent): void => {
+        ev.stopPropagation();
+        ev.preventDefault();
+    };
+    window.addEventListener("click", ignore, { capture: true });
+    const stop = (): void => void setTimeout(() => window.removeEventListener("click", ignore, { capture: true }), 100);
+    for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, stop, { once: true });
 }
 
 function SendButton(props: ISendButtonProps): JSX.Element {
+    const { onClick, onSchedule } = props;
+    const timer = useRef<number>(undefined);
+    const wasHeld = useRef(false);
+    const isTouch = useRef(false);
+    const release = (): void => clearTimeout(timer.current);
+    useEffect(() => release, []);
+    // Telemat: held, or clicked with the right button, it schedules, like Telegram's.
+    const schedule = (): void => {
+        release();
+        if (wasHeld.current) return;
+        wasHeld.current = true;
+        if (isTouch.current) ignoreClickOfHold();
+        onSchedule?.();
+    };
+    const press = (ev: React.PointerEvent): void => {
+        wasHeld.current = false;
+        isTouch.current = ev.pointerType !== "mouse";
+        if (onSchedule && isTouch.current) timer.current = window.setTimeout(schedule, HOLD_MS);
+    };
     return (
         <AccessibleButton
             className="mx_MessageComposer_sendMessage"
-            onClick={props.onClick}
+            onClick={(ev: ButtonEvent) => {
+                if (!wasHeld.current) onClick(ev);
+                wasHeld.current = false;
+            }}
+            onPointerDown={press}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onPointerLeave={release}
+            onContextMenu={(ev: React.MouseEvent) => {
+                if (!onSchedule) return;
+                ev.preventDefault();
+                schedule();
+            }}
             title={props.title ?? _t("composer|send_button_title")}
             data-testid="sendmessagebtn"
         >
@@ -792,6 +838,8 @@ export class MessageComposer extends React.Component<IProps, IState> {
         const showSendButton =
             canSendMessages && (!this.state.isComposerEmpty || this.hasAttachments || this.state.haveRecording);
 
+        const canSchedule = showSendButton && !this.state.haveRecording && !this.state.isWysiwygLabEnabled;
+
         const classes = classNames({
             "mx_MessageComposer": true,
             "mx_MessageComposer--compact": this.props.compact,
@@ -829,6 +877,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     onFullScreenClick={
                                         this.state.isWysiwygLabEnabled ? undefined : this.onFullScreenClick
                                     }
+                                    onScheduleClick={canSchedule ? this.scheduleMessage : undefined}
                                     setStickerPickerOpen={this.setStickerPickerOpen}
                                     showLocationButton={
                                         !window.electron && SettingsStore.getValue(UIFeature.LocationSharing)
@@ -840,7 +889,8 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                     toggleButtonMenu={this.toggleButtonMenu}
                                 />
                             )}
-                            {showSendButton && !this.state.haveRecording && !this.state.isWysiwygLabEnabled && (
+                            {/* On phones it's in the menu, and by holding the send button. */}
+                            {canSchedule && !isPhone() && (
                                 <AccessibleButton
                                     className="mx_MessageComposer_button mx_TelematScheduleButton"
                                     onClick={this.scheduleMessage}
@@ -860,6 +910,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
                                 <SendButton
                                     key="controls_send"
                                     onClick={this.sendMessage}
+                                    onSchedule={canSchedule ? this.scheduleMessage : undefined}
                                     title={
                                         this.state.haveRecording ? _t("composer|send_button_voice_message") : undefined
                                     }

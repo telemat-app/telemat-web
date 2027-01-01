@@ -316,10 +316,7 @@ const SessionManagerTab: React.FC<{
                         heading="Verify another device"
                         description="Signed in on another device, and it asks you to confirm your identity? Get a code here and enter it there. It works even when a verification request doesn't get through."
                     >
-                        <AccessibleButton
-                            kind="primary"
-                            onClick={() => void verifyWithCode().then(refreshDevices)}
-                        >
+                        <AccessibleButton kind="primary" onClick={() => void verifyWithCode().then(refreshDevices)}>
                             Verify another device
                         </AccessibleButton>
                     </SettingsSubsection>

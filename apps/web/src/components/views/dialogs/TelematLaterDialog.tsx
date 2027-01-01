@@ -12,6 +12,7 @@ import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import { Action } from "../../../dispatcher/actions";
 import dis from "../../../dispatcher/dispatcher";
 import { type ViewRoomPayload } from "../../../dispatcher/payloads/ViewRoomPayload";
+import { isPhone } from "../../../telemat/phone";
 import { messageText } from "../../../telemat/messageText";
 import { isDue, type Reminder, reminders, REMINDERS_UPDATE_EVENT } from "../../../telemat/reminders";
 import {
@@ -62,8 +63,8 @@ export default function TelematLaterDialog({ onFinished }: Props): JSX.Element {
             <div className="mx_Dialog_content mx_TelematScheduled">
                 {messages.length === 0 && all.length === 0 && (
                     <div className="mx_TelematScheduledDialog_empty">
-                        No reminders and no scheduled messages. “Remind me” in a message's menu brings it back later;
-                        the clock by Send sends what you wrote later.
+                        No reminders and no scheduled messages. “Remind me” in a message's menu brings it back later;{" "}
+                        {isPhone() ? "holding the send button" : "the clock by Send"} sends what you wrote later.
                     </div>
                 )}
                 {groups.map(({ title, reminders }) => (

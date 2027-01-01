@@ -5,7 +5,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import { type MatrixClient, Method } from "matrix-js-sdk/src/matrix";
-import { decodeBase64, encodeUnpaddedBase64 } from "matrix-js-sdk/src/base64";
+import { decodeBase64, encodeUnpaddedBase64 } from "matrix-js-sdk/src/matrix";
 
 import { ensureOwnKeys } from "./ownKeys";
 

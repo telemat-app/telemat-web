@@ -244,14 +244,14 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
         return (
             <SettingsTab>
                 <SettingsSection>
-                    {bugReportingSection}
-                    <SettingsSubsection heading={_t("common|faq")} description={faqText} />
                     <SettingsSubsection heading="What's new">
                         <AccessibleButton kind="primary_outline" onClick={() => showWhatsNew()}>
                             See what's new in Telemat
                         </AccessibleButton>
                     </SettingsSubsection>
                     <TelematWhatsSynced />
+                    {bugReportingSection}
+                    <SettingsSubsection heading={_t("common|faq")} description={faqText} />
                     <SettingsSubsection heading={_t("setting|help_about|versions")}>
                         <SettingsSubsectionText>
                             <CopyableText getTextToCopy={this.getVersionTextToCopy}>

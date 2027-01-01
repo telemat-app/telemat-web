@@ -74,7 +74,6 @@ import { attachmentsKey, composerAttachments, sendAttached } from "../../../tele
 import { joinParts, undoSend, type UndoneDraft } from "../../../telemat/undoSend";
 import { scheduledMessages } from "../../../telemat/scheduled";
 import { type MessageComposerUrlPreviewSnapshot } from "@element-hq/web-shared-components";
-import { isPhone } from "../../../telemat/phone";
 
 // The prefix used when persisting editor drafts to localstorage.
 export const EDITOR_STATE_STORAGE_PREFIX = "mx_cider_state_";
@@ -165,11 +164,10 @@ interface ISendMessageComposerState {
     /** Telemat: the text is long, so the box can be opened bigger, like Telegram's. */
     overflowing: boolean;
     expanded: boolean;
-    hasText: boolean;
 }
 
 export class SendMessageComposer extends React.Component<ISendMessageComposerProps, ISendMessageComposerState> {
-    public state: ISendMessageComposerState = { overflowing: false, expanded: false, hasText: false };
+    public state: ISendMessageComposerState = { overflowing: false, expanded: false };
     private rootRef = createRef<HTMLDivElement>();
 
     public static contextType = RoomContext;
@@ -822,13 +820,8 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         const overflowing = input.scrollHeight > LONG_TEXT_HEIGHT_PX || input.scrollHeight > input.clientHeight + 4;
         // Once sent, the box closes again.
         const expanded = this.state.expanded && (byTyping || !this.model.isEmpty);
-        const hasText = !this.model.isEmpty;
-        if (
-            overflowing !== this.state.overflowing ||
-            expanded !== this.state.expanded ||
-            hasText !== this.state.hasText
-        ) {
-            this.setState({ overflowing, expanded, hasText });
+        if (overflowing !== this.state.overflowing || expanded !== this.state.expanded) {
+            this.setState({ overflowing, expanded });
         }
     }
 
@@ -858,7 +851,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
                 onClick={this.focusComposer}
                 onKeyDown={this.onKeyDown}
             >
-                {(this.state.overflowing || this.state.expanded || (isPhone() && this.state.hasText)) && (
+                {(this.state.overflowing || this.state.expanded) && (
                     <button
                         type="button"
                         className="mx_SendMessageComposer_expand"

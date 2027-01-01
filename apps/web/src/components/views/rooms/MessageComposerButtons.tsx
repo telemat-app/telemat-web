@@ -19,6 +19,7 @@ import {
 import React, { type JSX, type ReactElement, type ReactNode, useContext } from "react";
 import {
     ExpandIcon,
+    TimeIcon,
     MicOnIcon,
     OverflowHorizontalIcon,
     PollsIcon,
@@ -63,6 +64,8 @@ interface IProps {
     onVideoMessageClick: () => void;
     /** Telemat: opens the text box over the whole screen, on phones. */
     onFullScreenClick?: () => void;
+    /** Telemat: schedules what's written, on phones; elsewhere there's a button. */
+    onScheduleClick?: () => void;
     relation?: IEventRelation;
     /** The event the composer is replying to, if any */
     replyToEvent?: MatrixEvent;
@@ -106,6 +109,7 @@ const MessageComposerButtons: React.FC<IProps> = (props: IProps) => {
             phone ? null : voiceRecordingButton(props),
         ];
         moreButtons = [
+            phone ? scheduleButton(props) : null,
             // This a textual list of buttons, so we can't use the UploadButton here.
             roomUploadSnapshot.options.map(({ type, icon: Icon, label }) => (
                 <IconizedContextMenuOption
@@ -244,6 +248,19 @@ function videoMessageButton(props: IProps): ReactElement | null {
             title="Video message"
         >
             <VideoCallIcon />
+        </CollapsibleButton>
+    ) : null;
+}
+
+function scheduleButton(props: IProps): ReactElement | null {
+    return props.onScheduleClick ? (
+        <CollapsibleButton
+            key="schedule"
+            className="mx_MessageComposer_button"
+            onClick={props.onScheduleClick}
+            title="Schedule message"
+        >
+            <TimeIcon />
         </CollapsibleButton>
     ) : null;
 }

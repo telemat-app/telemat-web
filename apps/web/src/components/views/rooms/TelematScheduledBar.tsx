@@ -45,9 +45,9 @@ export function TelematScheduledBar({ roomId }: { roomId: string }): JSX.Element
             <button type="button" className="mx_TelematScheduled_header" onClick={() => setOpen(!open)}>
                 <TimeIcon width="16px" height="16px" />
                 <span>
-                    {messages.length === 1 ? "1 scheduled message" : `${messages.length} scheduled messages`}
-                    {" · next "}
-                    {formatSendAt(messages[0].sendAt)}
+                    {messages.length === 1
+                        ? `Scheduled for ${formatSendAt(messages[0].sendAt)}`
+                        : `${messages.length} scheduled messages · the next ${formatSendAt(messages[0].sendAt)}`}
                 </span>
                 <span className="mx_TelematScheduled_toggle">{open ? "Hide" : "Show"}</span>
             </button>

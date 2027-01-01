@@ -24,6 +24,7 @@ import { UIFeature } from "../../../../../settings/UIFeature";
 import { type ActionPayload } from "../../../../../dispatcher/payloads";
 import SettingsFlag from "../../../elements/SettingsFlag";
 import EventIndexPanel from "../../EventIndexPanel";
+import EventIndexPeg from "../../../../../indexing/EventIndexPeg";
 import InlineSpinner from "../../../elements/InlineSpinner";
 import { PosthogAnalytics } from "../../../../../PosthogAnalytics";
 import { showDialog as showAnalyticsLearnMoreDialog } from "../../../dialogs/AnalyticsLearnMoreDialog";
@@ -355,10 +356,13 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
         return (
             <SettingsTab>
                 {warning}
-                <SetIntegrationManager />
-                <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>
+                {/* Telemat: only where the app can index messages itself; elsewhere search doesn't need it. */}
+                {EventIndexPeg.platformHasSupport() && (
+                    <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>
+                )}
                 {privacySection}
                 {advancedSection}
+                <SetIntegrationManager />
             </SettingsTab>
         );
     }

@@ -22,6 +22,13 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2027-01-02",
+        items: [
+            "Verify another device with a code, when a verification request doesn't appear: Settings → Devices.",
+            "On phones, hold the send button to schedule a message; it's also in More options. With a mouse, click it with the right button.",
+        ],
+    },
+    {
         date: "2027-01-01",
         items: [
             "Photos and files can be scheduled too: attach them and press the clock. Deleted before it's sent, a scheduled message's files are deleted from the server as well.",
