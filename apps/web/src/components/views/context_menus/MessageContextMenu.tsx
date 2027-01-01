@@ -21,6 +21,7 @@ import {
     M_POLL_START,
 } from "matrix-js-sdk/src/matrix";
 import {
+    CheckCircleIcon,
     CheckIcon,
     ChevronUpIcon,
     EditIcon,
@@ -80,11 +81,13 @@ import { CardContext } from "../right_panel/context";
 import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
 import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
+import { getAlbum } from "../../../telemat/albums";
 import { assistant } from "../../../telemat/assistant";
 import { deletedMessages } from "../../../telemat/deletedMessages";
 import { isCircleVideo } from "../../../telemat/transcripts";
 import { isPhone } from "../../../telemat/phone";
 import { describeReminder, reminders } from "../../../telemat/reminders";
+import { isSelectableFile, selectedFiles } from "../../../telemat/selectedFiles";
 import { showDeletedMessage } from "../dialogs/TelematDeletedMessageDialog";
 import { showReminderPicker } from "../dialogs/TelematReminderDialog";
 import { stripPlainReply } from "../../../utils/Reply";
@@ -287,6 +290,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
     private onSaveVideoClick = (): void => {
         void saveVideoMessage(this.props.mxEvent);
+        this.closeMenu();
+    };
+
+    private onSelectFilesClick = (): void => {
+        selectedFiles.start(getAlbum(this.props.mxEvent) ?? [this.props.mxEvent]);
         this.closeMenu();
     };
 
@@ -524,6 +532,18 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                     icon={<ForwardIcon />}
                     label={_t("action|forward")}
                     onClick={this.onForwardClick(forwardableEvent)}
+                />
+            );
+        }
+
+        // Telemat: to share or download several at once.
+        let selectFilesButton: JSX.Element | undefined;
+        if (isSelectableFile(mxEvent)) {
+            selectFilesButton = (
+                <IconizedContextMenuOption
+                    icon={<CheckCircleIcon />}
+                    label="Select files"
+                    onClick={this.onSelectFilesClick}
                 />
             );
         }
@@ -842,6 +862,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                 {openInMapSiteButton}
                 {endPollButton}
                 {forwardButton}
+                {selectFilesButton}
                 {remindButton}
                 {translateButton}
                 {saveMessageButtons}

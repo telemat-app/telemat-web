@@ -2371,6 +2371,103 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* Choosing files: over each one, what chooses it. */
+:has(> .mx_TelematSelectFile) {
+    position: relative;
+}
+
+.mx_TelematSelectFile {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    min-height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: var(--cpd-space-2x);
+    background: none;
+    cursor: pointer;
+
+    &[aria-checked="true"] {
+        background: rgb(0 0 0 / 25%);
+    }
+
+    .mx_TelematSelectFile_tick {
+        position: absolute;
+        top: var(--cpd-space-1x);
+        inset-inline-end: var(--cpd-space-1x);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        width: 24px;
+        height: 24px;
+        border: 2px solid #fff;
+        border-radius: 50%;
+        background: rgb(0 0 0 / 30%);
+        box-shadow: 0 0 2px rgb(0 0 0 / 50%);
+        color: #fff;
+    }
+
+    &[aria-checked="true"] .mx_TelematSelectFile_tick {
+        background: var(--cpd-color-bg-accent-rest);
+    }
+}
+
+/* Nothing else is done with a message meanwhile. */
+body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] {
+    display: none;
+}
+
+.mx_TelematSelectedFilesBar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: calc(var(--cpd-space-4x) + env(safe-area-inset-bottom));
+    /* Over the chat and its panel, below dialogs. */
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    box-sizing: border-box;
+    width: max-content;
+    max-width: calc(100% - 2 * var(--cpd-space-3x));
+    margin: 0 auto;
+    padding: var(--cpd-space-2x);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+    border-radius: var(--cpd-space-4x);
+    background: var(--cpd-color-bg-canvas-default);
+    box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-md-medium);
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-2x);
+        min-height: 40px;
+        padding: 0 var(--cpd-space-3x);
+        border: none;
+        border-radius: var(--cpd-space-2x);
+        background: none;
+        color: inherit;
+        font: var(--cpd-font-body-md-semibold);
+        cursor: pointer;
+
+        &:hover:not(:disabled) {
+            background: var(--cpd-color-bg-subtle-primary);
+        }
+
+        &:disabled {
+            color: var(--cpd-color-text-disabled);
+            cursor: default;
+        }
+    }
+
+    .mx_TelematSelectedFilesBar_count {
+        margin-inline-end: var(--cpd-space-4x);
+        white-space: nowrap;
+    }
+}
+
 /* A messenger that isn't connected. */
 .mx_TelematDisconnected {
     .mx_TelematArchived_icon,

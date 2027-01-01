@@ -50,6 +50,7 @@ import { TelematNotDelivered } from "./TelematNotDelivered";
 import { TelematTranslation } from "./TelematTranslation";
 import { TelematUndoSend } from "./TelematUndoSend";
 import { TelematAlbum } from "./TelematAlbum";
+import { TelematSelectFile } from "./TelematSelectFile";
 import { getAlbum } from "../../../telemat/albums";
 
 // onMessageAllowed is handled internally
@@ -364,12 +365,16 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
                 <TelematUndoSend mxEvent={this.props.mxEvent} />
             </>
         );
+        const selectFile = !this.props.forExport && !this.props.overrideBodyTypes && (
+            <TelematSelectFile mxEvent={this.props.mxEvent} />
+        );
         // An album shows it below all of its items.
         if (hasCaption && !this.props.telematInAlbum) {
             return (
                 <>
                     <CaptionBody {...bodyProps} WrappedBodyType={BodyType} />
                     {addenda}
+                    {selectFile}
                 </>
             );
         }
@@ -378,6 +383,7 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
             <>
                 <BodyType {...bodyProps} />
                 {addenda}
+                {selectFile}
             </>
         ) : null;
     }
