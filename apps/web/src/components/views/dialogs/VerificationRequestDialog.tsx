@@ -31,6 +31,8 @@ interface IProps {
     createRequest?: () => Promise<VerificationRequest>;
     /** Telemat: the device the request is for, all of the user's when undefined. */
     deviceId?: string;
+    /** Telemat: verifies with a code instead, once this dialog is closed. */
+    onUseCode?: () => void;
 }
 
 interface IState {
@@ -50,6 +52,8 @@ interface IState {
     verificationRequestPromise?: Promise<VerificationRequest>;
     /** Whether the other devices display the request. */
     handshakeStatus?: HandshakeStatus;
+    /** Why the request couldn't be sent. */
+    requestError?: string;
 }
 
 export default class VerificationRequestDialog extends React.Component<IProps, IState> {
@@ -90,7 +94,12 @@ export default class VerificationRequestDialog extends React.Component<IProps, I
                 this.setState({ verificationRequest: r, phase: r.phase });
                 this.watch(r);
             },
-            (e) => logger.error("Couldn't send the verification request", e),
+            (e) => {
+                logger.error("Couldn't send the verification request", e);
+                if (this.unmounted || this.state.verificationRequest) return;
+                const reason = e instanceof Error ? e.message : String(e);
+                this.setState({ requestError: `The request couldn't be sent: ${reason}.` });
+            },
         );
     }
 
@@ -117,14 +126,14 @@ export default class VerificationRequestDialog extends React.Component<IProps, I
     private readonly sendAgain = (): void => {
         const { createRequest } = this.props;
         const previous = this.state.verificationRequest;
-        if (!createRequest || !previous || !this.isWaiting(previous)) return;
+        if (!createRequest || (previous ? !this.isWaiting(previous) : !this.state.requestError)) return;
         this.stopWatching?.();
-        previous.off(VerificationRequestEvent.Change, this.onRequestChange);
+        previous?.off(VerificationRequestEvent.Change, this.onRequestChange);
         const verificationRequestPromise = (async () => {
             // Once the panel doesn't show the previous one anymore, which would say that it was cancelled.
             await sleep(0);
             try {
-                await previous.cancel();
+                await previous?.cancel();
             } catch (e) {
                 logger.warn("Couldn't cancel the previous verification request", e);
             }
@@ -135,15 +144,21 @@ export default class VerificationRequestDialog extends React.Component<IProps, I
         })();
         verificationRequestPromise.catch(() => {
             // The panel then says that the previous one was cancelled.
-            if (!this.unmounted) this.setState({ verificationRequest: previous, phase: previous.phase });
+            if (!this.unmounted && previous) this.setState({ verificationRequest: previous, phase: previous.phase });
         });
         this.setState({
             verificationRequest: undefined,
             phase: undefined,
             handshakeStatus: undefined,
+            requestError: undefined,
             verificationRequestPromise,
         });
         this.followPromise(verificationRequestPromise);
+    };
+
+    private readonly useCode = (): void => {
+        this.props.onFinished();
+        this.props.onUseCode?.();
     };
 
     public componentWillUnmount(): void {
@@ -193,6 +208,8 @@ export default class VerificationRequestDialog extends React.Component<IProps, I
                     verificationRequestPromise={this.state.verificationRequestPromise}
                     handshakeStatus={this.state.handshakeStatus}
                     onSendAgain={this.sendAgain}
+                    requestError={this.state.requestError}
+                    onUseCode={this.props.onUseCode && this.useCode}
                     onClose={this.props.onFinished}
                     member={member}
                     isRoomEncrypted={false}

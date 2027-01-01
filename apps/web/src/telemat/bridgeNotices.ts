@@ -9,7 +9,14 @@ const CALL_FIELD = "app.telemat.call";
 const NOT_BRIDGED_FIELD = "app.telemat.not_bridged";
 const TRANSCRIPT_OF_FIELD = "app.telemat.transcript_of";
 
+const DELETED_CHAT_FIELD = "app.telemat.deleted_chat";
+
 type Content = Record<string, unknown>;
+
+/** Whether it's the bridge's notice that the chat was deleted on its messenger, after which the chat is only here. */
+export function isDeletedChatNotice(content: Content): boolean {
+    return !!content[DELETED_CHAT_FIELD];
+}
 
 /**
  * A call made on Telegram or WhatsApp, which the bridge sends as a notice like "Video call missed" or "Call ended

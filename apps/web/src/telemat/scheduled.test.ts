@@ -134,6 +134,19 @@ describe("scheduled files", () => {
         expect(scheduledText(scheduledMessages.messages[0])).toBe("");
     });
 
+    it("aren't sent again when they were sent while being changed", async () => {
+        const { client, events } = aClient();
+        await scheduledMessages.schedule(client, "!r", null, [photo("a"), photo("b")], inAnHour());
+        const message = scheduledMessages.messages[0];
+        const cancel = client._unstable_cancelScheduledDelayedEvent.bind(client);
+        client._unstable_cancelScheduledDelayedEvent = async (id) => {
+            if (id === message.delayId) throw new Error("Not found");
+            return cancel(id);
+        };
+        await expect(scheduledMessages.replace(client, message, "Hi", inAnHour())).rejects.toThrow("Not found");
+        expect(events.map((e) => e.content.body)).toEqual(["a", "b"]);
+    });
+
     it("are deleted from the server with the message, but not another app's", async () => {
         const { client, events } = aClient();
         const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200 });

@@ -33,6 +33,10 @@ interface IProps {
     isSelfVerification: boolean;
     handshakeStatus?: HandshakeStatus;
     onSendAgain?: () => void;
+    /** Telemat: why the request couldn't be sent. */
+    requestError?: string;
+    /** Telemat: verifies with a code instead, which needs no request. */
+    onUseCode?: () => void;
 }
 
 const EncryptionInfo: React.FC<IProps> = ({
@@ -45,23 +49,36 @@ const EncryptionInfo: React.FC<IProps> = ({
     isSelfVerification,
     handshakeStatus,
     onSendAgain,
+    requestError,
+    onUseCode,
 }: IProps) => {
     let content: JSX.Element;
     if (waitingForOtherParty && isSelfVerification) {
         // Telemat: says whether the request is displayed there, and lets the user send it again.
-        content = handshakeStatus ? (
-            <div>
-                <p>
-                    {handshakeStatus.shownOn.length > 0
-                        ? _t("encryption|verification|shown_on", { devices: handshakeStatus.shownOn.join(", ") })
-                        : _t("encryption|verification|no_answer_yet")}
-                </p>
-                <AccessibleButton kind="link_inline" onClick={onSendAgain ?? null}>
-                    {_t("encryption|verification|send_again")}
-                </AccessibleButton>
+        let text = _t("encryption|verification|once_accepted_can_continue");
+        if (requestError) text = requestError;
+        else if (handshakeStatus?.shownOn.length)
+            text = _t("encryption|verification|shown_on", { devices: handshakeStatus.shownOn.join(", ") });
+        else if (handshakeStatus) text = _t("encryption|verification|no_answer_yet");
+        content = (
+            <div className="mx_TelematVerifyRequest">
+                <p>{text}</p>
+                {(handshakeStatus || requestError) && onSendAgain && (
+                    <AccessibleButton kind="link_inline" onClick={onSendAgain}>
+                        {_t("encryption|verification|send_again")}
+                    </AccessibleButton>
+                )}
+                {onUseCode && (
+                    <p className="mx_TelematVerifyRequest_hint">
+                        The request didn't appear?{" "}
+                        <AccessibleButton kind="link_inline" onClick={onUseCode}>
+                            Use a code instead
+                        </AccessibleButton>
+                        <br />
+                        One device shows a code, you enter it on the other. No request is needed for it.
+                    </p>
+                )}
             </div>
-        ) : (
-            <div>{_t("encryption|verification|once_accepted_can_continue")}</div>
         );
     } else if (waitingForOtherParty || waitingForNetwork) {
         let text: string;

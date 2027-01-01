@@ -125,8 +125,8 @@ describe("CompleteSecurity", () => {
         expect(screen.queryByRole("button", { name: "Use another device" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Can't confirm?" })).toBeInTheDocument();
 
-        // The "Can't confirm?" button is secondary because it is a last resort
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "secondary");
+        // The "Can't confirm?" button is tertiary because it is a last resort
+        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "tertiary");
 
         // When we hit "Can't confirm?"
         await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
@@ -156,8 +156,8 @@ describe("CompleteSecurity", () => {
         expect(screen.queryByRole("button", { name: "Use recovery key" })).toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Can't confirm?" })).toBeInTheDocument();
 
-        // The "Can't confirm?" button is secondary because it is a last resort
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "secondary");
+        // The "Can't confirm?" button is tertiary because it is a last resort
+        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "tertiary");
 
         // When we hit "Can't confirm?"
         await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());

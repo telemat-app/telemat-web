@@ -29,7 +29,8 @@ import ExternalLink from "../../views/elements/ExternalLink";
 import dispatcher from "../../../dispatcher/dispatcher";
 import E2EIcon from "../../views/rooms/E2EIcon.tsx";
 import { E2EStatus } from "../../../utils/ShieldUtils.ts";
-import { uploadOwnKeys } from "../../../telemat/ownKeys";
+import { ensureOwnKeys } from "../../../telemat/ownKeys";
+import { verifyWithCode } from "../../views/dialogs/TelematVerifyCodeDialog";
 import { type ResetIdentityBodyVariant } from "../../views/settings/encryption/ResetIdentityBody.tsx";
 
 interface IProps {
@@ -110,7 +111,7 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
         const userId = cli.getSafeUserId();
         const createRequest = async (): Promise<VerificationRequest> => {
             // Telemat: the other devices ignore a request from a device whose keys they can't get.
-            await uploadOwnKeys(cli);
+            await ensureOwnKeys(cli);
             return cli.getCrypto()!.requestOwnUserVerification();
         };
         const requestPromise = createRequest();
@@ -122,13 +123,20 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
             verificationRequestPromise: requestPromise,
             member: cli.getUser(userId) ?? undefined,
             createRequest,
+            onUseCode: this.onUseCodeClick,
         });
 
         void verificationFinished.then(async () => {
-            const request = await requestPromise;
-            void request.cancel();
+            const request = await requestPromise.catch(() => undefined);
+            void request?.cancel();
             this.props.onFinished();
         });
+    };
+
+    /** Telemat: works without any request getting to the other device. */
+    private onUseCodeClick = async (): Promise<void> => {
+        // This may be closed by now, with the request it was for.
+        if (await verifyWithCode()) this.props.onFinished();
     };
 
     private onSkipConfirmClick = (): void => {
@@ -213,7 +221,10 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
             let useRecoveryKeyButton;
             if (store.keyInfo) {
                 useRecoveryKeyButton = (
-                    <Button kind="primary" onClick={this.onUsePassphraseClick}>
+                    <Button
+                        kind={store.hasDevicesToVerifyAgainst ? "secondary" : "primary"}
+                        onClick={this.onUsePassphraseClick}
+                    >
                         {_t("encryption|verification|use_recovery_key")}
                     </Button>
                 );
@@ -229,7 +240,7 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
             // to become verified available. If it's the only non-disabled
             // button, it is primary.
             const deviceOrRecoveryAvailable = store.keyInfo || store.hasDevicesToVerifyAgainst;
-            const cantConfirmKind = deviceOrRecoveryAvailable ? "secondary" : "primary";
+            const cantConfirmKind = deviceOrRecoveryAvailable ? "tertiary" : "primary";
 
             const cantConfirmButton = (
                 <Button kind={cantConfirmKind} onClick={this.onCantConfirmClick}>
@@ -262,6 +273,11 @@ export default class SetupEncryptionBody extends React.Component<IProps, IState>
                     </EncryptionCardEmphasisedContent>
                     <EncryptionCardButtons>
                         {verifyButton}
+                        {store.hasDevicesToVerifyAgainst && (
+                            <Button kind="secondary" onClick={() => void this.onUseCodeClick()}>
+                                Enter a code
+                            </Button>
+                        )}
                         {useRecoveryKeyButton}
                         {cantConfirmButton}
                         {signOutButton}

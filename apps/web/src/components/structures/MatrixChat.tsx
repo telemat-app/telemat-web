@@ -46,7 +46,7 @@ import { type IMatrixClientCreds } from "../../utils/createMatrixClient";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { assistant } from "../../telemat/assistant";
 import { deletedMessages } from "../../telemat/deletedMessages";
-import { isBridged, networkName } from "../../telemat/origin";
+import { isBridged, isDeletedOnMessenger, networkName } from "../../telemat/origin";
 import { delivery } from "../../telemat/delivery";
 import { draftSync } from "../../telemat/draftSync";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
@@ -1462,6 +1462,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         const isSpace = roomToLeave?.isSpaceRoom();
         // Telemat: a chat of another messenger stays there.
         const network = roomToLeave && !isSpace && isBridged(roomToLeave) ? networkName(roomToLeave) : undefined;
+        const isOnlyHere = roomToLeave && isDeletedOnMessenger(roomToLeave);
         const { finished } = Modal.createDialog(
             QuestionDialog,
             {
@@ -1477,7 +1478,10 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 danger: warnings.length > 0,
                 ...(network && {
                     title: `Remove “${roomToLeave?.name}” from Telemat?`,
-                    description: `The chat and its messages are only removed from Telemat, on all your devices. Nothing changes on ${network}: the chat stays there, and you stay in it.`,
+                    description: isOnlyHere
+                        ? `It was deleted on ${network} already: this is your only copy of it. Once removed it can't be brought back.`
+                        : `The chat and its messages are only removed from Telemat, on all your devices. Nothing changes on ${network}: the chat stays there, and you stay in it.`,
+                    danger: !!isOnlyHere,
                     button: "Remove",
                 }),
             },

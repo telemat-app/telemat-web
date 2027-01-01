@@ -4,10 +4,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type Room } from "matrix-js-sdk/src/matrix";
+import { EventType, type Room } from "matrix-js-sdk/src/matrix";
 
 import { mediaFromMxc } from "../customisations/Media";
 import DMRoomMap from "../utils/DMRoomMap";
+import { isDeletedChatNotice } from "./bridgeNotices";
 import { SDKContextClass } from "../contexts/SDKContextClass.ts";
 
 // A bridge's users: its bot, and the people of the messenger, e.g. @whatsapp_4915111111111:server.
@@ -46,6 +47,15 @@ export function bridgedChatId(room: Room): string | undefined {
 /** Whether a chat is on another messenger, through a bridge. */
 export function isBridged(room: Room): boolean {
     return !!bridgeState(room);
+}
+
+/** Whether a chat was deleted on its messenger, and is kept only here: the notice is the last message it can get. */
+export function isDeletedOnMessenger(room: Room): boolean {
+    const messages = room
+        .getLiveTimeline()
+        .getEvents()
+        .filter((event) => event.getType() === EventType.RoomMessage);
+    return !!messages.length && isDeletedChatNotice(messages[messages.length - 1].getContent());
 }
 
 /** The logo of a bridged chat's messenger, from the bridge's m.bridge state, or null for a Matrix chat. */

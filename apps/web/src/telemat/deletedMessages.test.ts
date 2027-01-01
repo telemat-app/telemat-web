@@ -35,6 +35,13 @@ describe("deletedMessages", () => {
         answer(404);
         await deletedMessages.start(client);
         expect(deletedMessages.isSupported).toBe(false);
+        expect(deletedMessages.mayHaveCopies).toBe(false);
+        answer(200, { on: false, has_copies: false });
+        await deletedMessages.start(client);
+        expect(deletedMessages.mayHaveCopies).toBe(false);
+        answer(200, { on: false, has_copies: true });
+        await deletedMessages.start(client);
+        expect(deletedMessages.mayHaveCopies).toBe(true);
         answer(200, { on: true });
         await deletedMessages.start(client);
         expect(deletedMessages.isSupported).toBe(true);

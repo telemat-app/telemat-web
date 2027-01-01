@@ -15,6 +15,8 @@ import { _t } from "../../../../../languageHandler";
 import Modal from "../../../../../Modal";
 import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SetupEncryptionDialog from "../../../dialogs/security/SetupEncryptionDialog";
+import AccessibleButton from "../../../elements/AccessibleButton";
+import { verifyWithCode } from "../../../dialogs/TelematVerifyCodeDialog";
 import VerificationRequestDialog from "../../../dialogs/VerificationRequestDialog";
 import LogoutDialog from "../../../dialogs/LogoutDialog";
 import { useOwnDevices } from "../../devices/useOwnDevices";
@@ -240,10 +242,11 @@ const SessionManagerTab: React.FC<{
                 member: currentUserMember,
                 createRequest: () => requestDeviceVerification(deviceId),
                 deviceId,
+                onUseCode: () => void verifyWithCode().then(refreshDevices),
             });
             void finished.then(async () => {
-                const request = await verificationRequestPromise;
-                void request.cancel();
+                const request = await verificationRequestPromise.catch(() => undefined);
+                void request?.cancel();
                 await refreshDevices();
             });
         },
@@ -308,6 +311,19 @@ const SessionManagerTab: React.FC<{
         <SettingsTab>
             <SettingsSection>
                 <LoginWithQRSection onShowQr={onShowQrClicked} isCrossSigningReady={isCrossSigningReady} />
+                {isCrossSigningReady && (
+                    <SettingsSubsection
+                        heading="Verify another device"
+                        description="Signed in on another device, and it asks you to confirm your identity? Get a code here and enter it there. It works even when a verification request doesn't get through."
+                    >
+                        <AccessibleButton
+                            kind="primary"
+                            onClick={() => void verifyWithCode().then(refreshDevices)}
+                        >
+                            Verify another device
+                        </AccessibleButton>
+                    </SettingsSubsection>
+                )}
                 <CurrentDeviceSection
                     device={currentDevice}
                     localNotificationSettings={localNotificationSettings.get(currentDeviceId)}

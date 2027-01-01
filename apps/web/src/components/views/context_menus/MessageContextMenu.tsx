@@ -778,7 +778,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
         // Telemat: what a deleted message said, if a copy was kept.
         let showDeletedButton: JSX.Element | undefined;
-        if (deletedMessages.isSupported && mxEvent.isRedacted() && isSent) {
+        if (deletedMessages.mayHaveCopies && mxEvent.isRedacted() && isSent) {
             showDeletedButton = (
                 <IconizedContextMenuOption
                     icon={<VisibilityOnIcon />}

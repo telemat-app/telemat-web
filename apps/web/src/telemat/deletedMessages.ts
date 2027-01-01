@@ -4,7 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type IEvent, type MatrixClient, MatrixEvent } from "matrix-js-sdk/src/matrix";
+import { ClientEvent, type IEvent, type MatrixClient, MatrixEvent, SyncState } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { authedFetch } from "./authedFetch";
@@ -39,6 +39,14 @@ class DeletedMessages {
     /** Whether it does for the user, until they choose themselves (`keep_deleted` in the settings). */
     public isOnByDefault = false;
 
+    /** Whether the user has copies, also if none are kept any more. */
+    private hasCopies = false;
+
+    /** Whether a deleted message may have a copy, so that seeing it is offered. */
+    public get mayHaveCopies(): boolean {
+        return this.isKeeping || (this.isSupported && this.hasCopies);
+    }
+
     /** Whether a copy of what's deleted now is kept. */
     public get isKeeping(): boolean {
         return this.isSupported && (getTelematSettings().keep_deleted ?? this.isOnByDefault);
@@ -46,13 +54,29 @@ class DeletedMessages {
 
     public async start(client: MatrixClient): Promise<void> {
         this.isSupported = false;
+        if (await this.ask(client)) return;
+        // Opened without a connection: once there is one.
+        const onSync = async (state: SyncState): Promise<void> => {
+            if (state !== SyncState.Syncing) return;
+            client.off(ClientEvent.Sync, onSync);
+            await this.ask(client);
+        };
+        client.on(ClientEvent.Sync, onSync);
+    }
+
+    /** @returns whether the homeserver answered. */
+    private async ask(client: MatrixClient): Promise<boolean> {
         try {
             const response = await authedFetch(client, endpoint(client));
-            if (!response.ok) return;
-            this.isOnByDefault = (await response.json()).on === true;
+            if (!response.ok) return response.status < 500;
+            const { on, has_copies: hasCopies } = await response.json();
+            this.isOnByDefault = on === true;
+            this.hasCopies = hasCopies !== false;
             this.isSupported = true;
+            return true;
         } catch (e) {
             logger.warn("Couldn't ask whether deleted messages are kept", e);
+            return false;
         }
     }
 

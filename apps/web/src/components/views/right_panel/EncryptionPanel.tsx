@@ -38,6 +38,10 @@ interface IProps {
     /** Telemat: whether the user's other devices display the request. */
     handshakeStatus?: HandshakeStatus;
     onSendAgain?: () => void;
+    /** Telemat: why the request couldn't be sent. */
+    requestError?: string;
+    /** Telemat: verifies with a code instead. */
+    onUseCode?: () => void;
 }
 
 const EncryptionPanel: React.FC<IProps> = (props: IProps) => {
@@ -64,7 +68,9 @@ const EncryptionPanel: React.FC<IProps> = (props: IProps) => {
     useEffect(() => {
         async function awaitPromise(): Promise<void> {
             setRequesting(true);
-            const requestFromPromise = await verificationRequestPromise;
+            // Telemat: one that couldn't be sent is told by the dialog.
+            const requestFromPromise = await verificationRequestPromise?.catch(() => undefined);
+            if (!requestFromPromise) return;
             setRequesting(false);
             setRequest(requestFromPromise);
             setPhase(requestFromPromise?.phase);
@@ -161,6 +167,8 @@ const EncryptionPanel: React.FC<IProps> = (props: IProps) => {
                 inDialog={layout === "dialog"}
                 handshakeStatus={props.handshakeStatus}
                 onSendAgain={props.onSendAgain}
+                requestError={props.requestError}
+                onUseCode={props.onUseCode}
             />
         );
     } else {

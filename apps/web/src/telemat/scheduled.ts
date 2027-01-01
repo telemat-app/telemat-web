@@ -119,7 +119,7 @@ class ScheduledMessages extends EventEmitter {
         threadId: string | null,
         contents: IContent[],
         sendAt: number,
-    ): Promise<void> {
+    ): Promise<string[]> {
         const mark = contents.some((content) => mediaUris(content).length > 0) && {
             [SCHEDULED_KEY]: { group: crypto.randomUUID() },
         };
@@ -137,6 +137,7 @@ class ScheduledMessages extends EventEmitter {
                 );
                 scheduled.push(delayId);
             }
+            return scheduled;
         } catch (e) {
             await Promise.allSettled(scheduled.map((id) => client._unstable_cancelScheduledDelayedEvent(id)));
             throw e;
@@ -145,14 +146,21 @@ class ScheduledMessages extends EventEmitter {
 
     /**
      * Changes a scheduled message's text or time. The homeserver can't change one, so a new one is scheduled, then
-     * the old one cancelled: the message is never lost, at worst it's there twice.
+     * the old one cancelled: the message is never lost. If that one can't be, e.g. as it was just sent, the new one is
+     * taken back, so that it isn't sent twice.
      */
     public async replace(client: MatrixClient, message: ScheduledMessage, body: string, sendAt: number): Promise<void> {
         const contents = message.parts.map(({ content }) => content);
         if (body !== scheduledText(message)) contents.push(withText(contents.pop()!, body));
-        await this.sendDelayed(client, message.roomId, null, contents, sendAt);
+        const scheduled = await this.sendDelayed(client, message.roomId, null, contents, sendAt);
         try {
-            for (const { delayId } of message.parts) await client._unstable_cancelScheduledDelayedEvent(delayId);
+            // The first is the first to be sent: once it's cancelled, so can the others be.
+            await client._unstable_cancelScheduledDelayedEvent(message.parts[0].delayId).catch(async (e) => {
+                await Promise.allSettled(scheduled.map((id) => client._unstable_cancelScheduledDelayedEvent(id)));
+                throw e;
+            });
+            for (const { delayId } of message.parts.slice(1))
+                await client._unstable_cancelScheduledDelayedEvent(delayId);
         } finally {
             await this.refresh(client);
         }

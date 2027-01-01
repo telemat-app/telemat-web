@@ -122,8 +122,12 @@ exports[`VerificationRequestDialog > After we started verification here, says we
         Start verification on the other device
       </h1>
     </div>
-    <div>
-      Once accepted you'll be able to continue with the verification.
+    <div
+      class="mx_TelematVerifyRequest"
+    >
+      <p>
+        Once accepted you'll be able to continue with the verification.
+      </p>
     </div>
     <div
       aria-describedby="react-use-id-1"
