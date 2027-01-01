@@ -188,7 +188,7 @@ test.describe("Login", () => {
                 await login(page, homeserver, credentials);
 
                 await expect(
-                    page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                    page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                 ).toBeVisible();
 
                 await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
@@ -223,7 +223,7 @@ test.describe("Login", () => {
                     await login(page, homeserver, credentials);
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
 
                     await expect(page.getByRole("button", { name: "Skip verification for now" })).toBeVisible();
@@ -249,7 +249,7 @@ test.describe("Login", () => {
                     await login(page, homeserver, credentials);
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
                     await page.getByRole("button", { name: "Skip verification for now" }).click();
                     await page.getByRole("button", { name: "I'll verify later" }).click();
@@ -272,7 +272,7 @@ test.describe("Login", () => {
                     // to the logged-in view rather than the verification screen
                     await expect(page.locator(".mx_MatrixChat")).toBeVisible();
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).not.toBeVisible();
 
                     // To validate that the config actually changed (e.g. force_verification == true),
@@ -282,7 +282,7 @@ test.describe("Login", () => {
                     await page.reload();
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
                     await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
                 });
@@ -317,7 +317,7 @@ test.describe("Login", () => {
                     await page.goto("/");
                     await login(page, homeserver, credentials);
 
-                    const h2 = page.getByRole("heading", { name: "Confirm your digital identity", level: 2 });
+                    const h2 = page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 });
                     await expect(h2).toBeVisible();
 
                     await expect(h2.locator(".mx_CompleteSecurity_skip")).toHaveCount(0);
@@ -334,7 +334,7 @@ test.describe("Login", () => {
                     // Load the page and see that we are asked to verify
                     await page.goto("/#/welcome");
                     await login(page, homeserver, credentials);
-                    let h2 = page.getByRole("heading", { name: "Confirm your digital identity", level: 2 });
+                    let h2 = page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 });
                     await expect(h2).toBeVisible();
 
                     // Click "Use another device"
@@ -344,7 +344,7 @@ test.describe("Login", () => {
                     await page.getByRole("button", { name: "Close dialog" }).click();
 
                     // Check that we are still being asked to verify
-                    h2 = page.getByRole("heading", { name: "Confirm your digital identity", level: 2 });
+                    h2 = page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 });
                     await expect(h2).toBeVisible();
                 });
             });
@@ -370,11 +370,11 @@ test.describe("Login", () => {
                     await login(page, homeserver, credentials);
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
 
                     // Start the reset process
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
+                    await page.getByRole("button", { name: "I have none of these" }).click();
 
                     await expect(
                         page.getByRole("heading", { name: "You need to reset your digital identity" }),
@@ -387,13 +387,13 @@ test.describe("Login", () => {
 
                     await login(page, homeserver, credentials);
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
+                    await page.getByRole("button", { name: "I have none of these" }).click();
 
                     // Then click outside the dialog and restart
                     await page.locator("body").click({ force: true, position: { x: 1, y: 1 } });
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
+                    await page.getByRole("button", { name: "I have none of these" }).click();
 
                     // Finally we actually continue
                     await page.getByRole("button", { name: "Continue" }).click();
@@ -423,9 +423,9 @@ test.describe("Login", () => {
                     await login(page, homeserver, credentials);
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
+                    await page.getByRole("button", { name: "I have none of these" }).click();
 
                     // Then we see the standard warning saying we have no other
                     // devices, but we do have encrypted chats.
@@ -449,15 +449,15 @@ test.describe("Login", () => {
                     await login(page, homeserver, credentials);
 
                     await expect(
-                        page.getByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                        page.getByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                     ).toBeVisible();
-                    await page.getByRole("button", { name: "Can't confirm?" }).click();
+                    await page.getByRole("button", { name: "I have none of these" }).click();
 
                     // Then we see the warning about the damage this could do
                     // because we have other devices.
                     await expect(
                         page.getByRole("heading", {
-                            name: "Can't confirm? You’ll need to reset your digital identity.",
+                            name: "I have none of these You’ll need to reset your digital identity.",
                         }),
                     ).toBeVisible();
 

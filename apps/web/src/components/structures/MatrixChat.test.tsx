@@ -1434,12 +1434,12 @@ describe("<MatrixChat />", () => {
 
                 // Then we are asked to verify our device
                 await expect(
-                    screen.findByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                    screen.findByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                 ).resolves.toBeVisible();
 
                 // Sanity: we are not racing with another screen update, so this heading stays visible
                 await expect(
-                    screen.findByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                    screen.findByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                 ).resolves.toBeVisible();
             });
 
@@ -1458,7 +1458,7 @@ describe("<MatrixChat />", () => {
                 getComponent();
 
                 // When we click "Use another device"
-                await screen.findByRole("heading", { name: "Confirm your digital identity", level: 2 });
+                await screen.findByRole("heading", { name: "Unlock your encrypted chats", level: 2 });
                 const verify = screen.getByRole("button", { name: "Use another device" });
                 act(() => verify.click());
 
@@ -1468,7 +1468,7 @@ describe("<MatrixChat />", () => {
 
                 // Then we are not allowed in - we are still being asked to verify
                 await expect(
-                    screen.findByRole("heading", { name: "Confirm your digital identity", level: 2 }),
+                    screen.findByRole("heading", { name: "Unlock your encrypted chats", level: 2 }),
                 ).resolves.toBeVisible();
             });
 
@@ -1519,7 +1519,7 @@ describe("<MatrixChat />", () => {
                     );
 
                     // Then we are not allowed in - we are being asked to verify
-                    await screen.findByRole("heading", { name: "Confirm your digital identity", level: 2 });
+                    await screen.findByRole("heading", { name: "Unlock your encrypted chats", level: 2 });
                 }, 15000);
             });
         });
@@ -1718,7 +1718,7 @@ describe("<MatrixChat />", () => {
                 await getComponentAndLogin();
 
                 // Complete security begin screen is rendered
-                await screen.findByText("Confirm your digital identity");
+                await screen.findByText("Unlock your encrypted chats");
 
                 expect(loginClient.getCrypto()!.userHasCrossSigningKeys).toHaveBeenCalled();
             });

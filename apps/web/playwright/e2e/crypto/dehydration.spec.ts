@@ -46,7 +46,7 @@ test.describe("Dehydration", () => {
         // Reset the identity key
         const settings = await app.settings.openUserSettings("Encryption");
         await settings.getByRole("button", { name: "Verify this device" }).click();
-        await page.getByRole("button", { name: "Can't confirm?" }).click();
+        await page.getByRole("button", { name: "I have none of these" }).click();
         await page.getByRole("button", { name: "Continue" }).click();
         await app.closeDialog();
 
@@ -90,7 +90,7 @@ test.describe("Dehydration", () => {
         // Oh no, we forgot our recovery key - reset our identity
         await page.locator(".mx_AuthPage").getByRole("button", { name: "Can't confirm" }).click();
         await expect(
-            page.getByRole("heading", { name: "Can't confirm? You’ll need to reset your digital identity." }),
+            page.getByRole("heading", { name: "I have none of these You’ll need to reset your digital identity." }),
         ).toBeVisible();
         await page.getByRole("button", { name: "Continue", exact: true }).click();
         await page.getByPlaceholder("Password").fill(credentials.password!);

@@ -133,7 +133,7 @@ export function TelematShowCodeDialog({ onFinished }: Props): JSX.Element {
             <>
                 <ol>
                     <li>Open Telemat on the device you want to verify.</li>
-                    <li>Where it asks you to confirm your identity, choose “Enter a code”.</li>
+                    <li>Where it asks to unlock your encrypted chats, choose “Enter a code”.</li>
                     <li>Type or paste this code:</li>
                 </ol>
                 <div ref={codeRef} className="mx_TelematVerifyCode_code" aria-live="polite">

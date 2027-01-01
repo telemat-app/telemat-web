@@ -133,7 +133,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
         await page.getByRole("button", { name: "Continue" }).click();
 
         // We should be in
-        await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+        await expect(page.getByText("Unlock your encrypted chats")).toBeVisible();
     });
 
     test.describe("with force_verification on", () => {
@@ -171,7 +171,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
 
             // We should be being warned that we need to verify (but we can't)
             // richvdh: Again, Element takes several seconds to load on a dev instance
-            await expect(page.getByText("Confirm your digital identity")).toBeVisible({ timeout: 10000 });
+            await expect(page.getByText("Unlock your encrypted chats")).toBeVisible({ timeout: 10000 });
 
             // And there should be no way to close this prompt
             await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
@@ -226,7 +226,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
                 await page.getByRole("button", { name: "Continue" }).click();
 
                 // We should be in, and not able to dismiss the verify dialog
-                await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+                await expect(page.getByText("Unlock your encrypted chats")).toBeVisible();
                 await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
 
                 // When we start verifying with another device
@@ -236,7 +236,7 @@ test.describe("OIDC Native", { tag: ["@no-firefox", "@no-webkit"] }, () => {
                 await page.getByRole("button", { name: "Close dialog" }).click();
 
                 // Then we should still be at the unskippable verify prompt
-                await expect(page.getByText("Confirm your digital identity")).toBeVisible();
+                await expect(page.getByText("Unlock your encrypted chats")).toBeVisible();
                 await expect(page.getByRole("button", { name: "Skip verification for now" })).not.toBeVisible();
             },
         );

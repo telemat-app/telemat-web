@@ -314,7 +314,7 @@ const SessionManagerTab: React.FC<{
                 {isCrossSigningReady && (
                     <SettingsSubsection
                         heading="Verify another device"
-                        description="Signed in on another device, and it asks you to confirm your identity? Get a code here and enter it there. It works even when a verification request doesn't get through."
+                        description="Signed in on another device, and it asks to unlock your encrypted chats? Get a code here and enter it there. It works even when a verification request doesn't get through."
                     >
                         <AccessibleButton kind="primary" onClick={() => void verifyWithCode().then(refreshDevices)}>
                             Verify another device

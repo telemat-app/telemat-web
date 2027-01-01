@@ -24,7 +24,7 @@ describe("SetupEncryptionDialog", () => {
         vi.restoreAllMocks();
     });
 
-    it("should launch reset dialog when I say 'Can't confirm?' then be finished when I reset", async () => {
+    it("should launch reset dialog when I say 'I have none of these' then be finished when I reset", async () => {
         mockClient();
         const store = tearDownAfterTest(new SetupEncryptionStore());
         vi.spyOn(SetupEncryptionStore, "sharedInstance").mockReturnValue(store);
@@ -46,9 +46,9 @@ describe("SetupEncryptionDialog", () => {
         await act(async () => await store.fetchKeyInfo());
         expect(store.phase).toBe(Phase.Intro);
 
-        // And we hit the Can't confirm? button.
+        // And we hit the I have none of these button.
         // (The createDialog mock above simulates the user doing the reset)
-        await act(async () => screen.getByRole("button", { name: "Can't confirm?" }).click());
+        await act(async () => screen.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the phase has been set to Finished
         expect(store.phase).toBe(Phase.Finished);

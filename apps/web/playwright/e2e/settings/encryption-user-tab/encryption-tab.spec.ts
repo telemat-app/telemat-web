@@ -200,15 +200,15 @@ test.describe("Encryption tab", () => {
 
             // We will reset our identity
             await settings.getByRole("button", { name: "Verify this device" }).click();
-            await page.getByRole("button", { name: "Can't confirm?" }).click();
+            await page.getByRole("button", { name: "I have none of these" }).click();
 
             // First try cancelling and restarting
             await page.getByRole("button", { name: "Go back" }).click();
-            await page.getByRole("button", { name: "Can't confirm?" }).click();
+            await page.getByRole("button", { name: "I have none of these" }).click();
 
             // Then click outside the dialog and restart
             await page.getByRole("heading", { name: "Settings" }).click({ force: true, position: { x: 0, y: 0 } });
-            await page.getByRole("button", { name: "Can't confirm?" }).click();
+            await page.getByRole("button", { name: "I have none of these" }).click();
 
             // Finally we actually continue
             await page.getByRole("button", { name: "Continue" }).click();

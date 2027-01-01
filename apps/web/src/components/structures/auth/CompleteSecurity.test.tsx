@@ -90,15 +90,15 @@ describe("CompleteSecurity", () => {
         expect(screen.getByText("Use recovery key")).toHaveAttribute("aria-disabled", "true");
         expect(screen.getByText("Use another device")).toHaveAttribute("aria-disabled", "true");
 
-        // The "Can't confirm?" button is visible, enabled and is primary.
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "primary");
+        // The "I have none of these" button is visible, enabled and is primary.
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toHaveAttribute("data-kind", "primary");
 
         // And you also have the option to sign out
         expect(screen.queryByRole("button", { name: "Sign out" })).toBeInTheDocument();
 
-        // When we hit "Can't confirm?"
-        await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
+        // When we hit "I have none of these"
+        await act(async () => panel.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the reset identity dialog appears
         expect(
@@ -121,15 +121,15 @@ describe("CompleteSecurity", () => {
         // "Use recovery key" should be disabled
         expect(screen.getByText("Use recovery key")).toHaveAttribute("aria-disabled", "true");
 
-        // But "Use another device" and "Can't confirm?" are visible and enabled.
+        // But "Use another device" and "I have none of these" are visible and enabled.
         expect(screen.queryByRole("button", { name: "Use another device" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toBeInTheDocument();
 
-        // The "Can't confirm?" button is tertiary because it is a last resort
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "tertiary");
+        // The "I have none of these" button is tertiary because it is a last resort
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toHaveAttribute("data-kind", "tertiary");
 
-        // When we hit "Can't confirm?"
-        await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
+        // When we hit "I have none of these"
+        await act(async () => panel.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the reset identity dialog appears, and should have a different
         // title from when there were no verification methods available.
@@ -152,15 +152,15 @@ describe("CompleteSecurity", () => {
         // "Use another device" should be disabled
         expect(screen.getByText("Use another device")).toHaveAttribute("aria-disabled", "true");
 
-        // But "Use recovery key" and "Can't confirm?" are visible and enabled.
+        // But "Use recovery key" and "I have none of these" are visible and enabled.
         expect(screen.queryByRole("button", { name: "Use recovery key" })).toBeInTheDocument();
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toBeInTheDocument();
 
-        // The "Can't confirm?" button is tertiary because it is a last resort
-        expect(screen.queryByRole("button", { name: "Can't confirm?" })).toHaveAttribute("data-kind", "tertiary");
+        // The "I have none of these" button is tertiary because it is a last resort
+        expect(screen.queryByRole("button", { name: "I have none of these" })).toHaveAttribute("data-kind", "tertiary");
 
-        // When we hit "Can't confirm?"
-        await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
+        // When we hit "I have none of these"
+        await act(async () => panel.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the reset identity dialog appears, and should have a different
         // title from when there were no verification methods available.
@@ -175,8 +175,8 @@ describe("CompleteSecurity", () => {
         vi.spyOn(SetupEncryptionStore, "sharedInstance").mockReturnValue(store);
         const panel = await act(() => render(<CompleteSecurity onFinished={() => {}} anyEncryptedRooms={true} />));
 
-        // When we hit "Can't confirm?"
-        await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
+        // When we hit "I have none of these"
+        await act(async () => panel.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the reset identity dialog appears, telling you that you have no
         // option, so you may as well reset.
@@ -200,8 +200,8 @@ describe("CompleteSecurity", () => {
         vi.spyOn(SetupEncryptionStore, "sharedInstance").mockReturnValue(store);
         const panel = await act(() => render(<CompleteSecurity onFinished={() => {}} anyEncryptedRooms={false} />));
 
-        // When we hit "Can't confirm?"
-        await act(async () => panel.getByRole("button", { name: "Can't confirm?" }).click());
+        // When we hit "I have none of these"
+        await act(async () => panel.getByRole("button", { name: "I have none of these" }).click());
 
         // Then the reset identity dialog appears, telling you that you have no
         // encrypted rooms, so this is not too bad.

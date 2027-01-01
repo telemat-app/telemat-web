@@ -69,14 +69,14 @@ const EncryptionInfo: React.FC<IProps> = ({
                     </AccessibleButton>
                 )}
                 {onUseCode && (
-                    <p className="mx_TelematVerifyRequest_hint">
+                    <div className="mx_TelematVerifyRequest_hint">
                         The request didn't appear?{" "}
                         <AccessibleButton kind="link_inline" onClick={onUseCode}>
                             Use a code instead
                         </AccessibleButton>
                         <br />
                         One device shows a code, you enter it on the other. No request is needed for it.
-                    </p>
+                    </div>
                 )}
             </div>
         );
