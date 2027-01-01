@@ -81,9 +81,11 @@ import PinningUtils from "../../../utils/PinningUtils";
 import PosthogTrackers from "../../../PosthogTrackers.ts";
 import { originalExtension, saveVideoMessage, saveVoiceMessage } from "../../../telemat/saveVoice";
 import { assistant } from "../../../telemat/assistant";
+import { deletedMessages } from "../../../telemat/deletedMessages";
 import { isCircleVideo } from "../../../telemat/transcripts";
 import { isPhone } from "../../../telemat/phone";
 import { describeReminder, reminders } from "../../../telemat/reminders";
+import { showDeletedMessage } from "../dialogs/TelematDeletedMessageDialog";
 import { showReminderPicker } from "../dialogs/TelematReminderDialog";
 import { stripPlainReply } from "../../../utils/Reply";
 
@@ -397,6 +399,11 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
             event: this.props.mxEvent,
             context: this.context.timelineRenderingType,
         });
+        this.closeMenu();
+    };
+
+    private onShowDeletedClick = (): void => {
+        showDeletedMessage(this.props.mxEvent.getRoomId()!, this.props.mxEvent.getId()!);
         this.closeMenu();
     };
 
@@ -744,8 +751,9 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
         }
 
         let pinButton: JSX.Element | undefined;
-        if (rightClick && this.state.canPin) {
-            const isPinned = PinningUtils.isPinned(MatrixClientPeg.safeGet(), this.props.mxEvent);
+        const isPinned = PinningUtils.isPinned(cli, mxEvent);
+        // Telemat: a deleted message can only be unpinned.
+        if (rightClick && this.state.canPin && (isPinned || !mxEvent.isRedacted())) {
             pinButton = (
                 <IconizedContextMenuOption
                     icon={isPinned ? <UnpinIcon /> : <PinIcon />}
@@ -764,6 +772,18 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
                     icon={<TimeIcon />}
                     label={reminder ? describeReminder(reminder) : "Remind me"}
                     onClick={this.onRemindClick}
+                />
+            );
+        }
+
+        // Telemat: what a deleted message said, if a copy was kept.
+        let showDeletedButton: JSX.Element | undefined;
+        if (deletedMessages.isSupported && mxEvent.isRedacted() && isSent) {
+            showDeletedButton = (
+                <IconizedContextMenuOption
+                    icon={<VisibilityOnIcon />}
+                    label="Show deleted message"
+                    onClick={this.onShowDeletedClick}
                 />
             );
         }
@@ -817,6 +837,7 @@ export default class MessageContextMenu extends React.Component<IProps, IState> 
 
         const commonItemsList = (
             <IconizedContextMenuOptionList>
+                {showDeletedButton}
                 {viewInRoomButton}
                 {openInMapSiteButton}
                 {endPollButton}

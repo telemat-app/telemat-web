@@ -22,6 +22,13 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2027-01-01",
+        items: [
+            "Photos and files can be scheduled too: attach them and press the clock. Deleted before it's sent, a scheduled message's files are deleted from the server as well.",
+            "“Show deleted message”, in a deleted message's menu, shows what it said, if you keep deleted messages: Settings → Preferences.",
+        ],
+    },
+    {
         date: "2026-12-31",
         items: [
             "Someone you write with on several messengers is one row in your chats: tap it to choose the messenger. Those with the same phone number are joined on their own; for others, hold the chat and pick “Same person as…”.",

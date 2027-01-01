@@ -33,6 +33,8 @@ export interface TelematSettings {
     photo_groups?: "auto" | "gallery" | "collapsed";
     /** Where messages wait a few seconds before they're sent, with an "Undo". By default in bridged chats. */
     undo_send?: "off" | "bridged" | "all";
+    /** Whether the homeserver keeps copies of messages deleted in the user's chats, for them alone. */
+    keep_deleted?: boolean;
     /** Texts sent often, put in the message box from its menu. */
     quick_replies?: string[];
     /** When chats notify, by the room ID of their tab's space, or "all" for those in none of these; else always. */

@@ -2580,6 +2580,59 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* What a deleted message said. */
+.mx_TelematDeletedMessage {
+    width: 520px;
+    max-width: 100%;
+    box-sizing: border-box;
+
+    .mx_TelematDeletedMessage_about {
+        display: flex;
+        flex-direction: column;
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+
+        b {
+            color: var(--cpd-color-text-primary);
+            font: var(--cpd-font-body-md-semibold);
+        }
+    }
+
+    .mx_TelematDeletedMessage_message {
+        margin: var(--cpd-space-3x) 0;
+        padding: var(--cpd-space-3x);
+        border-radius: var(--cpd-space-3x);
+        background: var(--cpd-color-bg-subtle-secondary);
+        overflow-wrap: anywhere;
+    }
+
+    .mx_TelematDeletedMessage_actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--cpd-space-3x);
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+
+        span {
+            flex: 1;
+        }
+
+        button {
+            padding: var(--cpd-space-1x);
+            border: none;
+            background: none;
+            color: var(--cpd-color-text-action-accent);
+            font: var(--cpd-font-body-sm-semibold);
+            cursor: pointer;
+        }
+
+        .mx_TelematDeletedMessage_erase {
+            color: var(--cpd-color-text-critical-primary);
+        }
+    }
+}
+
 /* A message that didn't reach the messenger. */
 .mx_TelematNotDelivered {
     margin-top: var(--cpd-space-1x);

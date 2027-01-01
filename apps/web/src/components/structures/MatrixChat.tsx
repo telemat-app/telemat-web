@@ -45,6 +45,7 @@ import { DecryptionFailureTracker } from "../../DecryptionFailureTracker";
 import { type IMatrixClientCreds } from "../../utils/createMatrixClient";
 import { MatrixClientPeg } from "../../MatrixClientPeg";
 import { assistant } from "../../telemat/assistant";
+import { deletedMessages } from "../../telemat/deletedMessages";
 import { delivery } from "../../telemat/delivery";
 import { draftSync } from "../../telemat/draftSync";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
@@ -1959,6 +1960,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         draftSync.start(MatrixClientPeg.safeGet());
         assistant.start(MatrixClientPeg.safeGet());
         delivery.start(MatrixClientPeg.safeGet());
+        void deletedMessages.start(MatrixClientPeg.safeGet());
         undoSend.start(MatrixClientPeg.safeGet());
         reminders.start(MatrixClientPeg.safeGet(), notifyOfReminder);
         people.start(MatrixClientPeg.safeGet());
