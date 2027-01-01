@@ -118,6 +118,20 @@
                 "version": "f07ff419"
             },
             {
+                "id": "dongson",
+                "title": "Đông Sơn",
+                "about": "The sun and the herons of Vietnam's bronze drums",
+                "ground": ["#f4f1e6", "#1a1a15"],
+                "version": "3e6dcf66"
+            },
+            {
+                "id": "ikat",
+                "title": "Ikat",
+                "about": "The cloth of clouds, Uzbekistan",
+                "ground": ["#f8efe8", "#1f181c"],
+                "version": "09248a97"
+            },
+            {
                 "id": "kawung",
                 "title": "Kawung",
                 "about": "Palm fruit in the batik of Java",

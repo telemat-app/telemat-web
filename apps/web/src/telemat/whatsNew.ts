@@ -25,7 +25,7 @@ export const NEWS: News[] = [
         date: "2027-01-03",
         items: [
             "Settings → Calm: focus on your favourite chats, let groups notify together a few times a day, an evening mode with warmer colours, dots instead of numbers, and a chat list with the names only.",
-            "Chat backgrounds blend in with the whole chat, are smaller, and there are 19 more, from Japan to Samoa. They start with carpets and change every hour; both can be turned off in Settings → Appearance.",
+            "Chat backgrounds blend in with the whole chat, are smaller, and there are 21 more, from Vietnam to Samoa. They start with carpets and change every hour; both can be turned off in Settings → Appearance.",
             "Birthdays can be filled in from Telegram: “Birthday…” in a chat's menu.",
         ],
     },
