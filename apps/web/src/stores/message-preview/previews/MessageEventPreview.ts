@@ -24,19 +24,25 @@ import { CIRCLE_KEY } from "../../../telemat/transcripts";
 import { stripHTMLReply, stripPlainReply } from "../../../utils/Reply";
 
 /** Telemat: media by what it is and its caption, as a messenger would, not by a file name like "0198f2….mp4". */
-function mediaPreview(msgtype: string, content: IContent): string | undefined {
-    const caption = content.filename && content.filename !== content.body ? content.body : undefined;
+function mediaPreview(msgtype: string | undefined, content: IContent): string | undefined {
+    // A bridge may leave the body empty, when there's no caption.
+    const body = typeof content.body === "string" ? content.body.trim() : "";
+    const name = body || content.filename;
+    const caption = (content.filename && content.filename !== body && body) || undefined;
     switch (msgtype) {
         case MsgType.Image:
             return `📷 ${caption ?? "Photo"}`;
         case MsgType.Video:
             return content[CIRCLE_KEY] === true ? "📹 Video message" : `📹 ${caption ?? "Video"}`;
         case MsgType.Audio:
-            return content["org.matrix.msc3245.voice"] ? "🎤 Voice message" : `🎵 ${content.body}`;
+            return content["org.matrix.msc3245.voice"] ? "🎤 Voice message" : `🎵 ${name || "Audio"}`;
         case MsgType.File:
-            return `📎 ${content.body}`;
+            return `📎 ${name || "File"}`;
         case MsgType.Location:
             return "📍 Location";
+        case "dm.filament.gallery":
+        case "m.gallery":
+            return `📷 ${body || "Album"}`;
         default:
             return undefined;
     }
@@ -51,13 +57,14 @@ export class MessageEventPreview implements Preview {
             eventContent = event.getContent()["m.new_content"];
         }
 
-        if (!eventContent?.["body"]) return null; // invalid for our purposes
+        if (!eventContent) return null; // invalid for our purposes
 
         // The body of a decryption failure is an English placeholder set by the js-sdk
         let body = event.isDecryptionFailure()
             ? _t("timeline|decryption_failure|unable_to_decrypt")
-            : eventContent["body"].trim();
-        if (!body) return null; // invalid event, no preview
+            : (eventContent["body"] ?? "").trim();
+        // Telemat: media can come without a text.
+        if (!body && !mediaPreview(eventContent["msgtype"], eventContent)) return null; // invalid event, no preview
         // A msgtype is actually required in the spec but the app is a bit softer on this requirement
         const msgtype = eventContent["msgtype"] ?? MsgType.Text;
 

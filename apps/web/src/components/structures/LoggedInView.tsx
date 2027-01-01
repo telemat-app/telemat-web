@@ -65,6 +65,7 @@ import { Landmark, LandmarkNavigation } from "../../accessibility/LandmarkNaviga
 import { ModuleApi } from "../../modules/Api.ts";
 import { SDKContext } from "../../contexts/SDKContext.ts";
 import { ResizerViewModel } from "../../viewmodels/structures/ResizerViewModel.ts";
+import { TelematWallpaperPatch } from "../views/elements/TelematWallpaper";
 import { TelematPersonChooser } from "../views/elements/TelematPersonChooser";
 import { TelematSelectedFilesBar } from "../views/elements/TelematSelectedFilesBar";
 import { TelematSnackbar } from "../views/elements/TelematSnackbar";
@@ -763,6 +764,9 @@ class LoggedInView extends React.Component<IProps, IState> {
             // own layout.
             content = (
                 <>
+                    {this.state.isPhone && !phoneChatOpen && !moduleRenderer && (
+                        <TelematWallpaperPatch className="mx_TelematWallpaper_list" />
+                    )}
                     <SpacePanel />
                     {leftPanel}
                     {roomView}

@@ -221,3 +221,76 @@
 .nested {
     padding-left: var(--cpd-space-6x);
 }
+
+/* Telemat: a person with several chats, each on a line of its own that lights up by itself */
+.personChat {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    box-sizing: border-box;
+    min-width: 0;
+    height: 28px;
+    /* Its background reaches further than the text, which stays under the name. */
+    margin-inline: -6px;
+    padding-inline: 6px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.12s ease;
+
+    &:hover {
+        background-color: var(--cpd-color-bg-action-tertiary-hovered);
+    }
+
+    &:active {
+        background-color: var(--cpd-color-bg-action-tertiary-selected);
+    }
+}
+
+.personChatOpen {
+    background-color: var(--cpd-color-bg-action-tertiary-selected);
+    color: var(--cpd-color-text-primary);
+}
+
+.personChatUnread .preview {
+    color: var(--cpd-color-text-primary);
+}
+
+.personChatLogo {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    color: var(--cpd-color-icon-secondary);
+    object-fit: cover;
+}
+
+/* The open chat's line says it, not the whole person. */
+.person.selected:not(:hover) .container {
+    background-color: transparent;
+}
+
+/* Telemat: a tap leaves a phone's row "hovered", which would keep it lit and its badges hidden. */
+@media (hover: none) {
+    .roomListItem:not(.selected, :active, [data-state="open"]) .container {
+        background-color: transparent;
+    }
+
+    .roomListItem .hoverMenu {
+        display: none;
+    }
+
+    .roomListItem .notificationDecoration {
+        display: block;
+    }
+
+    .personChat:hover:not(:active, .personChatOpen) {
+        background-color: transparent;
+    }
+}
+
+@media (max-width: 640px) {
+    /* Each tall enough for a finger */
+    .personChat {
+        height: 36px;
+    }
+}

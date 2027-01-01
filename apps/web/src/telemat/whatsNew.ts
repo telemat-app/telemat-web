@@ -22,6 +22,15 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2027-01-04",
+        items: [
+            "Someone you write with on several messengers has a line for each one in your chats, with its last message: one tap opens the chat there.",
+            "“Your own name…”, in a chat's menu or its info, calls people and groups what you call them. Only you see it.",
+            "Chat backgrounds are a pattern on the app's own colours now, and the chat list has a patch of it too. “Background…”, in a chat's menu or its info, gives one chat its own.",
+            "Photos, albums and quiet chats have their last message in the chat list again.",
+        ],
+    },
+    {
         date: "2027-01-03",
         items: [
             "Settings → Calm: focus on your favourite chats, let groups notify together a few times a day, an evening mode with warmer colours, dots instead of numbers, and a chat list with the names only.",

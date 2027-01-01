@@ -26,17 +26,20 @@ Please see LICENSE files in the repository root for full details.
      */
     function forgetClosedTabs() {
         if (!navigator.locks) return;
-        navigator.locks.query().then(({ held }) => {
-            const running = new Set(held.map((lock) => lock.name));
-            const LOCK = "react_sdk_session_lock_";
-            for (const key of Object.keys(localStorage)) {
-                if (!key.endsWith(LOCK + "alive")) continue;
-                const prefix = key.slice(0, -"alive".length);
-                const id = localStorage.getItem(key);
-                if (running.has("telemat_tab_" + id) || localStorage.getItem(prefix + "owner") !== id) continue;
-                for (const name of ["ping", "owner", "alive"]) localStorage.removeItem(prefix + name);
-            }
-        }, () => {});
+        navigator.locks.query().then(
+            ({ held }) => {
+                const running = new Set(held.map((lock) => lock.name));
+                const LOCK = "react_sdk_session_lock_";
+                for (const key of Object.keys(localStorage)) {
+                    if (!key.endsWith(LOCK + "alive")) continue;
+                    const prefix = key.slice(0, -"alive".length);
+                    const id = localStorage.getItem(key);
+                    if (running.has("telemat_tab_" + id) || localStorage.getItem(prefix + "owner") !== id) continue;
+                    for (const name of ["ping", "owner", "alive"]) localStorage.removeItem(prefix + name);
+                }
+            },
+            () => {},
+        );
     }
 
     /** The account the app opens with (see src/utils/TabStorage.ts), if it's signed in. */
@@ -141,7 +144,8 @@ Please see LICENSE files in the repository root for full details.
         // A chat tapped before the app is there: it opens with that chat.
         const onClick = (event) => {
             if (app.contains(event.target)) return;
-            for (const row of screen.querySelectorAll("[data-telemat-room]")) {
+            // The innermost first: a person's row has one for each of their chats.
+            for (const row of [...screen.querySelectorAll("[data-telemat-room]")].reverse()) {
                 const box = row.getBoundingClientRect();
                 if (event.clientX < box.left || event.clientX > box.right) continue;
                 if (event.clientY < box.top || event.clientY > box.bottom) continue;

@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { chatNames } from "../../telemat/chatNames";
 import React, { type JSX, useEffect, useMemo, useState } from "react";
 import { type Room, KnownMembership } from "matrix-js-sdk/src/matrix";
 import { SaveIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
@@ -362,7 +363,11 @@ function PeoplePicker({
                 .map(fromChat);
         }
         const chats = allChats
-            .filter((chat) => inNetwork(chat) && matchesQuery(chat.room.name, term))
+            .filter(
+                (chat) =>
+                    inNetwork(chat) &&
+                    (matchesQuery(chat.room.name, term) || matchesQuery(chatNames.realNameOf(chat.room), term)),
+            )
             .slice(0, 20)
             .map(fromChat);
         const known = new Set(chats.map((p) => p.key));

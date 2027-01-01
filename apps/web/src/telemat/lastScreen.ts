@@ -132,7 +132,11 @@ export async function saveForOpening(): Promise<void> {
     await Promise.all(
         [...copy.querySelectorAll("img")].map(async (img) => {
             const url = onScreen.get(img);
-            if (url && !pictures.has(url)) pictures.set(url, loadPicture(url).catch(() => undefined));
+            if (url && !pictures.has(url))
+                pictures.set(
+                    url,
+                    loadPicture(url).catch(() => undefined),
+                );
             const picture = url && (await pictures.get(url));
             if (picture) img.src = picture;
             else if (/^(https?|blob):/.test(img.getAttribute("src") ?? "") || url) img.style.visibility = "hidden";

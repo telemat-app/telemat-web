@@ -13,6 +13,7 @@ import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../views/dialogs/UserTab";
 import AccessibleButton from "../views/elements/AccessibleButton";
 import { NewChat, useConnectedNetworks } from "./TelematNewChat";
+import { TelematWallpaperPatch } from "../views/elements/TelematWallpaper";
 import Modal from "../../Modal";
 import TelematFeedbackDialog from "../views/dialogs/TelematFeedbackDialog";
 
@@ -26,6 +27,7 @@ export default function TelematHome(): JSX.Element {
 
     return (
         <AutoHideScrollbar className="mx_AutoHideScrollbar mx_HomePage mx_TelematHome" as="main">
+            <TelematWallpaperPatch className="mx_TelematWallpaper_home" />
             <div className="mx_TelematHome_wrapper">
                 <img className="mx_TelematHome_logo" src="/telemat/logo.svg" alt="" />
                 <h1>Telemat</h1>

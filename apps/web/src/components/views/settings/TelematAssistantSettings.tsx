@@ -46,8 +46,8 @@ export function TelematAssistantSettings(): JSX.Element | null {
                     <div>
                         <b>Sum up my calls</b>
                         <p>
-                            After a call with transcription, its summary is put on top of the transcript in the chat. The
-                            last one to leave the call posts them.
+                            After a call with transcription, its summary is put on top of the transcript in the chat.
+                            The last one to leave the call posts them.
                         </p>
                     </div>
                     <ToggleSwitch

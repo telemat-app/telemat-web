@@ -6,43 +6,61 @@
                 "id": "persian",
                 "title": "Persian garden",
                 "about": "Palmettes, vines and the curved leaf, boteh",
-                "ground": ["#f6ebe0", "#241a1b"],
-                "version": "6dbffa14"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "14a4d1bf"
             },
             {
                 "id": "bukhara",
                 "title": "Bukhara",
                 "about": "The octagons of a Turkmen carpet",
-                "ground": ["#f5e3dc", "#2a1517"],
-                "version": "07eb8648"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "887062ea"
             },
             {
                 "id": "kilim",
                 "title": "Kilim",
                 "about": "Anatolian medallions with ram's horns",
-                "ground": ["#f7ecdd", "#231b19"],
-                "version": "78424114"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "94a08f08"
             },
             {
                 "id": "suzani",
                 "title": "Suzani",
                 "about": "Embroidered suns and pomegranates of Uzbekistan",
-                "ground": ["#f8efe4", "#231a1c"],
-                "version": "e220d4c9"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "0c81a6b4"
             },
             {
                 "id": "shyrdak",
                 "title": "Shyrdak",
                 "about": "Ram's horns on Kyrgyz felt",
-                "ground": ["#f8eee2", "#211a1a"],
-                "version": "430c5586"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "00c37589"
             },
             {
                 "id": "beniourain",
                 "title": "Beni Ourain",
                 "about": "Diamonds of undyed wool from the Atlas mountains",
-                "ground": ["#f6f2ea", "#1b1a19"],
-                "version": "3ea7b299"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "3809729b"
             }
         ]
     },
@@ -53,22 +71,31 @@
                 "id": "cosy",
                 "title": "Cosy evening",
                 "about": "Tea, letters, yarn and the moon",
-                "ground": ["#f4f2ee", "#17191c"],
-                "version": "386246fe"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "5b9d2171"
             },
             {
                 "id": "leaves",
                 "title": "Leaves",
                 "about": "Climbing stems",
-                "ground": ["#f1f4ef", "#151a18"],
-                "version": "7fcb869c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "13a610b3"
             },
             {
                 "id": "dunes",
                 "title": "Dunes",
                 "about": "Lines the wind leaves in sand",
-                "ground": ["#f4f2f0", "#17181b"],
-                "version": "883c1b8c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "51028a8e"
             }
         ]
     },
@@ -79,78 +106,111 @@
                 "id": "seigaiha",
                 "title": "Seigaiha",
                 "about": "The waves of a calm sea, Japan",
-                "ground": ["#edf3f4", "#121b23"],
-                "version": "065678e0"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "404002bc"
             },
             {
                 "id": "asanoha",
                 "title": "Asanoha",
                 "about": "Hemp leaves of Japan, for children to grow as fast",
-                "ground": ["#eff2f4", "#13191f"],
-                "version": "f845efcf"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "3c8d99dc"
             },
             {
                 "id": "clouds",
                 "title": "Lucky clouds",
                 "about": "Clouds of good fortune, China",
-                "ground": ["#eef3f4", "#131b1f"],
-                "version": "411701d8"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "935ea363"
             },
             {
                 "id": "bojagi",
                 "title": "Bojagi",
                 "about": "A gift cloth pieced of silk, Korea",
-                "ground": ["#f8f5f1", "#1a1a1d"],
-                "version": "9cc5c51d"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "34d22064"
             },
             {
                 "id": "jali",
                 "title": "Jali",
                 "about": "A pierced stone screen of Mughal India",
-                "ground": ["#f6eee6", "#211c1a"],
-                "version": "a50d4843"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "32cfb6ad"
             },
             {
                 "id": "blockprint",
                 "title": "Block print",
                 "about": "Small flowers stamped by hand in Jaipur, India",
-                "ground": ["#faf3ea", "#1e1a1b"],
-                "version": "f07ff419"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "856346b1"
             },
             {
                 "id": "dongson",
                 "title": "Đông Sơn",
                 "about": "The sun and the herons of Vietnam's bronze drums",
-                "ground": ["#f4f1e6", "#1a1a15"],
-                "version": "3e6dcf66"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "f224ef0b"
             },
             {
                 "id": "ikat",
                 "title": "Ikat",
                 "about": "The cloth of clouds, Uzbekistan",
-                "ground": ["#f8efe8", "#1f181c"],
-                "version": "09248a97"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "1a6ef160"
             },
             {
                 "id": "kawung",
                 "title": "Kawung",
                 "about": "Palm fruit in the batik of Java",
-                "ground": ["#f6eee2", "#1f1a16"],
-                "version": "cafe1315"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "faf9e7ed"
             },
             {
                 "id": "iznik",
                 "title": "Iznik",
                 "about": "Tulips and carnations on Ottoman tiles",
-                "ground": ["#f2f5f7", "#121a25"],
-                "version": "110d23c9"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "693967d4"
             },
             {
                 "id": "borjgali",
                 "title": "Borjgali",
                 "about": "The turning sun of Georgia, and grapevine",
-                "ground": ["#f6efe7", "#1e191b"],
-                "version": "e5965ab0"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "e85bf38d"
             }
         ]
     },
@@ -161,29 +221,41 @@
                 "id": "azulejo",
                 "title": "Azulejo",
                 "about": "Painted tiles of Portugal",
-                "ground": ["#f4f6f8", "#131a26"],
-                "version": "8e2bfa3c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "3b4ba55d"
             },
             {
                 "id": "celtic",
                 "title": "Celtic knots",
                 "about": "Rings woven over and under, and triskeles",
-                "ground": ["#f1f4ec", "#151c18"],
-                "version": "7dc97320"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "a7631563"
             },
             {
                 "id": "meander",
                 "title": "Meander",
                 "about": "The key, waves and laurel of Greek pottery",
-                "ground": ["#f8f0e6", "#1f1a18"],
-                "version": "aba137c2"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "14eeb47d"
             },
             {
                 "id": "selburose",
                 "title": "Selburose",
                 "about": "The knitted rose of Selbu, Norway",
-                "ground": ["#f3f3f3", "#191a1e"],
-                "version": "a08540a1"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "ba210dac"
             }
         ]
     },
@@ -194,29 +266,41 @@
                 "id": "zellige",
                 "title": "Zellige",
                 "about": "Moroccan stars of cut tiles",
-                "ground": ["#f3f1e9", "#15201f"],
-                "version": "de8d0be5"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "27e8358d"
             },
             {
                 "id": "kente",
                 "title": "Kente",
                 "about": "Woven strips of Ghana",
-                "ground": ["#f8f0dc", "#1f1c14"],
-                "version": "a3505367"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "54a1ea38"
             },
             {
                 "id": "bogolan",
                 "title": "Bogolan",
                 "about": "Signs painted with river mud, Mali",
-                "ground": ["#f5eddf", "#1d1915"],
-                "version": "33db1ca5"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "17ee1258"
             },
             {
                 "id": "ndebele",
                 "title": "Ndebele",
                 "about": "Painted houses of South Africa",
-                "ground": ["#f7f3ea", "#1a1a1e"],
-                "version": "20fb9614"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "ea9a4ed9"
             }
         ]
     },
@@ -227,22 +311,31 @@
                 "id": "andes",
                 "title": "Andes",
                 "about": "The stepped cross of Andean weaving",
-                "ground": ["#f6ede8", "#211a20"],
-                "version": "e21406a0"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "1bb8c279"
             },
             {
                 "id": "otomi",
                 "title": "Otomi",
                 "about": "Embroidered animals of Tenango, Mexico",
-                "ground": ["#fbf5ee", "#1e191d"],
-                "version": "d90c1029"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "78d8b088"
             },
             {
                 "id": "siapo",
                 "title": "Siapo",
                 "about": "Bark cloth of Samoa, with breadfruit leaves",
-                "ground": ["#f6ece0", "#1f1916"],
-                "version": "12bf72e4"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "48490a03"
             }
         ]
     },
@@ -253,29 +346,41 @@
                 "id": "petrykivka",
                 "title": "Petrykivka",
                 "about": "Flowers of brush strokes, from the village of Petrykivka",
-                "ground": ["#f8f2e6", "#1c1d1b"],
-                "version": "3687f3e1"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "bd4d3029"
             },
             {
                 "id": "pryimachenko",
                 "title": "Pryimachenko",
                 "about": "A beast and a bird in the spirit of Maria Pryimachenko",
-                "ground": ["#f3f1e2", "#16202a"],
-                "version": "d58fe125"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "7666984b"
             },
             {
                 "id": "vyshyvanka",
                 "title": "Vyshyvanka",
                 "about": "The embroidered shirt, in cross-stitch",
-                "ground": ["#f9f5ee", "#1d1b1e"],
-                "version": "cd2fdc7c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "4d3cdea4"
             },
             {
                 "id": "rushnyk",
                 "title": "Rushnyk",
                 "about": "The tree of life with two birds, on an embroidered cloth",
-                "ground": ["#faf6f0", "#1d1b1e"],
-                "version": "34b38943"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "f3d5dde6"
             }
         ]
     },
@@ -286,22 +391,31 @@
                 "id": "meadow",
                 "title": "Meadow",
                 "about": "Poppies, cornflowers, camomile and wheat",
-                "ground": ["#f3f4e4", "#161d18"],
-                "version": "219d98a1"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "3233727c"
             },
             {
                 "id": "forest",
                 "title": "Forest",
                 "about": "Spruces, ferns, mushrooms and acorns",
-                "ground": ["#eff2e6", "#141c18"],
-                "version": "797c1898"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "76ef0786"
             },
             {
                 "id": "sea",
                 "title": "Sea",
                 "about": "Fish, shells and seaweed",
-                "ground": ["#e8f3f3", "#101c22"],
-                "version": "f22a1547"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "f6f79eeb"
             }
         ]
     },
@@ -312,22 +426,31 @@
                 "id": "circuit",
                 "title": "Circuit",
                 "about": "A circuit board laid out like a carpet",
-                "ground": ["#edf3ee", "#101c1a"],
-                "version": "eb084ab5"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "d5a763ed"
             },
             {
                 "id": "robots",
                 "title": "Robots",
                 "about": "A woven row of robots",
-                "ground": ["#f1f0ec", "#17191d"],
-                "version": "6acd6911"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "f7708b49"
             },
             {
                 "id": "orbits",
                 "title": "Orbits",
                 "about": "Planets, rockets and stars",
-                "ground": ["#efeef7", "#14142a"],
-                "version": "71a9eeeb"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "28cfd349"
             }
         ]
     },
@@ -338,15 +461,21 @@
                 "id": "cats",
                 "title": "Cats",
                 "about": "They own the carpet",
-                "ground": ["#f7f0e6", "#1d1a1c"],
-                "version": "e7cd29b6"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "f6ce451e"
             },
             {
                 "id": "varenyky",
                 "title": "Varenyky",
                 "about": "Dumplings with character, and cherries",
-                "ground": ["#f2f0e4", "#1b1c18"],
-                "version": "1f760012"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "1adc4975"
             }
         ]
     },
@@ -357,78 +486,111 @@
                 "id": "korovai",
                 "title": "Korovai",
                 "about": "A birthday: the festive bread of Ukraine, and candles",
-                "ground": ["#f8f1e6", "#1d191a"],
-                "version": "bdf0df18"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "6e2011b8"
             },
             {
                 "id": "malanka",
                 "title": "Malanka",
                 "about": "New Year: the masked goat goes from house to house",
-                "ground": ["#f4ecea", "#1c171d"],
-                "version": "624abf24"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "a2588296"
             },
             {
                 "id": "pavuk",
                 "title": "Christmas spider",
                 "about": "Christmas: the spider whose web turned to silver, and straw pavuky",
-                "ground": ["#eef1f4", "#141a24"],
-                "version": "62d6cbbd"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "da991609"
             },
             {
                 "id": "jianzhi",
                 "title": "Jianzhi",
                 "about": "Lunar New Year: flowers cut from paper for the windows",
-                "ground": ["#f9ece6", "#221516"],
-                "version": "50e26d16"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "0dcdae62"
             },
             {
                 "id": "nowruz",
                 "title": "Nowruz",
                 "about": "The new year of spring: goldfish, sprouts and hyacinths",
-                "ground": ["#f2f5ec", "#141d1a"],
-                "version": "a14a782c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "017afe6c"
             },
             {
                 "id": "pysanka",
                 "title": "Pysanky",
                 "about": "Easter: eggs written with wax",
-                "ground": ["#f6f1e4", "#1b1b1c"],
-                "version": "e0776573"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "9cd94288"
             },
             {
                 "id": "kupala",
                 "title": "Ivana Kupala",
                 "about": "Midsummer: wreaths on the river, a fire and the fern flower",
-                "ground": ["#ecf1ec", "#0f1a20"],
-                "version": "c2350e67"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "c788b361"
             },
             {
                 "id": "nyva",
                 "title": "Wheat and storks",
                 "about": "Ukraine's Independence Day",
-                "ground": ["#edf3fa", "#111b2c"],
-                "version": "da849b44"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "e436f173"
             },
             {
                 "id": "kolam",
                 "title": "Kolam",
                 "about": "Diwali: rice flour drawings and clay lamps",
-                "ground": ["#f6efe9", "#1e161f"],
-                "version": "921e99a5"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "dce90e07"
             },
             {
                 "id": "samhain",
                 "title": "Samhain",
                 "about": "Halloween as it began: lanterns carved of turnips",
-                "ground": ["#f3eeea", "#17151d"],
-                "version": "c456fedb"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "df27aeb8"
             },
             {
                 "id": "papel",
                 "title": "Papel picado",
                 "about": "Día de Muertos: cut paper and marigolds",
-                "ground": ["#faf0e8", "#1f171e"],
-                "version": "50f2854c"
+                "ground": [
+                    "#ffffff",
+                    "#101317"
+                ],
+                "version": "6ae63635"
             }
         ]
     }

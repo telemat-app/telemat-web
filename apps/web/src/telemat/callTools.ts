@@ -197,7 +197,9 @@ function onSetting(key: string, value: any): void {
             save({ [key]: value === true });
             break;
         case "call_recording":
-            save({ call_recording: { picture: value.picture !== false, to: value.to === "device" ? "device" : "chat" } });
+            save({
+                call_recording: { picture: value.picture !== false, to: value.to === "device" ? "device" : "chat" },
+            });
             break;
         case "transcription_languages":
             if (Array.isArray(value)) save({ transcription_languages: value.map(String) });
@@ -264,7 +266,9 @@ async function deliver(client: MatrixClient, done: CallRecording, part: number):
     const name = `Call recording ${fileTime(done.startedAt)}${suffix}.${extension}`;
     const duration = done.durations.get(part) ?? (done.parts.size === 1 ? Date.now() - done.startedAt : undefined);
     const recorded = new Blob(pieces, { type: done.mime });
-    const file = new File([duration ? await withWebmDuration(recorded, duration) : recorded], name, { type: done.mime });
+    const file = new File([duration ? await withWebmDuration(recorded, duration) : recorded], name, {
+        type: done.mime,
+    });
     const limit = ContentMessages.sharedInstance().getUploadLimit();
     if (done.to === "device") {
         saveAs(file, name);

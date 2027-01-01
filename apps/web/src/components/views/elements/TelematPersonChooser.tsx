@@ -48,9 +48,8 @@ function ChatLine({ room, onOpen }: { room: Room; onOpen: () => void }): JSX.Ele
 
     useEffect(() => {
         let isCurrent = true;
-        const tag = room.tags[DefaultTagID.DM] ? DefaultTagID.DM : DefaultTagID.Untagged;
         void MessagePreviewStore.instance
-            .getPreviewForRoom(room, tag)
+            .getPreviewForRoom(room, DefaultTagID.DM)
             .then((preview) => isCurrent && setPreview(preview?.text));
         return () => {
             isCurrent = false;

@@ -119,10 +119,14 @@ async function flush(client: MatrixClient, roomId: string): Promise<void> {
     if (!segments?.length) return;
     pending.delete(roomId);
     try {
-        await client.sendEvent(roomId, CALL_TRANSCRIPT_TYPE as never, {
-            segments,
-            ...(wantsSummary() && { summary: true }),
-        } as never);
+        await client.sendEvent(
+            roomId,
+            CALL_TRANSCRIPT_TYPE as never,
+            {
+                segments,
+                ...(wantsSummary() && { summary: true }),
+            } as never,
+        );
     } catch (e) {
         logger.warn("Couldn't share the call transcript", e);
         pending.set(roomId, [...segments, ...(pending.get(roomId) ?? [])]);

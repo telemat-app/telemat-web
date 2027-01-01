@@ -1033,22 +1033,6 @@ Please see LICENSE files in the repository root for full details.
     object-fit: cover;
 }
 
-/* A person's messengers, when they have several: side by side, a little over each other. */
-.mx_TelematAvatar_networks {
-    position: absolute;
-    right: -4px;
-    bottom: -2px;
-    display: flex;
-
-    .mx_TelematAvatar_network {
-        position: static;
-
-        & + .mx_TelematAvatar_network {
-            margin-inline-start: -6px;
-        }
-    }
-}
-
 .mx_TelematNetworkIcon {
     flex: none;
     width: 20px;
@@ -2371,14 +2355,15 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
-/* The ornament behind the messages, which stays in place as they scroll. */
+/* The ornament behind the messages, which stays in place as they scroll: a pattern on the app's own colours. */
 .mx_TelematWallpaper {
     position: absolute;
     inset: 0;
     background-repeat: repeat;
     background-position: center top;
+    opacity: var(--telemat-ornament-opacity);
     /* It fades out towards the header and the message box. */
-    mask-image: linear-gradient(transparent, #000 32px, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(transparent, #000 56px, #000 calc(100% - 56px), transparent);
     pointer-events: none;
 
     ~ .mx_RoomView_messagePanel {
@@ -2386,35 +2371,65 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
-.mx_RoomView:has(.mx_TelematWallpaper) {
-    background: var(--telemat-ground);
+.mx_TelematWallpaper_in {
+    animation: mx_TelematWallpaper_in 0.35s ease;
+}
 
-    .mx_RoomHeader,
-    .mx_RoomView_body,
-    .mx_MessageComposer {
-        background: var(--telemat-ground);
-    }
+.mx_TelematWallpaper_out {
+    animation: mx_TelematWallpaper_in 0.35s ease reverse forwards;
+}
 
-    .mx_MessageComposer_wrapper {
-        border-top: none;
+@keyframes mx_TelematWallpaper_in {
+    from {
+        opacity: 0;
     }
 }
 
-.mx_RoomView_timeline:has(> .mx_TelematWallpaper) {
-    /* What others write, white rather than grey on the colours. */
-    .cpd-theme-light & .mx_EventTile {
-        --event-tile-bubble-other-background: var(--cpd-color-bg-canvas-default);
-    }
+/* On the main page: behind what's above the chats, and gone where they start. */
+.mx_TelematWallpaper_list {
+    inset: 0 0 auto;
+    height: 132px;
+    opacity: calc(var(--telemat-ornament-opacity) * 0.8);
+    mask-image: linear-gradient(#000 20%, transparent);
 
+    ~ .mx_LeftPanel_roomListContainer {
+        position: relative;
+    }
+}
+
+.mx_LeftPanel:has(> .mx_TelematWallpaper_list) {
+    position: relative;
+    background-color: var(--cpd-color-bg-canvas-default);
+
+    .mx_RoomListPanel {
+        background-color: transparent;
+    }
+}
+
+/* Behind what can be done from the home page, and clear of it. */
+.mx_TelematWallpaper_home {
+    mask-image: radial-gradient(ellipse 420px 480px at 50% 45%, transparent 55%, #000 130%);
+
+    ~ .mx_TelematHome_wrapper {
+        position: relative;
+    }
+}
+
+.mx_RoomView:has(.mx_TelematWallpaper) .mx_MessageComposer_wrapper {
+    border-top: none;
+}
+
+.mx_RoomView_timeline:has(> .mx_TelematWallpaper) {
     /* The ornament keeps away from what's written right on it. */
     .mx_TimelineSeparator > :not(hr),
     .mx_NewRoomIntro,
     .mx_GenericEventListSummary:not([data-layout="bubble"] *),
+    .mx_GenericEventListSummary .mx_EventTile_info,
     .mx_EventTile .mx_TextualEvent,
     .mx_GenericEventListSummary_toggle {
         padding: var(--cpd-space-1x) var(--cpd-space-3x);
         border-radius: var(--cpd-space-4x);
-        background: var(--telemat-ground);
+        background: var(--cpd-color-bg-canvas-default);
     }
 
     .mx_NewRoomIntro {

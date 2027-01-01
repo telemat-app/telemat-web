@@ -7,7 +7,14 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
-import { ClientEvent, type MatrixClient, MatrixEvent, type Room, RoomEvent, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
+import {
+    ClientEvent,
+    type MatrixClient,
+    MatrixEvent,
+    type Room,
+    RoomEvent,
+    TypedEventEmitter,
+} from "matrix-js-sdk/src/matrix";
 
 import DMRoomMap from "../utils/DMRoomMap";
 import { type Reminder, reminderPresets, reminders, REMINDERS_TYPE } from "./reminders";

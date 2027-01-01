@@ -117,6 +117,23 @@ export interface RoomListItemViewSnapshot {
     telematNested?: boolean;
     /** Telemat: the row of a person with several chats, whose actions are for all of them. */
     telematPerson?: boolean;
+    /** Telemat: the chats of that person, each a line of the row that opens it. */
+    telematChats?: TelematPersonChat[];
+}
+
+/** Telemat: a chat with a person who has several, on one of their messengers. */
+export interface TelematPersonChat {
+    id: string;
+    /** The messenger, e.g. "WhatsApp". */
+    label: string;
+    /** The address of the messenger's logo; Matrix has none. */
+    logo?: string;
+    /** The last message, or that they're typing. */
+    preview?: string;
+    timestamp?: string;
+    notification: NotificationDecorationData;
+    /** Whether it's the chat that is open. */
+    isOpen: boolean;
 }
 
 /** Telemat: an entry of a chat's menu, there only while it applies. */
@@ -133,6 +150,8 @@ export interface TelematMenuItem {
 export interface RoomListItemViewActions {
     /** Called when the room should be opened */
     onOpenRoom: () => void;
+    /** Telemat: called when one of a person's chats should be opened */
+    onOpenTelematChat?: (roomId: string) => void;
     /** Called when the room should be marked as read */
     onMarkAsRead: () => void;
     /** Called when the room should be marked as unread */
@@ -271,6 +290,7 @@ export const RoomListItemView = memo(function RoomListItemView({
                 [styles.lastItem]: isLastItem,
                 [styles.dragSource]: isDragSource,
                 [styles.nested]: item.telematNested,
+                [styles.person]: item.telematChats,
                 mx_RoomListItemView_selected: isSelected,
             })}
             gap="var(--cpd-space-3x)"

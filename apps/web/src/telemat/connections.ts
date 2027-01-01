@@ -23,7 +23,10 @@ export interface Disconnected {
 }
 
 /** Whether the messengers' accounts are connected, looked at while the app is open and in sight. */
-class Connections extends TypedEventEmitter<typeof CONNECTIONS_UPDATE_EVENT, { [CONNECTIONS_UPDATE_EVENT]: () => void }> {
+class Connections extends TypedEventEmitter<
+    typeof CONNECTIONS_UPDATE_EVENT,
+    { [CONNECTIONS_UPDATE_EVENT]: () => void }
+> {
     public disconnected: Disconnected[] = [];
     private troubleSince = new Map<string, number>();
     private watchers = 0;

@@ -49,6 +49,7 @@ import { type RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks.
 import { topicToHtml } from "../../../HtmlUtils.tsx";
 import { useRoomSummaryCardViewModel } from "../../viewmodels/right_panel/RoomSummaryCardViewModel";
 import { useRoomTopicViewModel } from "../../viewmodels/right_panel/RoomSummaryCardTopicViewModel";
+import { personalItems } from "../../../telemat/chatMenu";
 import { useRoomName } from "../../../hooks/useRoomName.ts";
 
 interface IProps {
@@ -243,6 +244,9 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                     checked={vm.isFavorite}
                     onSelect={vm.onFavoriteToggleClick}
                 />
+                {personalItems(room).map(({ label, Icon, onSelect }) => (
+                    <MenuItem key={label} Icon={Icon} label={label} onSelect={onSelect} />
+                ))}
                 <MenuItem
                     Icon={UserAddIcon}
                     label={_t("action|invite")}

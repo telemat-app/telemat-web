@@ -27,12 +27,10 @@ class PersonChooser extends TypedEventEmitter<typeof PERSON_CHOOSER_UPDATE_EVENT
 
 export const personChooser = new PersonChooser();
 
-/** Asks which of the chats with a person to open, at what was tapped: an element, or a chat's row in the list. */
-export function showPersonChooser(at: Element | string, chats: Room[]): void {
-    const element =
-        typeof at === "string" ? document.querySelector(`[data-telemat-room="${CSS.escape(at)}"]`) : at;
-    const rect = element?.getBoundingClientRect() ?? new DOMRect(0, window.innerHeight / 3, 0, 0);
-    // Clear of the edge of a phone's screen, which a row reaches.
+/** Asks which of the chats with a person to open, at what was tapped. */
+export function showPersonChooser(at: Element, chats: Room[]): void {
+    const rect = at.getBoundingClientRect();
+    // Clear of the edge of a phone's screen.
     const anchor = new DOMRect(Math.max(rect.x, 8), rect.y, rect.width, rect.height);
     personChooser.ask({ chats, anchor });
 }

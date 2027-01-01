@@ -34,7 +34,10 @@ export function PersonMessengers({ room }: { room: Room }): JSX.Element | null {
     );
     const notifications = RoomNotificationStateStore.instance;
     const unread = useEventEmitterState(notifications, UPDATE_STATUS_INDICATOR, () =>
-        chats.filter((chat) => chat !== room && hasUnread(chat)).map((chat) => chat.roomId).join(),
+        chats
+            .filter((chat) => chat !== room && hasUnread(chat))
+            .map((chat) => chat.roomId)
+            .join(),
     );
     const isPhone = useIsPhone();
     if (chats.length < 2 || !chats.includes(room)) return null;

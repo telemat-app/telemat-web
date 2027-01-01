@@ -14,6 +14,7 @@ export type {
     RoomListItemViewProps,
     Section,
     TelematMenuItem,
+    TelematPersonChat,
 } from "./RoomListItemView";
 export { RoomListItemContent } from "./RoomListItemContent";
 export type { RoomListItemContentProps } from "./RoomListItemContent";

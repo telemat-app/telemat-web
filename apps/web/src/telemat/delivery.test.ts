@@ -20,7 +20,7 @@ const message = (event_id: string, sender: string, content: object): MatrixEvent
 
 const notice = (target: string, body: string, sender = BOT): MatrixEvent =>
     message(`$notice-${target}`, sender, {
-        msgtype: "m.notice",
+        "msgtype": "m.notice",
         body,
         "m.relates_to": { "m.in_reply_to": { event_id: target } },
     });

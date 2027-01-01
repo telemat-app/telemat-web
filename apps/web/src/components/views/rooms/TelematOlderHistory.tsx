@@ -77,7 +77,9 @@ export default function TelematOlderHistory({ room }: { room: Room }): JSX.Eleme
         case "error":
             content = (
                 <>
-                    <span>Older messages from {network.name} couldn't be loaded{error ? `: ${error}` : ""}.</span>
+                    <span>
+                        Older messages from {network.name} couldn't be loaded{error ? `: ${error}` : ""}.
+                    </span>
                     <AccessibleButton kind="link_inline" onClick={load}>
                         Try again
                     </AccessibleButton>

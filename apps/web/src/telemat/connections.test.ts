@@ -38,9 +38,7 @@ describe("connections", () => {
         expect(connections.disconnected).toEqual([]);
         vi.advanceTimersByTime(11 * 60 * 1000);
         await connections.check();
-        expect(connections.disconnected).toEqual([
-            { bridge: "whatsapp", name: "WhatsApp (+421)", isSignedOut: false },
-        ]);
+        expect(connections.disconnected).toEqual([{ bridge: "whatsapp", name: "WhatsApp (+421)", isSignedOut: false }]);
         answer("CONNECTED", "CONNECTED");
         await connections.check();
         expect(connections.disconnected).toEqual([]);

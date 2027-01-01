@@ -9,6 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
+import { isBridged } from "../../../telemat/origin";
 import { DefaultTagID, type TagID } from "../../room-list-v3/skip-list/tag";
 
 export function isSelf(event: MatrixEvent): boolean {
@@ -25,7 +26,8 @@ export function shouldPrefixMessagesIn(roomId: string, tagId?: TagID): boolean {
     // We don't prefix anything in 1:1s
     const room = MatrixClientPeg.safeGet().getRoom(roomId);
     if (!room) return true;
-    return room.currentState.getJoinedMemberCount() !== 2;
+    // Telemat: a bridged one has the bridge in it too.
+    return room.currentState.getJoinedMemberCount() !== 2 && !isBridged(room);
 }
 
 export function getSenderName(event: MatrixEvent): string {

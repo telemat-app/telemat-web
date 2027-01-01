@@ -92,6 +92,7 @@ import { Option } from "./Option";
 import { PublicRoomResultDetails } from "./PublicRoomResultDetails";
 import { RoomResultContextMenus } from "./RoomResultContextMenus";
 import { OriginAvatar, OriginDetails } from "./TelematOrigin";
+import { chatNames } from "../../../../telemat/chatNames";
 import { useIsPhone } from "../../../../telemat/phone";
 import { chatOrigin, userOrigin } from "../../../../telemat/origin";
 import { TooltipOption } from "./TooltipOption";
@@ -489,6 +490,11 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                     if (!userDirectorySearchResults.some((user) => user.userId === userId)) {
                         if (
                             !entry.room.normalizedName?.includes(normalizedQuery) &&
+                            // Telemat: also by what it's called without the user's own name.
+                            !(
+                                chatNames.of(entry.room) &&
+                                normalize(chatNames.realNameOf(entry.room)).includes(normalizedQuery)
+                            ) &&
                             !entry.room.getCanonicalAlias()?.toLowerCase().includes(lcQuery) &&
                             !entry.query?.some((q) => q.includes(lcQuery))
                         ) {

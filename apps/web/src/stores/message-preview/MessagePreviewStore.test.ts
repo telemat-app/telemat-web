@@ -97,6 +97,52 @@ describe("MessagePreviewStore", () => {
         vi.restoreAllMocks();
     });
 
+    it("gives the same preview to all who ask at once", async () => {
+        const message = mkMessage({ user: "@sender:server", event: true, room: room.roomId, msg: "Hello" });
+        await addEvent(store, room, message, false);
+        const previews = await Promise.all([1, 2].map(() => store.getPreviewForRoom(room, DefaultTagID.Untagged)));
+        expect(previews.map((preview) => preview?.text)).toEqual(Array(2).fill("@sender:server: Hello"));
+    });
+
+    it("looks again when there was none, e.g. before the chat's messages were loaded", async () => {
+        expect(await store.getPreviewForRoom(room, DefaultTagID.Untagged)).toBeNull();
+        const message = mkMessage({ user: "@sender:server", event: true, room: room.roomId, msg: "Hello" });
+        await addEvent(store, room, message, false);
+        expect((await store.getPreviewForRoom(room, DefaultTagID.Untagged))?.text).toBe("@sender:server: Hello");
+    });
+
+    it("asks the server when none of the loaded events is a message", async () => {
+        vi.spyOn(room, "getMyMembership").mockReturnValue("join");
+        client.createMessagesRequest = vi.fn().mockResolvedValue({
+            chunk: [
+                {
+                    type: "m.room.message",
+                    event_id: "$1",
+                    sender: "@sender:server",
+                    origin_server_ts: 1,
+                    content: { msgtype: "m.text", body: "From before" },
+                },
+            ],
+        });
+        for (let i = 0; i < 2; i++) {
+            const preview = await store.getPreviewForRoom(room, DefaultTagID.Untagged);
+            expect(preview?.text).toBe("@sender:server: From before");
+        }
+        expect(client.createMessagesRequest).toHaveBeenCalledTimes(1);
+    });
+
+    it("has a preview for media without a text", async () => {
+        const event = mkEvent({
+            event: true,
+            type: EventType.RoomMessage,
+            user: "@sender:server",
+            room: room.roomId,
+            content: { msgtype: "m.image", body: "" },
+        });
+        await addEvent(store, room, event, false);
+        expect((await store.getPreviewForRoom(room, DefaultTagID.Untagged))?.text).toContain("📷 Photo");
+    });
+
     it("should ignore edits for events other than the latest one", async () => {
         const firstMessage = mkMessage({
             user: "@sender:server",

@@ -13,17 +13,12 @@ import {
     type RoomListItemViewActions,
     type Section,
     type TelematMenuItem,
+    type TelematPersonChat,
     type UserStatus,
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { isEqual } from "lodash";
-import {
-    CalendarIcon,
-    CheckIcon,
-    ImageIcon,
-    LinkIcon,
-    UserProfileIcon,
-} from "@vector-im/compound-design-tokens/assets/web/icons";
+import { CheckIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -46,6 +41,7 @@ import { UIComponent } from "../../settings/UIFeature";
 import { CallStore, CallStoreEvent } from "../../stores/CallStore";
 import { clearRoomNotification, setMarkedUnreadState } from "../../utils/notifications";
 import { tagRoom } from "../../utils/room/tagRoom";
+import { UPDATE_EVENT } from "../../stores/AsyncStore";
 import { keepIfSame } from "../../utils/keepIfSame";
 import dispatcher from "../../dispatcher/dispatcher";
 import { Action } from "../../dispatcher/actions";
@@ -61,15 +57,14 @@ import { lastActivityTime } from "../../telemat/lastActivity";
 import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { isBirthdayToday } from "../../telemat/birthdays";
 import { isOneToOne, people, personName } from "../../telemat/people";
-import { showPersonChooser } from "../../telemat/personChooser";
+import { personalItems } from "../../telemat/chatMenu";
+import { chatOrigin } from "../../telemat/origin";
 import { typingText, watchTyping } from "../../telemat/typing";
 import { reminders } from "../../telemat/reminders";
 import { snackbar } from "../../telemat/snackbar";
 import { isUnanswered } from "../../telemat/unanswered";
 import { startAnonymousViewing } from "../../telemat/anonymousViewing";
 import { showSamePersonPicker } from "../../components/views/dialogs/TelematSamePersonDialog";
-import { showBirthday } from "../../components/views/dialogs/TelematBirthdayDialog";
-import { showChatWallpaperPicker } from "../../components/views/settings/TelematWallpaperPicker";
 
 /**
  * View section type without `isSelected` field
@@ -114,6 +109,9 @@ export class RoomListItemViewModel
 
     /** The chats of the person this item is the row of, when they have several (Telemat). */
     private personChats?: Room[];
+    /** The last messages of these chats, and what stops following them (Telemat). */
+    private personPreviews = new Map<string, string | undefined>();
+    private unfollowPerson: (() => void)[] = [];
 
     public constructor(props: RoomItemProps) {
         // Get notification state first so we can generate a complete initial snapshot
@@ -215,6 +213,7 @@ export class RoomListItemViewModel
 
     public dispose(): void {
         super.dispose();
+        this.unfollowPerson.forEach((stop) => stop());
         this.currentCall?.off(CallEvent.Participants, this.onCallParticipantsChanged);
         this.currentCall?.off(CallEvent.CallTypeChanged, this.onCallTypeChanged);
     }
@@ -316,27 +315,23 @@ export class RoomListItemViewModel
         });
     }
 
-    private getMessagePreviewTag(): string {
-        const isDm = Boolean(DMRoomMap.shared().getUserIdForRoomId(this.props.room.roomId));
-        return isDm ? DefaultTagID.DM : DefaultTagID.Untagged;
-    }
-
     /**
      * Load the message preview for this room if enabled.
      * Returns undefined if previews are disabled or couldn't be loaded.
      */
-    private async loadMessagePreview(): Promise<string | undefined> {
+    private async loadMessagePreview(room = this.props.room): Promise<string | undefined> {
         const shouldShowMessagePreview = SettingsStore.getValue("RoomList.showMessagePreview");
         if (!shouldShowMessagePreview) {
             return undefined;
         }
 
-        const typing = typingText(this.props.room);
+        const typing = typingText(room);
         if (typing) return typing;
         if (calm.state.hidePreviews) return undefined;
 
-        const messagePreviewTag = this.getMessagePreviewTag();
-        const preview = await MessagePreviewStore.instance.getPreviewForRoom(this.props.room, messagePreviewTag);
+        const isDm = Boolean(DMRoomMap.shared().getUserIdForRoomId(room.roomId)) || isOneToOne(room);
+        const messagePreviewTag = isDm ? DefaultTagID.DM : DefaultTagID.Untagged;
+        const preview = await MessagePreviewStore.instance.getPreviewForRoom(room, messagePreviewTag);
         return preview?.text;
     }
 
@@ -344,6 +339,7 @@ export class RoomListItemViewModel
      * Load and set the message preview if it differs from current.
      */
     private async loadAndSetMessagePreview(): Promise<void> {
+        if (this.personChats) void this.loadPersonPreviews(this.personChats);
         const messagePreview = await this.loadMessagePreview();
         this.snapshot.merge({ messagePreview, timestamp: lastActivityTime(this.props.room) });
     }
@@ -499,8 +495,84 @@ export class RoomListItemViewModel
     /** Makes this the row of a person with several chats, or of its own chat alone (Telemat). */
     public setPerson(chats: Room[] | undefined): void {
         if (!chats && !this.personChats) return;
+        const isSame =
+            chats?.length === this.personChats?.length && !!chats?.every((chat) => this.personChats!.includes(chat));
         this.personChats = chats;
+        if (!isSame) this.followPerson(chats ?? []);
         this.updateItem();
+    }
+
+    /** Keeps the line of each of the person's chats up to date; the row's own chat is followed anyway. */
+    private followPerson(chats: Room[]): void {
+        this.unfollowPerson.forEach((stop) => stop());
+        this.unfollowPerson = [];
+        if (chats.length === 0) return;
+        const follow = (
+            emitter: { on(event: string, f: () => void): unknown; off(event: string, f: () => void): unknown },
+            event: string,
+            listener: () => void,
+        ): void => {
+            emitter.on(event, listener);
+            this.unfollowPerson.push(() => emitter.off(event, listener));
+        };
+        const { roomViewStore } = SDKContextClass.instance;
+        follow(roomViewStore, UPDATE_EVENT, this.onOpenChatChanged);
+        for (const chat of chats) {
+            const loadPreview = (): void => void this.loadPersonPreviews([chat]);
+            follow(MessagePreviewStore.instance, MessagePreviewStore.getPreviewChangedEventName(chat), loadPreview);
+            this.unfollowPerson.push(watchTyping(this.props.client, chat.roomId, loadPreview));
+            if (chat === this.props.room) continue;
+            const state = RoomNotificationStateStore.instance.getRoomState(chat);
+            follow(state, NotificationStateEvents.Update, this.onNotificationChanged);
+        }
+        void this.loadPersonPreviews(chats);
+    }
+
+    private onOpenChatChanged = (): void => {
+        const { telematChats } = this.snapshot.current;
+        const open = SDKContextClass.instance.roomViewStore.getRoomId();
+        if (telematChats?.some((chat) => chat.isOpen !== (chat.id === open))) this.updateItem();
+    };
+
+    private async loadPersonPreviews(chats: Room[]): Promise<void> {
+        await Promise.all(
+            chats.map(async (chat) => {
+                this.personPreviews.set(chat.roomId, await this.loadMessagePreview(chat));
+            }),
+        );
+        if (this.disposables.isDisposed || !this.personChats) return;
+        this.snapshot.merge({ telematChats: this.personLines(this.personChats) });
+    }
+
+    /** A line for each of the person's chats, in an order that doesn't change, so a tap never lands on another. */
+    private personLines(chats: Room[]): TelematPersonChat[] {
+        const open = SDKContextClass.instance.roomViewStore.getRoomId();
+        const lines = chats
+            .map((room): TelematPersonChat => {
+                const state = RoomNotificationStateStore.instance.getRoomState(room);
+                const { label, logo } = chatOrigin(room);
+                return {
+                    id: room.roomId,
+                    label,
+                    logo,
+                    preview: this.personPreviews.get(room.roomId),
+                    timestamp: lastActivityTime(room),
+                    isOpen: room.roomId === open,
+                    notification: {
+                        hasAnyNotificationOrActivity: state.hasAnyNotificationOrActivity,
+                        isUnsentMessage: state.isUnsentMessage,
+                        invited: false,
+                        isMention: state.isMention,
+                        isActivityNotification: state.isActivityNotification,
+                        isNotification: state.isNotification,
+                        hasUnreadCount: state.hasUnreadCount,
+                        count: calm.state.dots ? 0 : state.count,
+                        muted: state.muted,
+                    },
+                };
+            })
+            .sort((a, b) => a.label.localeCompare(b.label) || (a.id < b.id ? -1 : 1));
+        return keepIfSame(this.snapshot.current.telematChats ?? [], lines);
     }
 
     /** The chats this item stands for: its own, or all of its person's (Telemat). */
@@ -511,7 +583,7 @@ export class RoomListItemViewModel
     /** What the row of a person shows of all their chats together (Telemat). */
     private withPerson(item: RoomListItemViewSnapshot): RoomListItemViewSnapshot {
         const chats = this.personChats;
-        if (!chats) return { ...item, telematPerson: false };
+        if (!chats) return { ...item, telematPerson: false, telematChats: undefined };
         const states = chats.map((room) => RoomNotificationStateStore.instance.getRoomState(room));
         // Those that are muted count only when all are.
         const loud = states.filter((state) => !state.muted);
@@ -522,6 +594,7 @@ export class RoomListItemViewModel
         return {
             ...item,
             telematPerson: true,
+            telematChats: this.personLines(chats),
             name: withBirthday(personName(chats), chats[0]),
             isBold: hasActivity,
             isFavourite: chats.some((room) => !!room.tags[DefaultTagID.Favourite]),
@@ -547,19 +620,19 @@ export class RoomListItemViewModel
             this.props.onToggleCommunity?.();
             return;
         }
-        // Telemat: which of the person's messengers is always the user's choice.
-        if (this.personChats) {
-            showPersonChooser(this.props.room.roomId, this.personChats);
-            return;
-        }
+        // Telemat: a person's row opens their newest chat, and its lines each chat.
+        this.onOpenTelematChat((this.personChats?.[0] ?? this.props.room).roomId);
+    };
+
+    public onOpenTelematChat = (roomId: string): void => {
         // Telemat: clicking the open chat again closes it, back to the home page, like Esc in Telegram.
-        if (SDKContextClass.instance.roomViewStore.getRoomId() === this.props.room.roomId) {
+        if (SDKContextClass.instance.roomViewStore.getRoomId() === roomId) {
             dispatcher.dispatch({ action: Action.ViewHomePage });
             return;
         }
         dispatcher.dispatch<ViewRoomPayload>({
             action: Action.ViewRoom,
-            room_id: this.props.room.roomId,
+            room_id: roomId,
             metricsTrigger: "RoomList",
         });
     };
@@ -589,9 +662,8 @@ export class RoomListItemViewModel
                     ),
             });
         }
-        items.push({ label: "Background…", Icon: ImageIcon, onSelect: () => showChatWallpaperPicker(room) });
+        items.push(...personalItems(room, this.chats));
         if (!isOneToOne(room)) return items;
-        items.push({ label: "Birthday…", Icon: CalendarIcon, onSelect: () => showBirthday(room) });
         items.push({ label: "Same person as…", Icon: UserProfileIcon, onSelect: () => showSamePersonPicker(room) });
         const count = people.chatsOf(room).length;
         if (count > 1) {

@@ -52,6 +52,7 @@ import { draftSync } from "../../telemat/draftSync";
 import { ReleaseAnnouncementStore } from "../../stores/ReleaseAnnouncementStore";
 import { undoSend } from "../../telemat/undoSend";
 import { reminders } from "../../telemat/reminders";
+import { chatNames } from "../../telemat/chatNames";
 import { people } from "../../telemat/people";
 import { calm } from "../../telemat/calm";
 import { notifyOfDigest } from "../../telemat/digestNotice";
@@ -1984,6 +1985,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
         this.stopWatchingBirthdays?.();
         this.stopWatchingBirthdays = watchBirthdays(notifyOfBirthday);
         people.start(MatrixClientPeg.safeGet());
+        chatNames.start(MatrixClientPeg.safeGet());
         calm.start(MatrixClientPeg.safeGet(), notifyOfDigest);
         // Telemat: what's new is in its own list, not in pop-ups over the page.
         ReleaseAnnouncementStore.instance.disable();

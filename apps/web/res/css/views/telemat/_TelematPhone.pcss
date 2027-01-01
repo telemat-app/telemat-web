@@ -6,6 +6,30 @@ Please see LICENSE files in the repository root for full details.
 
 /* Telemat: the phone layout, like a phone's messenger: the chat list or one chat, full screen (see telemat/phone.ts). */
 
+/* A chat comes in from the side, and the list is there again behind it. */
+@media (prefers-reduced-motion: no-preference) {
+    .mx_MatrixChat--phoneChat > .mx_RoomView_wrapper {
+        animation: mx_TelematPhone_open 0.2s cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    .mx_MatrixChat--phoneList > .mx_LeftPanel_outerWrapper {
+        animation: mx_TelematPhone_back 0.15s ease-out;
+    }
+}
+
+@keyframes mx_TelematPhone_open {
+    from {
+        transform: translateX(32px);
+        opacity: 0;
+    }
+}
+
+@keyframes mx_TelematPhone_back {
+    from {
+        opacity: 0.4;
+    }
+}
+
 .mx_MatrixChat--phoneChat {
     .mx_SpacePanel,
     .mx_LeftPanel_outerWrapper {
@@ -159,6 +183,19 @@ Please see LICENSE files in the repository root for full details.
     /* No keyboard to press Ctrl K on. */
     .mx_LeftPanel_outerWrapper kbd {
         display: none;
+    }
+
+    /* The patch of the ornament is behind the header and the tabs, not under the first chats. */
+    .mx_LeftPanel > .mx_TelematWallpaper_list {
+        display: none;
+    }
+
+    &:has(> .mx_TelematWallpaper_list) :is(.mx_SpacePanel, .mx_LeftPanel, .mx_LeftPanel_wrapper, .mx_RoomListPanel) {
+        background-color: transparent;
+    }
+
+    > .mx_TelematWallpaper_list ~ :not(.mx_TelematWallpaper) {
+        position: relative;
     }
 
     .mx_SpacePanel,
@@ -963,7 +1000,7 @@ Please see LICENSE files in the repository root for full details.
         justify-content: flex-end;
         height: 64px;
         padding-right: var(--cpd-space-2x);
-        background-color: var(--telemat-ground, var(--cpd-color-bg-canvas-default));
+        background-color: var(--cpd-color-bg-canvas-default);
 
         &::before {
             content: none;

@@ -63,21 +63,8 @@ export function RoomListView(): JSX.Element {
         (room: SharedRoom): ReactNode => {
             // Telemat: a larger avatar without the presence ring, like Telemat for Android.
             if (room instanceof Room) {
-                // The messengers of a person with several, each once.
-                const chats = vm.personChatsOf(room.roomId);
-                const logos = [...new Set(chats?.map(networkLogo))].filter((logo) => logo !== null).slice(0, 3);
-                if (logos.length > 0) {
-                    return (
-                        <span className="mx_TelematAvatar">
-                            <RoomAvatar size="44px" room={room} />
-                            <span className="mx_TelematAvatar_networks">
-                                {logos.map((logo) => (
-                                    <img key={logo} className="mx_TelematAvatar_network" src={logo} alt="" />
-                                ))}
-                            </span>
-                        </span>
-                    );
-                }
+                // A person with several chats has the messengers' logos at their lines.
+                if (vm.personChatsOf(room.roomId)) return <RoomAvatar size="44px" room={room} />;
                 const logo = showNetworkBadges ? networkLogo(room) : null;
                 const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
                 return (

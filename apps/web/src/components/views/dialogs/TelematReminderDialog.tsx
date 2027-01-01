@@ -34,8 +34,7 @@ export default function TelematReminderDialog({ roomId, eventId, onFinished }: P
     const valid = picked > Date.now();
 
     /** Back to how it was. */
-    const undo = (): Promise<void> =>
-        before ? reminders.set(roomId, eventId, before.at) : reminders.remove(eventId);
+    const undo = (): Promise<void> => (before ? reminders.set(roomId, eventId, before.at) : reminders.remove(eventId));
     const set = (at?: number): void => {
         onFinished();
         const done = at ? `You'll be reminded ${formatSendAt(at)}` : "Kept as to answer";

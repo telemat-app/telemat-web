@@ -8,6 +8,7 @@
 import React, { type JSX, memo, type ReactNode } from "react";
 import { Text, Tooltip } from "@vector-im/compound-web";
 import PinSolidIcon from "@vector-im/compound-design-tokens/assets/web/icons/pin-solid";
+import ChatIcon from "@vector-im/compound-design-tokens/assets/web/icons/chat-solid";
 import ChevronDownIcon from "@vector-im/compound-design-tokens/assets/web/icons/chevron-down";
 import classNames from "classnames";
 
@@ -15,7 +16,7 @@ import { Flex } from "../../../../core/utils/Flex";
 import { useViewModel } from "../../../../core/viewmodel";
 import { NotificationDecoration } from "./NotificationDecoration";
 import { RoomListItemHoverMenu } from "./RoomListItemHoverMenu";
-import { type Room, type RoomListItemViewModel } from "./RoomListItemView";
+import { type Room, type RoomListItemViewModel, type TelematPersonChat } from "./RoomListItemView";
 import styles from "./RoomListItemView.module.css";
 
 /**
@@ -67,6 +68,44 @@ export const RoomListItemContent = memo(function RoomListItemContent({
           }
         : item.notification;
 
+    const hoverMenu = !community &&
+        !isDragging &&
+        showHoverMenu &&
+        (item.showMoreOptionsMenu || item.showNotificationMenu) && (
+            <RoomListItemHoverMenu
+                showMoreOptionsMenu={item.showMoreOptionsMenu}
+                showNotificationMenu={item.showNotificationMenu}
+                vm={vm}
+                onMenuOpenChange={onMenuOpenChange}
+            />
+        );
+    const pin = item.isFavourite && <PinSolidIcon className={styles.pin} aria-hidden={true} />;
+
+    // Telemat: a person with several chats has the name, and a line for each messenger that opens the chat there.
+    if (item.telematChats) {
+        return (
+            <Flex
+                className={classNames(styles.container, { [styles.dragging]: isDragging })}
+                gap="var(--cpd-space-3x)"
+                align="start"
+            >
+                {renderAvatar(item.room)}
+                <div className={styles.content}>
+                    <div className={styles.line}>
+                        <div className={styles.roomName} title={item.name} data-testid="room-name">
+                            {item.name}
+                        </div>
+                        {hoverMenu}
+                        {pin}
+                    </div>
+                    {item.telematChats.map((chat) => (
+                        <PersonChatLine key={chat.id} chat={chat} onOpen={vm.onOpenTelematChat} />
+                    ))}
+                </div>
+            </Flex>
+        );
+    }
+
     return (
         <Flex
             className={classNames(styles.container, {
@@ -105,19 +144,9 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                     <Text as="div" size="sm" className={styles.preview} title={preview}>
                         {preview}
                     </Text>
-                    {!community &&
-                        !isDragging &&
-                        showHoverMenu &&
-                        (item.showMoreOptionsMenu || item.showNotificationMenu) && (
-                            <RoomListItemHoverMenu
-                                showMoreOptionsMenu={item.showMoreOptionsMenu}
-                                showNotificationMenu={item.showNotificationMenu}
-                                vm={vm}
-                                onMenuOpenChange={onMenuOpenChange}
-                            />
-                        )}
+                    {hoverMenu}
                     {/* Telemat: a pinned (favourite) chat shows a pin, like in Telemat for Android */}
-                    {item.isFavourite && <PinSolidIcon className={styles.pin} aria-hidden={true} />}
+                    {pin}
                     {/* aria-hidden because we summarise the unread count/notification status in a11yLabel */}
                     <div className={styles.notificationDecoration} aria-hidden={true}>
                         <NotificationDecoration {...notification} />
@@ -133,3 +162,48 @@ export const RoomListItemContent = memo(function RoomListItemContent({
         </Flex>
     );
 });
+
+/** Telemat: a person's chat on one messenger, within their row. */
+function PersonChatLine({ chat, onOpen }: { chat: TelematPersonChat; onOpen?: (roomId: string) => void }): JSX.Element {
+    const { notification } = chat;
+    return (
+        <div
+            className={classNames(styles.personChat, {
+                [styles.personChatOpen]: chat.isOpen,
+                [styles.personChatUnread]: notification.hasAnyNotificationOrActivity,
+            })}
+            data-telemat-room={chat.id}
+            role="button"
+            tabIndex={-1}
+            aria-label={`${chat.label}${notification.count > 0 ? `, ${notification.count}` : ""}`}
+            title={chat.label}
+            onClick={(event) => {
+                // Not the row, which opens the newest.
+                event.stopPropagation();
+                onOpen?.(chat.id);
+            }}
+        >
+            {chat.logo ? (
+                <img className={styles.personChatLogo} src={chat.logo} alt="" />
+            ) : (
+                <ChatIcon className={styles.personChatLogo} aria-hidden={true} />
+            )}
+            <Text as="div" size="sm" className={styles.preview}>
+                {chat.preview || chat.label}
+            </Text>
+            {chat.timestamp && (
+                <span
+                    className={classNames(styles.timestamp, {
+                        [styles.timestampUnread]: notification.hasUnreadCount && !notification.muted,
+                    })}
+                    aria-hidden={true}
+                >
+                    {chat.timestamp}
+                </span>
+            )}
+            {(notification.hasAnyNotificationOrActivity || notification.muted || notification.callType) && (
+                <NotificationDecoration {...notification} />
+            )}
+        </div>
+    );
+}

@@ -7,14 +7,18 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import {
+    Direction,
     type Room,
     RelationType,
-    type MatrixEvent,
+    MatrixEvent,
     M_POLL_START,
     RoomEvent,
     type EmptyObject,
     EventType,
+    Filter,
+    KnownMembership,
 } from "matrix-js-sdk/src/matrix";
+import { logger } from "matrix-js-sdk/src/logger";
 import { isNullOrUndefined } from "matrix-js-sdk/src/utils";
 
 import { type ActionPayload } from "../../dispatcher/payloads";
@@ -39,6 +43,11 @@ const ROOM_PREVIEW_CHANGED = "room_preview_changed";
 
 // The maximum number of events we're willing to look back on to get a preview.
 const MAX_EVENTS_BACKWARDS = 50;
+
+// Telemat: what's asked of the server for a chat with no message among its loaded events.
+const LAST_MESSAGES_FILTER = {
+    types: [EventType.RoomMessage, EventType.RoomMessageEncrypted, EventType.Sticker, M_POLL_START.name],
+};
 
 // type merging ftw
 type TAG_ANY = "im.vector.any";
@@ -98,6 +107,12 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
     // null indicates the preview is empty / irrelevant
     private previews = new Map<string, Map<TagID | TAG_ANY, MessagePreview | null>>();
 
+    /** Telemat: the previews being made for the first time, for who asks meanwhile not to get none. */
+    private readonly generating = new Map<string, Promise<void>>();
+
+    /** Telemat: the last messages of chats whose loaded events have none, from the server. */
+    private readonly fetched = new Map<string, Promise<MatrixEvent[]>>();
+
     // Previewers keyed by event type
     private readonly previewers: Record<string, { isState: boolean; previewer: Preview }>;
 
@@ -134,7 +149,15 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
     public async getPreviewForRoom(room: Room, inTagId: TagID): Promise<MessagePreview | null> {
         if (!room) return null; // invalid room, just return nothing
 
-        if (!this.previews.has(room.roomId)) await this.generatePreview(room, inTagId);
+        // Telemat: also when there was none, e.g. as the list was there before the chat's messages were.
+        if (!this.previews.get(room.roomId)?.get(TAG_ANY)) {
+            let generating = this.generating.get(room.roomId);
+            if (!generating) {
+                generating = this.generatePreview(room, inTagId).finally(() => this.generating.delete(room.roomId));
+                this.generating.set(room.roomId, generating);
+            }
+            await generating;
+        }
 
         const previews = this.previews.get(room.roomId);
         if (!previews) return null;
@@ -150,15 +173,60 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
         return previewDef?.previewer.getTextFor(event, undefined, true) ?? "";
     }
 
+    /** Telemat: the last messages of a chat from the server, asked for once. */
+    private fetchLastMessages(room: Room): Promise<MatrixEvent[]> {
+        const client = this.matrixClient;
+        if (!client || room.getMyMembership() !== KnownMembership.Join) return Promise.resolve([]);
+        let messages = this.fetched.get(room.roomId);
+        if (!messages) {
+            messages = (async () => {
+                const filter = new Filter(client.getSafeUserId());
+                filter.setDefinition({ room: { timeline: LAST_MESSAGES_FILTER } });
+                const { chunk } = await client.createMessagesRequest(room.roomId, null, 10, Direction.Backward, filter);
+                const events = chunk.map((event) => new MatrixEvent(event)).reverse();
+                for (const event of events) {
+                    event.sender = room.getMember(event.getSender()!);
+                    if (!event.isRelation(RelationType.Replace)) continue;
+                    events.find((target) => target.getId() === event.relationEventId)?.makeReplaced(event);
+                }
+                return events;
+            })().catch((e) => {
+                logger.warn(`Couldn't get the last messages of ${room.roomId}`, e);
+                // Another time, e.g. with a connection.
+                this.fetched.delete(room.roomId);
+                return [];
+            });
+            this.fetched.set(room.roomId, messages);
+        }
+        return messages;
+    }
+
     private async generatePreview(room: Room, tagId?: TagID): Promise<void> {
-        const events = [...room.getLiveTimeline().getEvents(), ...room.getPendingEvents()];
+        const loaded = [...room.getLiveTimeline().getEvents(), ...room.getPendingEvents()];
+        if (await this.generatePreviewFrom(room, loaded, tagId)) return;
+        if (await this.generatePreviewFrom(room, await this.fetchLastMessages(room), tagId)) return;
+
+        // At this point, we didn't generate a preview so clear it
+        const hadPreview = !!this.previews.get(room.roomId)?.get(TAG_ANY);
+        this.previews.set(room.roomId, new Map<TagID | TAG_ANY, MessagePreview | null>());
+        // Telemat: who listens asks again, which looks for one again.
+        if (!hadPreview) return;
+        this.emit(UPDATE_EVENT, this);
+        this.emit(MessagePreviewStore.getPreviewChangedEventName(room), room);
+    }
+
+    /** Makes the preview of the last of the events that has one; says whether any has. */
+    private async generatePreviewFrom(room: Room, all: MatrixEvent[], tagId?: TagID): Promise<boolean> {
+        // Telemat: an edit changes its message, and isn't the last one itself. Without the message, it's better than none.
+        const ids = new Set(all.map((event) => event.getId()));
+        const events = all.filter(
+            (event) => !event.isRelation(RelationType.Replace) || !ids.has(event.relationEventId),
+        );
 
         // sort events from oldest to newest
         events.sort((a: MatrixEvent, b: MatrixEvent) => {
             return a.getTs() - b.getTs();
         });
-
-        if (!events) return; // should only happen in tests
 
         let map = this.previews.get(room.roomId);
         if (!map) {
@@ -197,13 +265,9 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
                 const realTagId = genTagId === TAG_ANY ? undefined : genTagId;
                 const preview = previewDef.previewer.getTextFor(event, realTagId);
 
-                if (preview === anyPreviewText) {
-                    changed = changed || anyPreviewText !== map.get(genTagId)?.text;
-                    map.delete(genTagId);
-                } else {
-                    changed = changed || preview !== map.get(genTagId)?.text;
-                    map.set(genTagId, preview ? mkMessagePreview(anyPreviewText, event) : null);
-                }
+                // Telemat: kept also when it's the same as without a tag, or the next message would have none for it.
+                changed = changed || preview !== map.get(genTagId)?.text;
+                map.set(genTagId, preview ? mkMessagePreview(preview, event) : null);
             }
 
             if (changed) {
@@ -212,13 +276,9 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
                 this.emit(UPDATE_EVENT, this);
                 this.emit(MessagePreviewStore.getPreviewChangedEventName(room), room);
             }
-            return; // we're done
+            return true; // we're done
         }
-
-        // At this point, we didn't generate a preview so clear it
-        this.previews.set(room.roomId, new Map<TagID | TAG_ANY, MessagePreview | null>());
-        this.emit(UPDATE_EVENT, this);
-        this.emit(MessagePreviewStore.getPreviewChangedEventName(room), room);
+        return false;
     }
 
     protected async onAction(payload: ActionPayload): Promise<void> {
@@ -244,6 +304,11 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
         this.matrixClient.on(RoomEvent.LocalEchoUpdated, this.onLocalEchoUpdated);
         this.matrixClient.on(RoomEvent.Redaction, this.onRedaction);
         CallStore.instance.on(CallStoreEvent.Call, this.onCallChanged);
+        // Telemat: the chats whose messages weren't there yet when their previews were asked for.
+        for (const [roomId, previews] of [...this.previews]) {
+            const room = previews.get(TAG_ANY) ? null : this.matrixClient.getRoom(roomId);
+            if (room) void this.generatePreview(room, TAG_ANY);
+        }
     }
 
     protected async onNotReady(): Promise<void> {
@@ -251,6 +316,7 @@ export class MessagePreviewStore extends AsyncStoreWithClient<EmptyObject> {
         this.matrixClient.off(RoomEvent.LocalEchoUpdated, this.onLocalEchoUpdated);
         this.matrixClient.off(RoomEvent.Redaction, this.onRedaction);
         CallStore.instance.off(CallStoreEvent.Call, this.onCallChanged);
+        this.fetched.clear();
     }
 
     /**

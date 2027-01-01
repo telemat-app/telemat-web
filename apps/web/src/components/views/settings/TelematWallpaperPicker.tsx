@@ -11,6 +11,7 @@ import { ChatFilter } from "@vector-im/compound-web";
 import { useMatrixClientContext } from "../../../contexts/MatrixClientContext";
 import { useAccountData } from "../../../hooks/useAccountData";
 import Modal from "../../../Modal";
+import { personName } from "../../../telemat/people";
 import { type TelematSettings } from "../../../telemat/settings";
 import { snackbar } from "../../../telemat/snackbar";
 import {
@@ -37,22 +38,22 @@ const STRENGTHS: [WallpaperStrength, string][] = [
 ];
 
 interface PickerProps {
-    /** The chat to choose it for; all of them if there's none. */
-    roomId?: string;
+    /** The chats to choose it for, those with one person; all chats if there are none. */
+    roomIds?: string[];
 }
 
 /** Saves, or says that it failed. */
 const save = (work: Promise<void>): void =>
     void work.catch(() => snackbar.show({ text: "Couldn't save it. Check your connection and try again." }));
 
-function Picker({ roomId }: PickerProps): JSX.Element {
+function Picker({ roomIds }: PickerProps): JSX.Element {
     const settings = useAccountData<TelematSettings>(useMatrixClientContext(), "app.telemat.settings" as never);
     const isDark = useIsDark();
     const { wallpaper } = settings;
     const strength = wallpaper?.strength ?? "medium";
-    const selected = roomId ? settings.chat_wallpapers?.[roomId] : (wallpaper?.id ?? DEFAULT_ORNAMENT);
+    const selected = roomIds ? settings.chat_wallpapers?.[roomIds[0]] : (wallpaper?.id ?? DEFAULT_ORNAMENT);
     const pick = (id: string | undefined): void =>
-        save(roomId ? setChatWallpaper(roomId, id) : chooseWallpaper(id ?? "none"));
+        save(roomIds ? setChatWallpaper(roomIds, id) : chooseWallpaper(id ?? "none"));
 
     const choice = (id: string | undefined, title: string, about: string, preview?: ReactNode): JSX.Element => (
         <button
@@ -88,7 +89,7 @@ function Picker({ roomId }: PickerProps): JSX.Element {
 
     return (
         <div className="mx_TelematWallpaperPicker">
-            {!roomId && (
+            {!roomIds && (
                 <>
                     <div className="mx_TelematWallpaperPicker_row" role="group" aria-label="How much of it is seen">
                         {STRENGTHS.map(([value, label]) => (
@@ -132,7 +133,7 @@ function Picker({ roomId }: PickerProps): JSX.Element {
             )}
             <div role="radiogroup" aria-label="Background">
                 <div className="mx_TelematWallpaperPicker_grid">
-                    {roomId && choice(undefined, "As in all chats", "What's chosen in Settings → Appearance")}
+                    {roomIds && choice(undefined, "As in all chats", "What's chosen in Settings → Appearance")}
                     {choice("none", "Plain", "No background")}
                 </div>
                 {ORNAMENTS.map(({ group, ornaments }) => (
@@ -151,23 +152,27 @@ export function TelematWallpaperPanel(): JSX.Element {
     return (
         <SettingsSubsection
             heading="Chat background"
-            description="Ornaments of many cultures, on all your devices. A chat can have its own: “Background…” in its menu."
+            description="Ornaments of many cultures, on all your devices. A chat can have its own: “Background…” in its menu or its info."
         >
             <Picker />
         </SettingsSubsection>
     );
 }
 
-function ChatWallpaperDialog({ room, onFinished }: { room: Room; onFinished: () => void }): JSX.Element {
+function ChatWallpaperDialog({ chats, onFinished }: { chats: Room[]; onFinished: () => void }): JSX.Element {
     return (
-        <BaseDialog className="mx_TelematWallpaperDialog" title={`Background of ${room.name}`} onFinished={onFinished}>
-            <p>Only for this chat. Nobody else sees it.</p>
-            <Picker roomId={room.roomId} />
+        <BaseDialog
+            className="mx_TelematWallpaperDialog"
+            title={`Background of ${personName(chats)}`}
+            onFinished={onFinished}
+        >
+            <p>{chats.length > 1 ? "For your chats with them." : "Only for this chat."} Nobody else sees it.</p>
+            <Picker roomIds={chats.map((chat) => chat.roomId)} />
         </BaseDialog>
     );
 }
 
-/** Chooses the background of one chat. */
-export function showChatWallpaperPicker(room: Room): void {
-    Modal.createDialog(ChatWallpaperDialog, { room });
+/** Chooses the background of a chat, or of the chats with a person. */
+export function showChatWallpaperPicker(chats: Room[]): void {
+    Modal.createDialog(ChatWallpaperDialog, { chats });
 }

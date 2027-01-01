@@ -40,6 +40,8 @@ export interface TelematSettings {
     /** The ornament behind the messages of all chats, and those of chats with their own, by room ID. */
     wallpaper?: Wallpaper;
     chat_wallpapers?: Record<string, string>;
+    /** The user's own names for chats, by room ID. */
+    chat_names?: Record<string, string>;
     /** What makes the app calmer. */
     calm?: CalmSettings;
     /** Birthdays, by a chat with the person, and whether to remind of them the day before too. */

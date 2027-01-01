@@ -16,7 +16,9 @@ describe("patchHead", () => {
     it("puts the length at the end of Info", () => {
         const head = hex(`18 53 80 67 01 ff ff ff ff ff ff ff 15 49 a9 66 99 ${INFO} 16 54 ae 6b`);
         expect(patchHead(head, 1500)).toEqual(
-            hex(`18 53 80 67 01 ff ff ff ff ff ff ff 15 49 a9 66 a4 ${INFO} 44 89 88 40 97 70 00 00 00 00 00 16 54 ae 6b`),
+            hex(
+                `18 53 80 67 01 ff ff ff ff ff ff ff 15 49 a9 66 a4 ${INFO} 44 89 88 40 97 70 00 00 00 00 00 16 54 ae 6b`,
+            ),
         );
     });
 

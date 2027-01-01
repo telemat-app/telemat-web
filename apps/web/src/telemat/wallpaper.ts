@@ -40,8 +40,8 @@ export interface Ornament {
     id: string;
     title: string;
     about: string;
-    /** The colours it's drawn on, in light and dark themes. */
-    ground: string[];
+    /** Changes with the drawing. */
+    version: string;
 }
 
 /** The ornaments to choose from; they're drawn by make.py of telemat-server, for the Android app too. */
@@ -129,24 +129,22 @@ export function currentOrnament(wallpaper: Wallpaper | undefined, now: Date): st
     return turns[(turns.findIndex((o) => o.id === id) + hours) % turns.length].id;
 }
 
-/** The ornament behind a chat's messages on a day: the chat's own, its person's birthday's or a holiday's, or the one for all. */
+/** The ornament behind a chat's messages on a day: the chat's own, its person's birthday's or a holiday's, or the one for all, which is also that of no chat. */
 export function wallpaperOf(
     settings: TelematSettings,
-    roomId: string,
+    roomId: string | undefined,
     day = new Date(),
     isBirthday = false,
 ): string | undefined {
     const holiday = isBirthday ? "korovai" : holidayOrnament(day);
     const general = (settings.wallpaper?.holidays && holiday) || currentOrnament(settings.wallpaper, day);
-    const id = settings.chat_wallpapers?.[roomId] ?? general;
+    const id = (roomId && settings.chat_wallpapers?.[roomId]) || general;
     // Another version of the app may have more of them.
     return BY_ID.has(id) ? id : undefined;
 }
 
-/** The colour an ornament is drawn on. */
-export const groundOf = (id: string, isDark: boolean): string | undefined => BY_ID.get(id)?.ground[isDark ? 1 : 0];
-
-export const ornamentUrl = (id: string, isDark: boolean): string => `ornaments/${id}-${isDark ? "dark" : "light"}.svg`;
+export const ornamentUrl = (id: string, isDark: boolean): string =>
+    `ornaments/${id}-${isDark ? "dark" : "light"}.svg?${BY_ID.get(id)?.version}`;
 
 export async function setWallpaper(values: Wallpaper): Promise<void> {
     await changeTelematSettings((settings) => ({ ...settings, wallpaper: { ...settings.wallpaper, ...values } }));
@@ -156,10 +154,14 @@ export async function setWallpaper(values: Wallpaper): Promise<void> {
 export const chooseWallpaper = (id: string): Promise<void> =>
     setWallpaper({ id, since: Math.floor(Date.now() / HOUR) });
 
-/** Gives one chat its own, "none" for a plain one, or takes it away. */
-export async function setChatWallpaper(roomId: string, id: string | undefined): Promise<void> {
+/** Gives a chat its own, or all those with a person, "none" for a plain one, or takes it away. */
+export async function setChatWallpaper(roomIds: string[], id: string | undefined): Promise<void> {
     await changeTelematSettings((settings) => {
-        const { [roomId]: _, ...others } = settings.chat_wallpapers ?? {};
-        return { ...settings, chat_wallpapers: id ? { ...others, [roomId]: id } : others };
+        const wallpapers = { ...settings.chat_wallpapers };
+        for (const roomId of roomIds) {
+            if (id) wallpapers[roomId] = id;
+            else delete wallpapers[roomId];
+        }
+        return { ...settings, chat_wallpapers: wallpapers };
     });
 }

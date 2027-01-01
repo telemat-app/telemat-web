@@ -18,6 +18,7 @@ import {
 
 import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
 import DMRoomMap from "../utils/DMRoomMap";
+import { chatNames } from "./chatNames";
 import { lastActivity } from "./lastActivity";
 import { bridgedDmPhone, isBridgedDmTopic } from "./nativeChats";
 
@@ -177,8 +178,10 @@ export function isOneToOne(room: Room): boolean {
     return partner ? !BRIDGE_BOT.test(partner) : isBridgedDmTopic(topicOf(room));
 }
 
-/** The person's name: a chat's own, unless it's only a phone number and another chat knows better. */
+/** The person's name: the user's own, or a chat's, unless it's only a phone number and another chat knows better. */
 export function personName(chats: Room[]): string {
+    const own = chats.map((chat) => chatNames.of(chat)).find(Boolean);
+    if (own) return own;
     // In an order that doesn't change with each message.
     const inOrder = [...chats].sort((a, b) => (a.roomId < b.roomId ? -1 : 1));
     return (inOrder.find((chat) => /\p{L}/u.test(chat.name)) ?? inOrder[0]).name;

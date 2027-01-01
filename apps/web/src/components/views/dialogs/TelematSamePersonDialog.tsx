@@ -55,7 +55,8 @@ export default function TelematSamePersonDialog({ room, onFinished }: Props): JS
         >
             <div className="mx_Dialog_content mx_TelematScheduled">
                 <p className="mx_TelematSamePersonDialog_hint">
-                    Their chats share one row, and tapping it asks which one to open. The chats themselves stay apart.
+                    Their chats share one row, with a line for each messenger that opens the chat there. The chats
+                    themselves stay apart.
                 </p>
                 <Field
                     type="search"
