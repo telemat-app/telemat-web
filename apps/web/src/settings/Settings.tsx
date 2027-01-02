@@ -35,7 +35,7 @@ import { Layout } from "./enums/Layout";
 import { TokenizerMode } from "./enums/TokenizerMode";
 import ReducedMotionController from "./controllers/ReducedMotionController";
 import IncompatibleController from "./controllers/IncompatibleController";
-import DesktopUnsupportedController from "./controllers/DesktopUnsupportedController";
+import PipWindowUnsupportedController from "./controllers/PipWindowUnsupportedController";
 import { ImageSize } from "./enums/ImageSize";
 import { MetaSpace } from "../stores/spaces";
 import SdkConfig from "../SdkConfig";
@@ -238,6 +238,7 @@ export interface Settings {
     "feature_notifications": IFeature;
     "feature_user_status": IFeature;
     "feature_login_with_qr": IFeature;
+    "feature_multi_select_forward": IFeature;
     // These are in the feature namespace but aren't actually features
     "feature_hidebold": IBaseSetting<boolean>;
 
@@ -304,7 +305,6 @@ export interface Settings {
     "SpotlightSearch.showNsfwPublicRooms": IBaseSetting<boolean>;
     "room_directory_servers": IBaseSetting<string[]>;
     "integrationProvisioning": IBaseSetting<boolean>;
-    "allowedWidgets": IBaseSetting<{ [eventId: string]: boolean }>;
     "analyticsOptIn": IBaseSetting<boolean>;
     "pseudonymousAnalyticsOptIn": IBaseSetting<boolean | null>;
     "deviceClientInformationOptIn": IBaseSetting<boolean>;
@@ -620,9 +620,8 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|feature_element_call_document_pip"),
         description: _td("labs|feature_element_call_document_pip_description"),
         controller: [
-            // Element Desktop does not support Document Picture-in-Picture windows yet. Listed first so that
-            // its reason is the one shown there.
-            new DesktopUnsupportedController(),
+            // Not every browser can open the window. Listed first so that its reason is the one shown there.
+            new PipWindowUnsupportedController(),
             // Only the React component can be moved into another window, so this is greyed out without it
             new IncompatibleController(
                 "feature_element_call_react",
@@ -650,6 +649,14 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|location_share_live"),
         description: _td("labs|location_share_live_description"),
         shouldWarn: true,
+        default: false,
+    },
+    "feature_multi_select_forward": {
+        isFeature: true,
+        labsGroup: LabGroup.Messaging,
+        displayName: _td("labs|multi_select_forward"),
+        supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
+        supportedLevelsAreOrdered: true,
         default: false,
     },
     "feature_render_reaction_images": {
@@ -861,7 +868,7 @@ export const SETTINGS: Settings = {
             "userTimezonePublish",
             defaultWatchManager,
             [[UNSTABLE_MSC4133_EXTENDED_PROFILES], [STABLE_MSC4133_EXTENDED_PROFILES]],
-            undefined,
+            "v1.16",
             _td("labs|extended_profiles_msc_support"),
         ),
     },
@@ -1085,12 +1092,6 @@ export const SETTINGS: Settings = {
         supportedLevels: [SettingLevel.ACCOUNT],
         default: true,
     },
-    "allowedWidgets": {
-        supportedLevels: [SettingLevel.ROOM_ACCOUNT, SettingLevel.ROOM_DEVICE],
-        supportedLevelsAreOrdered: true,
-        default: {}, // none allowed
-        shouldExportToRageshake: false,
-    },
     // Legacy, kept around for transitionary purposes
     "analyticsOptIn": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG,
@@ -1207,6 +1208,7 @@ export const SETTINGS: Settings = {
         displayName: _td("settings|prompt_invite"),
         default: true,
     },
+    // Legacy, only read by WidgetPermissionStore to carry over choices remembered by older versions
     "widgetOpenIDPermissions": {
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS,
         default: {

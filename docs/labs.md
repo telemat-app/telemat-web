@@ -115,17 +115,18 @@ Renders Element Call as a React component instead of a widget.
 
 ## Element Call Document Picture-in-Picture (`feature_element_call_document_pip`)
 
-Offers a room header button to move an ongoing call into a floating browser window, using the browser's
-[Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API)
-(Chromium only for now). Only has an effect together with `feature_element_call_react`; otherwise Element Web's
-own in-app Picture-in-Picture is used. Element Web only: the flag is greyed out and kept off in Element Desktop,
-which does not support these windows yet.
+Offers a room header button to move an ongoing call into a floating window that stays on top of other windows.
+In a browser this uses the
+[Document Picture-in-Picture API](https://developer.mozilla.org/en-US/docs/Web/API/Document_Picture-in-Picture_API);
+the flag is greyed out and kept off in browsers without it. Element Desktop opens a window of its own instead.
+Only has an effect together with `feature_element_call_react`; otherwise Element Web's own in-app
+Picture-in-Picture is used.
 
 ## Remove location and other metadata from uploads (`feature_strip_upload_metadata`)
 
-Removes metadata which could identify the sender from images and audio before they are uploaded. The media itself
-is not re-encoded, so its quality is unchanged, and the parts needed to display it correctly are kept: orientation,
-colour space, etc.
+Removes metadata which could identify the sender from images, video and audio before they are uploaded. The media
+itself is not re-encoded, so its quality is unchanged, and the parts needed to display it correctly are kept:
+orientation, colour space, etc.
 
 The upload dialog shows a "Remove location and other metadata" option, ticked by default, for files whose
 format is supported. Untick it to send a file exactly as it is. If the metadata can't be removed from a file
@@ -133,11 +134,16 @@ then it is not uploaded. Profile, room and space avatars are always stripped whi
 
 Supported formats:
 
-- JPEG
+- JPEG, including Ultra HDR photos with gain maps
 - PNG/APNG
 - WebP
 - GIF
+- JPEG XL
 - BMP
-- WAV audio
+- TIFF
+- HEIC, HEIF and AVIF
+- SVG, including images embedded in them
+- MP4, QuickTime (MOV), M4V and 3GP video
+- M4A, MP3, FLAC and WAV audio
 
-Other files, including other image and audio formats and video, are uploaded unchanged.
+Other files are uploaded unchanged.

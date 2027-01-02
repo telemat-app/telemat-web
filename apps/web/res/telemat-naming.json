@@ -362,6 +362,18 @@
     "integration_manager|explainer": {
         "en": "Integration managers receive configuration data, and can modify widgets, send chat invites, and set power levels on your behalf."
     },
+    "integration_manager|invite_dialog_title": {
+        "en": "Invite %(userId)s to this chat?"
+    },
+    "integration_manager|invite_history_warning_description": {
+        "en": "It may be able to invite accounts to the chat that can also read messages."
+    },
+    "integration_manager|invite_history_warning_encrypted": {
+        "en": "%(userId)s may be able to read the chat’s encrypted messages before it joined."
+    },
+    "integration_manager|invite_history_warning_unencrypted": {
+        "en": "%(userId)s may be able to read the chat’s messages before it joined."
+    },
     "invite|error_already_invited_room": {
         "en": "Already invited to the chat"
     },

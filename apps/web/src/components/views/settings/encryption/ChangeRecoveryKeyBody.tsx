@@ -139,7 +139,7 @@ export function ChangeRecoveryKeyBody({
             // Ask the user to enter the recovery key they just saved to confirm it.
             content = (
                 <KeyForm
-                    expectedKey={recoveryKey.encodedPrivateKey}
+                    checkKey={async (key: string) => key == recoveryKey.encodedPrivateKey}
                     onCancelClick={onCancelClickWrapper}
                     onSubmit={applyKey}
                     submitButtonLabel={
@@ -298,10 +298,13 @@ interface KeyFormProps {
      */
     onSubmit: (recoveryKey: string) => Promise<boolean | void>;
     /**
-     * The recovery key the user is expected to enter.
-     * If given, the submit button stays disabled until the entered key matches it.
+     * A function to check whether the entered key is correct.
+     *
+     * If given, the submit button stays disabled until the entered key is
+     * correct, and if the entered key is non-empty but incorrect, the
+     * errorLabel text is displayed (if provided).
      */
-    expectedKey?: string;
+    checkKey?: (enteredRecoveryKey: string) => Promise<boolean>;
     /**
      * The label for the submit button.
      */
@@ -324,7 +327,7 @@ interface KeyFormProps {
 export function KeyForm({
     onCancelClick,
     onSubmit,
-    expectedKey,
+    checkKey,
     submitButtonLabel,
     cancelButtonLabel = _t("action|cancel"),
     errorLabel = _t("settings|encryption|recovery|enter_key_error"),
@@ -333,7 +336,7 @@ export function KeyForm({
     const [isKeyValid, setIsKeyValid] = useState<boolean>();
     const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
     const isKeyInvalidAndFilled = isKeyValid === false;
-    const canSubmit = (expectedKey === undefined || isKeyValid) && !isSubmitting;
+    const canSubmit = (checkKey === undefined || isKeyValid) && !isSubmitting;
 
     // The cast of `recoveryKey` is safe here, since it holds a string
     const getFilledKey = (form: HTMLFormElement): string => (new FormData(form).get("recoveryKey") as string).trim();
@@ -355,11 +358,11 @@ export function KeyForm({
                         setIsSubmitting(false);
                     });
             }}
-            onChange={(evt) => {
+            onChange={async (evt) => {
                 evt.preventDefault();
                 evt.stopPropagation();
                 // Without an expected key, editing only clears the error from the last submission
-                setIsKeyValid(expectedKey === undefined ? undefined : getFilledKey(evt.currentTarget) === expectedKey);
+                setIsKeyValid(checkKey === undefined ? undefined : await checkKey(getFilledKey(evt.currentTarget)));
             }}
         >
             <Field name="recoveryKey" serverInvalid={isKeyInvalidAndFilled}>

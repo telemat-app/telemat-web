@@ -24,7 +24,7 @@ export const NEWS: News[] = [
     {
         date: "2027-01-04",
         items: [
-            "Someone you write with on several messengers has a line for each one in your chats, with its last message: one tap opens the chat there.",
+            "Someone you write with on several messengers is one row: their newest chat, with the logos of the others beside the time. Tap those to unfold them; a chat with something new shows by itself.",
             "“Your own name…”, in a chat's menu or its info, calls people and groups what you call them. Only you see it.",
             "Chat backgrounds are a pattern on the app's own colours now, and the chat list has a patch of it too. “Background…”, in a chat's menu or its info, gives one chat its own.",
             "Photos, albums and quiet chats have their last message in the chat list again.",

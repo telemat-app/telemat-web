@@ -51,7 +51,15 @@ const determineIntroMessage = (room: Room, encryptedSingle3rdPartyInvite: boolea
     return _td("room|intro|start_of_dm_history");
 };
 
-const NewRoomIntro: React.FC = () => {
+interface Props {
+    /**
+     * The element to render as. The old timeline puts the intro straight into its list, so it is
+     * a list item by default; the new timeline already wraps each row in one and passes "div".
+     */
+    as?: "li" | "div";
+}
+
+const NewRoomIntro: React.FC<Props> = ({ as: Element = "li" }) => {
     const sdkContext = useContext(SDKContext);
     const cli = sdkContext.client!;
     const { room, roomId } = useScopedRoomContext("room", "roomId");
@@ -295,7 +303,7 @@ const NewRoomIntro: React.FC = () => {
     );
 
     return (
-        <li className="mx_NewRoomIntro">
+        <Element className="mx_NewRoomIntro">
             {/* Telemat: a bridged chat's older history, from the messenger, at its start. */}
             <TelematOlderHistory room={room} />
             {/* Telemat: a bridged chat can't be end-to-end encrypted, so the warning would always show there. */}
@@ -309,7 +317,7 @@ const NewRoomIntro: React.FC = () => {
             )}
 
             {body}
-        </li>
+        </Element>
     );
 };
 

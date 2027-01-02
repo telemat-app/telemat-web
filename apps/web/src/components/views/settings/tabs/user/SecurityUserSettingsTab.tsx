@@ -34,6 +34,8 @@ import { SettingsSection } from "../../shared/SettingsSection";
 import { SettingsSubsection, SettingsSubsectionText } from "../../shared/SettingsSubsection";
 import { DiscoverySettings } from "../../discovery/DiscoverySettings";
 import SetIntegrationManager from "../../SetIntegrationManager";
+import { WidgetMediaPermissionsSettings } from "../../WidgetMediaPermissionsSettings";
+import PlatformPeg from "../../../../../PlatformPeg";
 
 interface IIgnoredUserProps {
     userId: string;
@@ -356,6 +358,7 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
         return (
             <SettingsTab>
                 {warning}
+                {PlatformPeg.get()?.supportsWidgetMediaPermissions() && <WidgetMediaPermissionsSettings />}
                 {/* Telemat: only where the app can index messages itself; elsewhere search doesn't need it. */}
                 {EventIndexPeg.platformHasSupport() && (
                     <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>

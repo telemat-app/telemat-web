@@ -11,7 +11,11 @@ import { desktopCapturer, nativeImage, TouchBar } from "electron";
 import { getConfig } from "./config.js";
 import { consumeDisplayMediaCallback } from "./displayMediaCallback.js";
 import { clearData } from "./store.js";
+import { setWidgetMediaPermission } from "./media-permissions.js";
 import { mainProcessLog } from "./main-process-log.js";
+import { takePipWindowRequest } from "./pip-window.js";
+
+const ORIGIN = "https://widget.example.org";
 
 const { ipcHandlers, mockStore, send, randomArray, defaultSession } = vi.hoisted(() => ({
     ipcHandlers: {} as Record<string, (...args: unknown[]) => unknown>,
@@ -69,6 +73,10 @@ vi.mock("./displayMediaCallback.js", () => ({
     consumeDisplayMediaCallback: vi.fn(),
 }));
 vi.mock("./config.js");
+vi.mock("./media-permissions.js", () => ({
+    getWidgetMediaPermissions: vi.fn(() => ({ "https://widget.example.org": { camera: true } })),
+    setWidgetMediaPermission: vi.fn(),
+}));
 
 await import("./ipc.js");
 
@@ -157,6 +165,37 @@ describe("ipc pickle key handling", () => {
                 },
             });
         });
+    });
+});
+
+describe("ipcCall: createPipWindowName", () => {
+    const webContents = { send };
+    const mainFrame = { parent: null };
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        (global as unknown as { mainWindow: unknown }).mainWindow = { webContents };
+    });
+
+    it("gives the main window's top-level frame the name its Picture-in-Picture window may have", async () => {
+        await ipcHandlers["ipcCall"](
+            { sender: webContents, senderFrame: mainFrame },
+            { id: 1, name: "createPipWindowName" },
+        );
+
+        const frameName = send.mock.lastCall?.[1].reply;
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 1, reply: expect.stringMatching(/^element-call-pip-.+/) });
+        expect(takePipWindowRequest({ url: "about:blank", frameName })).toBe(true);
+    });
+
+    it.each([
+        ["a frame inside the main window", { sender: webContents, senderFrame: { parent: mainFrame } }],
+        ["a frame that is gone", { sender: webContents, senderFrame: null }],
+        ["another window", { sender: { send }, senderFrame: mainFrame }],
+    ])("gives %s no name", async (_name, event) => {
+        await ipcHandlers["ipcCall"](event, { id: 2, name: "createPipWindowName" });
+
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 2, reply: undefined, error: expect.any(String) });
     });
 });
 
@@ -361,5 +400,44 @@ describe("ipcCall: spellchecker", () => {
         await callIpc("getAvailableSpellCheckLanguages", 22, []);
 
         expect(send).toHaveBeenCalledWith("ipcReply", { id: 22, reply: ["en-GB", "en-US"], error: undefined });
+    });
+});
+
+describe("ipc widget media permissions", () => {
+    beforeEach(() => {
+        (global as unknown as { mainWindow: unknown }).mainWindow = { webContents: { send } };
+        send.mockClear();
+        vi.mocked(setWidgetMediaPermission).mockClear();
+    });
+
+    it("returns the saved widget media permissions", async () => {
+        await callIpc("getWidgetMediaPermissions", 30, []);
+
+        expect(send).toHaveBeenCalledWith("ipcReply", {
+            id: 30,
+            reply: { [ORIGIN]: { camera: true } },
+            error: undefined,
+        });
+    });
+
+    it.each([
+        [true, true],
+        [false, false],
+        [null, undefined],
+    ])("sets a widget media permission to %s", async (value, expected) => {
+        await callIpc("setWidgetMediaPermission", 31, [ORIGIN, "camera", value]);
+
+        expect(setWidgetMediaPermission).toHaveBeenCalledWith(ORIGIN, "camera", expected);
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 31, reply: null, error: undefined });
+    });
+
+    it.each([
+        ["an invalid value", [ORIGIN, "camera", "yes"]],
+        ["an origin which is not a string", [{ origin: ORIGIN }, "camera", true]],
+    ])("rejects %s", async (_, args) => {
+        await callIpc("setWidgetMediaPermission", 32, args);
+
+        expect(setWidgetMediaPermission).not.toHaveBeenCalled();
+        expect(send).toHaveBeenCalledWith("ipcReply", { id: 32, reply: undefined, error: "Invalid arguments" });
     });
 });

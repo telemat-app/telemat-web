@@ -20,11 +20,14 @@ import { type TagID } from "../../room-list-v3/skip-list/tag";
 import { _t, sanitizeForTranslation } from "../../../languageHandler";
 import { getSenderName, isSelf, shouldPrefixMessagesIn } from "./utils";
 import { sanitizeHtmlText } from "../../../HtmlUtils";
+import { sharedPost, sharedPostPreview } from "../../../telemat/sharedPost";
 import { CIRCLE_KEY } from "../../../telemat/transcripts";
 import { stripHTMLReply, stripPlainReply } from "../../../utils/Reply";
 
 /** Telemat: media by what it is and its caption, as a messenger would, not by a file name like "0198f2….mp4". */
 function mediaPreview(msgtype: string | undefined, content: IContent): string | undefined {
+    const post = sharedPost(content);
+    if (post) return sharedPostPreview(post);
     // A bridge may leave the body empty, when there's no caption.
     const body = typeof content.body === "string" ? content.body.trim() : "";
     const name = body || content.filename;

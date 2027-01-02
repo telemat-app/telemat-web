@@ -108,7 +108,9 @@ async function keptWhileRefreshed(event: FetchEvent, key: string): Promise<Respo
 function filesOf(html: string): string[] {
     return [...html.matchAll(/<(?:script|link)\b[^>]*?\s(?:src|href)="([^"]+)"/g)]
         .map(([, file]) => file)
-        .filter((file) => !/^\w+:|^\/\//.test(file) && (HASHED.test(file) || file.startsWith("telemat-last-screen.js?")));
+        .filter(
+            (file) => !/^\w+:|^\/\//.test(file) && (HASHED.test(file) || file.startsWith("telemat-last-screen.js?")),
+        );
 }
 
 function bundleOf(html: string): string | undefined {

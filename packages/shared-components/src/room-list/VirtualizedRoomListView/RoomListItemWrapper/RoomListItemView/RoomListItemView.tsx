@@ -117,8 +117,12 @@ export interface RoomListItemViewSnapshot {
     telematNested?: boolean;
     /** Telemat: the row of a person with several chats, whose actions are for all of them. */
     telematPerson?: boolean;
-    /** Telemat: the chats of that person, each a line of the row that opens it. */
+    /**
+     * Telemat: that person's other chats, while the row itself is their newest. Those that wait for the user have a
+     * button under it, and all do once they're unfolded; the rest are a stack of logos.
+     */
     telematChats?: TelematPersonChat[];
+    telematChatsUnfolded?: boolean;
 }
 
 /** Telemat: a chat with a person who has several, on one of their messengers. */
@@ -128,6 +132,8 @@ export interface TelematPersonChat {
     label: string;
     /** The address of the messenger's logo; Matrix has none. */
     logo?: string;
+    /** Which of the user's accounts on the messenger, when there are several: by its photo, or else its number. */
+    account?: { label: string; number: number; photo?: string };
     /** The last message, or that they're typing. */
     preview?: string;
     timestamp?: string;
@@ -152,6 +158,8 @@ export interface RoomListItemViewActions {
     onOpenRoom: () => void;
     /** Telemat: called when one of a person's chats should be opened */
     onOpenTelematChat?: (roomId: string) => void;
+    /** Telemat: called when a person's other chats should be unfolded, or folded again */
+    onToggleTelematChats?: () => void;
     /** Called when the room should be marked as read */
     onMarkAsRead: () => void;
     /** Called when the room should be marked as unread */

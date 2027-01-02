@@ -40,7 +40,7 @@ export interface BridgeLogin {
     name: string;
     /** The account's personal space, which holds its chats. */
     space_room?: string;
-    profile?: { username?: string; phone?: string; name?: string };
+    profile?: { username?: string; phone?: string; name?: string; avatar?: string };
     state?: { state_event?: string; error?: string; message?: string };
 }
 

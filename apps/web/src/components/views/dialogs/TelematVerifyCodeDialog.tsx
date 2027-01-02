@@ -23,7 +23,7 @@ import {
     VerifyCodeError,
     withdrawCode,
 } from "../../../telemat/verifyCode";
-import { copyNode } from "../../../utils/strings";
+import { selectText } from "../../../utils/strings";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
 import BaseDialog from "./BaseDialog";
@@ -101,7 +101,9 @@ export function TelematShowCodeDialog({ onFinished }: Props): JSX.Element {
             await navigator.clipboard.writeText(formatCode(shown.code));
             setCopied(true);
         } catch {
-            setCopied(copyNode(codeRef.current));
+            if (!codeRef.current) return;
+            selectText(codeRef.current);
+            setCopied(document.execCommand("copy"));
         }
     };
 

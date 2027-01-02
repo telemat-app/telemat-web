@@ -5,7 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
-import React, { type JSX, memo, type ReactNode } from "react";
+import React, { type JSX, memo, type ReactNode, useState } from "react";
 import { Text, Tooltip } from "@vector-im/compound-web";
 import PinSolidIcon from "@vector-im/compound-design-tokens/assets/web/icons/pin-solid";
 import ChatIcon from "@vector-im/compound-design-tokens/assets/web/icons/chat-solid";
@@ -80,31 +80,8 @@ export const RoomListItemContent = memo(function RoomListItemContent({
             />
         );
     const pin = item.isFavourite && <PinSolidIcon className={styles.pin} aria-hidden={true} />;
-
-    // Telemat: a person with several chats has the name, and a line for each messenger that opens the chat there.
-    if (item.telematChats) {
-        return (
-            <Flex
-                className={classNames(styles.container, { [styles.dragging]: isDragging })}
-                gap="var(--cpd-space-3x)"
-                align="start"
-            >
-                {renderAvatar(item.room)}
-                <div className={styles.content}>
-                    <div className={styles.line}>
-                        <div className={styles.roomName} title={item.name} data-testid="room-name">
-                            {item.name}
-                        </div>
-                        {hoverMenu}
-                        {pin}
-                    </div>
-                    {item.telematChats.map((chat) => (
-                        <PersonChatLine key={chat.id} chat={chat} onOpen={vm.onOpenTelematChat} />
-                    ))}
-                </div>
-            </Flex>
-        );
-    }
+    const chats = item.telematChats;
+    const buttons = chats?.filter((chat) => item.telematChatsUnfolded || needsButton(chat)) ?? [];
 
     return (
         <Flex
@@ -112,7 +89,7 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                 [styles.dragging]: isDragging,
             })}
             gap="var(--cpd-space-3x)"
-            align="center"
+            align={buttons.length > 0 ? "start" : "center"}
         >
             {renderAvatar(item.room)}
             {/* Telemat: two lines like Telemat for Android, the name and the time, then the preview and the badges,
@@ -129,6 +106,13 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                             </Tooltip>
                         )}
                     </div>
+                    {chats && (
+                        <ChatStack
+                            chats={chats}
+                            unfolded={!!item.telematChatsUnfolded}
+                            onToggle={vm.onToggleTelematChats}
+                        />
+                    )}
                     {timestamp && (
                         <span
                             className={classNames(styles.timestamp, {
@@ -158,36 +142,124 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                         />
                     )}
                 </div>
+                {buttons.map((chat) => (
+                    <PersonChatButton key={chat.id} chat={chat} onOpen={vm.onOpenTelematChat} />
+                ))}
             </div>
         </Flex>
     );
 });
 
-/** Telemat: a person's chat on one messenger, within their row. */
-function PersonChatLine({ chat, onOpen }: { chat: TelematPersonChat; onOpen?: (roomId: string) => void }): JSX.Element {
-    const { notification } = chat;
+/** Telemat: a person's other chat that isn't left in the stack: something is new there, or it's the open one. */
+const needsButton = (chat: TelematPersonChat): boolean =>
+    chat.isOpen || (chat.notification.hasAnyNotificationOrActivity && !chat.notification.muted);
+
+/** How many logos are seen in a stack; the rest is a number. */
+const MAX_STACKED = 4;
+
+/** Telemat: where else a person has chats, as a stack of logos that unfolds to a button for each. */
+function ChatStack({
+    chats,
+    unfolded,
+    onToggle,
+}: {
+    chats: TelematPersonChat[];
+    unfolded: boolean;
+    onToggle?: () => void;
+}): JSX.Element | null {
+    const stacked = chats.filter((chat) => !needsButton(chat));
+    if (!unfolded && stacked.length === 0) return null;
+    const shown = stacked.length > MAX_STACKED ? stacked.slice(0, MAX_STACKED - 1) : stacked;
+    const label = unfolded ? "Fewer chats" : `Also on ${[...new Set(stacked.map((chat) => chat.label))].join(", ")}`;
+    return (
+        <div
+            className={classNames(styles.chatStack, { [styles.chatStackUnfolded]: unfolded })}
+            role="button"
+            tabIndex={-1}
+            aria-expanded={unfolded}
+            aria-label={label}
+            title={label}
+            onClick={(event) => {
+                event.stopPropagation();
+                onToggle?.();
+            }}
+        >
+            {!unfolded && shown.map((chat) => <ChatLogo key={chat.id} logo={chat.logo} />)}
+            {!unfolded && stacked.length > shown.length && (
+                <span className={styles.chatStackMore}>+{stacked.length - shown.length}</span>
+            )}
+            <ChevronDownIcon
+                className={classNames(styles.chevron, { [styles.chevronExpanded]: unfolded })}
+                aria-hidden={true}
+            />
+        </div>
+    );
+}
+
+function ChatLogo({ logo }: { logo?: string }): JSX.Element {
+    return logo ? (
+        <img className={styles.personChatLogo} src={logo} alt="" />
+    ) : (
+        <ChatIcon className={styles.personChatLogo} aria-hidden={true} />
+    );
+}
+
+/** How long a tapped button is seen pressed before the chat covers it on a phone. */
+const PRESSED_MS = 90;
+
+/** Telemat: a person's chat on one messenger, under their newest: a button that lights up by itself. */
+function PersonChatButton({
+    chat,
+    onOpen,
+}: {
+    chat: TelematPersonChat;
+    onOpen?: (roomId: string) => void;
+}): JSX.Element {
+    const { notification, account } = chat;
+    const [isPressed, setPressed] = useState(false);
+    const release = (): void => setPressed(false);
+    const label = [chat.label, account?.label, notification.count > 0 && `${notification.count}`].filter(Boolean);
+
+    const open = (event: React.MouseEvent): void => {
+        // Not the row, which opens the newest chat.
+        event.stopPropagation();
+        if ((event.nativeEvent as PointerEvent).pointerType !== "touch") {
+            onOpen?.(chat.id);
+            return;
+        }
+        setPressed(true);
+        setTimeout(() => {
+            onOpen?.(chat.id);
+            release();
+        }, PRESSED_MS);
+    };
     return (
         <div
             className={classNames(styles.personChat, {
                 [styles.personChatOpen]: chat.isOpen,
                 [styles.personChatUnread]: notification.hasAnyNotificationOrActivity,
+                [styles.personChatPressed]: isPressed,
             })}
             data-telemat-room={chat.id}
             role="button"
             tabIndex={-1}
-            aria-label={`${chat.label}${notification.count > 0 ? `, ${notification.count}` : ""}`}
-            title={chat.label}
-            onClick={(event) => {
-                // Not the row, which opens the newest.
-                event.stopPropagation();
-                onOpen?.(chat.id);
-            }}
+            aria-label={label.join(", ")}
+            title={[chat.label, account?.label].filter(Boolean).join(" · ")}
+            onPointerDown={() => setPressed(true)}
+            onPointerUp={release}
+            onPointerCancel={release}
+            onPointerLeave={release}
+            onClick={open}
         >
-            {chat.logo ? (
-                <img className={styles.personChatLogo} src={chat.logo} alt="" />
-            ) : (
-                <ChatIcon className={styles.personChatLogo} aria-hidden={true} />
-            )}
+            <span className={styles.personChatOrigin}>
+                <ChatLogo logo={chat.logo} />
+                {account &&
+                    (account.photo ? (
+                        <img className={styles.personChatAccount} src={account.photo} alt="" />
+                    ) : (
+                        <span className={styles.personChatAccount}>{account.number}</span>
+                    ))}
+            </span>
             <Text as="div" size="sm" className={styles.preview}>
                 {chat.preview || chat.label}
             </Text>

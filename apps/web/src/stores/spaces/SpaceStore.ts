@@ -496,9 +496,14 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
     /** Which of its messenger's accounts a room is of, from 1, when the messenger has several (Telemat). */
     public telematAccountNumber(roomId: string): number | undefined {
+        return this.telematAccountSpaces(roomId)?.number;
+    }
+
+    /** The space of the account a room is of, and its number, when its messenger has several (Telemat). */
+    public telematAccountSpaces(roomId: string): { space: string; number: number } | undefined {
         for (const spaces of this.telematAccountGroups.values()) {
             const index = spaces.findIndex((space) => this.getOwnSpaceFilteredRoomIds(space).has(roomId));
-            if (index >= 0) return index + 1;
+            if (index >= 0) return { space: spaces[index], number: index + 1 };
         }
         return undefined;
     }

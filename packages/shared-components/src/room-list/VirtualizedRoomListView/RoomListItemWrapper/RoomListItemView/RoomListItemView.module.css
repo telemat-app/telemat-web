@@ -222,37 +222,115 @@
     padding-left: var(--cpd-space-6x);
 }
 
-/* Telemat: a person with several chats, each on a line of its own that lights up by itself */
+/* Telemat: a person's other chats, under their newest: each is a button, and the row doesn't light up with it. */
+.person.roomListItem:has(.personChat:hover, .personChat:active, .chatStack:hover):not(.selected) .container {
+    background-color: transparent;
+}
+
+/* When another than the newest is open, its button says so. */
+.person.roomListItem.selected:has(.personChatOpen) .container {
+    background-color: transparent;
+
+    &::before {
+        content: none;
+    }
+}
+
 .personChat {
+    --person-chat-background: var(--cpd-color-bg-subtle-secondary);
+
     display: flex;
     align-items: center;
     gap: var(--cpd-space-2x);
     box-sizing: border-box;
     min-width: 0;
-    height: 28px;
-    /* Its background reaches further than the text, which stays under the name. */
-    margin-inline: -6px;
-    padding-inline: 6px;
-    border-radius: 8px;
+    height: 30px;
+    margin-block-start: 2px;
+    margin-inline: -6px -4px;
+    padding-inline: 6px 8px;
+    border-radius: 10px;
+    background-color: var(--person-chat-background);
     cursor: pointer;
-    transition: background-color 0.12s ease;
+    animation: unfold 0.18s ease-out;
+    transition:
+        background-color 0.15s ease,
+        transform 0.15s ease;
 
     &:hover {
-        background-color: var(--cpd-color-bg-action-tertiary-hovered);
-    }
-
-    &:active {
-        background-color: var(--cpd-color-bg-action-tertiary-selected);
+        --person-chat-background: var(--cpd-color-bg-subtle-primary);
     }
 }
 
-.personChatOpen {
-    background-color: var(--cpd-color-bg-action-tertiary-selected);
+@keyframes unfold {
+    from {
+        transform: translateY(-8px);
+        opacity: 0;
+    }
+}
+
+.personChatOpen,
+.personChatOpen:hover {
+    --person-chat-background: var(--cpd-color-bg-accent-selected);
+
     color: var(--cpd-color-text-primary);
+}
+
+.personChatPressed,
+.personChatPressed:hover {
+    --person-chat-background: var(--cpd-color-bg-accent-selected);
+
+    transform: scale(0.98);
+    /* At once: it answers the finger. */
+    transition-duration: 0s;
+}
+
+/* Their logos, one over the other, with room around them for a finger. */
+.chatStack {
+    display: flex;
+    flex: none;
+    align-items: center;
+    height: 32px;
+    margin-inline: -4px;
+    padding-inline: 6px 2px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+
+    &:hover,
+    &:active {
+        background-color: var(--cpd-color-bg-subtle-primary);
+    }
+
+    .personChatLogo {
+        width: 16px;
+        height: 16px;
+        border: 2px solid var(--cpd-color-bg-canvas-default);
+        background-color: var(--cpd-color-bg-canvas-default);
+
+        & + .personChatLogo {
+            margin-inline-start: -7px;
+        }
+    }
+
+    .chevron {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+.chatStackMore {
+    margin-inline-start: 2px;
+    font: var(--cpd-font-body-xs-semibold);
 }
 
 .personChatUnread .preview {
     color: var(--cpd-color-text-primary);
+}
+
+.personChatOrigin {
+    display: flex;
+    flex: none;
+    align-items: center;
 }
 
 .personChatLogo {
@@ -264,9 +342,21 @@
     object-fit: cover;
 }
 
-/* The open chat's line says it, not the whole person. */
-.person.selected:not(:hover) .container {
-    background-color: transparent;
+.personChatAccount {
+    display: grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    width: 20px;
+    height: 20px;
+    margin-inline-start: -5px;
+    border: 2px solid var(--person-chat-background);
+    border-radius: 50%;
+    background-color: var(--cpd-color-text-primary);
+    color: var(--cpd-color-bg-canvas-default);
+    font: var(--cpd-font-body-xs-semibold);
+    line-height: 1;
+    object-fit: cover;
 }
 
 /* Telemat: a tap leaves a phone's row "hovered", which would keep it lit and its badges hidden. */
@@ -275,15 +365,19 @@
         background-color: transparent;
     }
 
-    .roomListItem .hoverMenu {
+    .roomListItem.roomListItem:not([data-state="open"]) .hoverMenu {
         display: none;
     }
 
-    .roomListItem .notificationDecoration {
+    .roomListItem.roomListItem:not([data-state="open"]) .notificationDecoration {
         display: block;
     }
 
-    .personChat:hover:not(:active, .personChatOpen) {
+    .personChat:hover:not(.personChatPressed, .personChatOpen) {
+        --person-chat-background: var(--cpd-color-bg-subtle-secondary);
+    }
+
+    .chatStack:hover:not(:active) {
         background-color: transparent;
     }
 }
@@ -291,6 +385,7 @@
 @media (max-width: 640px) {
     /* Each tall enough for a finger */
     .personChat {
-        height: 36px;
+        height: 38px;
+        margin-block-start: 4px;
     }
 }

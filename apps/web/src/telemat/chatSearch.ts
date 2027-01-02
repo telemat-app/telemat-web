@@ -129,6 +129,15 @@ function galleryItems(content: IContent): IContent[] | undefined {
     return Array.isArray(content.itemtypes) ? content.itemtypes.filter((item) => item && typeof item === "object") : [];
 }
 
+/** What's in an album, each as the content of a message of its own, for the bridges, which don't take albums. */
+export function splitGallery(content: IContent): IContent[] | undefined {
+    return galleryItems(content)?.map(({ itemtype, ...item }) => ({
+        ...item,
+        msgtype: itemtype,
+        body: item.body ?? item.filename,
+    }));
+}
+
 /** Whether a message is in a category and has all the words. */
 export function matchesSearch(content: IContent, { kind, query }: SearchParams): boolean {
     if (typeof content.msgtype !== "string") return false;

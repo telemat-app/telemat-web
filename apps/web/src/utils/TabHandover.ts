@@ -109,9 +109,15 @@ async function handOver(client: MatrixClient): Promise<Handover> {
         ({ login_token: loginToken } = await client.requestLoginToken());
     } catch (e) {
         // E.g. the server's sign-in is MAS: the device comes from the server's tab_login.
-        const login = await client.http.authedRequest<TabLogin>(Method.Post, "/tab_login", undefined, {}, {
-            prefix: "/_synapse/client/telemat",
-        });
+        const login = await client.http.authedRequest<TabLogin>(
+            Method.Post,
+            "/tab_login",
+            undefined,
+            {},
+            {
+                prefix: "/_synapse/client/telemat",
+            },
+        );
         device = { deviceId: login.device_id, accessToken: login.access_token };
     }
     let secrets: SecretsBundle | undefined;

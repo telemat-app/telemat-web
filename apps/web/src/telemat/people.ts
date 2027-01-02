@@ -172,6 +172,39 @@ class People extends TypedEventEmitter<typeof PEOPLE_UPDATE_EVENT, PeopleEventHa
 
 export const people = new People();
 
+const UNFOLDED_KEY = "telemat_unfolded_people";
+
+/** The people whose chats are all listed on this device, rather than the newest only, by those chats. */
+class UnfoldedPeople {
+    private ids?: Set<string>;
+
+    private get all(): Set<string> {
+        if (!this.ids) {
+            try {
+                this.ids = new Set(JSON.parse(localStorage.getItem(UNFOLDED_KEY) ?? "[]"));
+            } catch {
+                this.ids = new Set();
+            }
+        }
+        return this.ids;
+    }
+
+    public has(chats: Room[]): boolean {
+        return chats.some((chat) => this.all.has(chat.roomId));
+    }
+
+    public toggle(chats: Room[]): void {
+        const wasUnfolded = this.has(chats);
+        for (const { roomId } of chats) {
+            if (wasUnfolded) this.all.delete(roomId);
+            else this.all.add(roomId);
+        }
+        localStorage.setItem(UNFOLDED_KEY, JSON.stringify([...this.all]));
+    }
+}
+
+export const unfoldedPeople = new UnfoldedPeople();
+
 /** Whether the chat is with one person, who can have others. */
 export function isOneToOne(room: Room): boolean {
     const partner = DMRoomMap.shared().getUserIdForRoomId(room.roomId);

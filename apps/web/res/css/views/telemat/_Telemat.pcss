@@ -1491,8 +1491,8 @@ Please see LICENSE files in the repository root for full details.
     color: var(--cpd-color-text-on-solid-primary);
 }
 
-.mx_TelematAccountChips_number,
-.mx_TelematAvatar_account {
+/* Which of the user's accounts on a messenger: its photo, or its number. */
+.mx_TelematAccountBadge {
     display: inline-grid;
     place-items: center;
     min-width: 16px;
@@ -1503,18 +1503,37 @@ Please see LICENSE files in the repository root for full details.
     color: var(--cpd-color-bg-canvas-default);
     font: var(--cpd-font-body-xs-semibold);
     box-sizing: border-box;
+
+    &:has(img) {
+        width: 20px;
+        height: 20px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--cpd-color-bg-canvas-default);
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        object-fit: cover;
+    }
 }
 
-.mx_TelematAccountChips_chip_selected .mx_TelematAccountChips_number {
+.mx_TelematAccountChips_chip_selected .mx_TelematAccountBadge:not(:has(img)) {
     background: var(--cpd-color-bg-canvas-default);
     color: var(--cpd-color-text-primary);
 }
 
-.mx_TelematAvatar_account {
+.mx_TelematAvatar_account.mx_TelematAvatar_account {
     position: absolute;
-    right: 12px;
-    bottom: -4px;
+    right: 13px;
+    bottom: -2px;
+    min-width: 20px;
+    height: 20px;
     border: 2px solid var(--cpd-color-bg-canvas-default);
+    border-radius: 10px;
+    line-height: 1;
 }
 
 /* The start of a bridged chat: its older history being loaded from the messenger, or that the chat is whole. */
@@ -2994,5 +3013,99 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         font: var(--cpd-font-body-sm-semibold);
         text-decoration: underline;
         cursor: pointer;
+    }
+}
+
+/* A reel, post or story shared on Instagram or Messenger. */
+.mx_TelematSharedPost {
+    width: 260px;
+    max-width: 100%;
+}
+
+.mx_TelematSharedPost_context {
+    margin-block-end: var(--cpd-space-1x);
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_TelematSharedPost_media {
+    position: relative;
+    overflow: hidden;
+    border-radius: 10px;
+
+    /* A reel is tall: its middle says enough. */
+    img:not(.mx_MImageBody_thumbnail_spoiler),
+    video {
+        display: block;
+        width: 260px;
+        max-width: 100%;
+        max-height: 320px;
+        object-fit: cover;
+    }
+}
+
+.mx_TelematSharedPost_open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+}
+
+.mx_TelematSharedPost_play {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgb(0 0 0 / 50%);
+    color: #fff;
+
+    svg {
+        width: 28px;
+        height: 28px;
+    }
+}
+
+.mx_EventTile .mx_TelematSharedPost_info.mx_TelematSharedPost_info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-block: var(--cpd-space-1-5x) 0;
+    color: var(--cpd-color-text-primary);
+    text-decoration: none;
+
+    strong {
+        display: -webkit-box;
+        overflow: hidden;
+        font: var(--cpd-font-body-md-semibold);
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+}
+
+.mx_TelematSharedPost_text {
+    display: -webkit-box;
+    overflow: hidden;
+    font: var(--cpd-font-body-sm-regular);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+}
+
+.mx_TelematSharedPost_origin {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-1x);
+    /* The time is beside it. */
+    padding-inline-end: 50px;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-medium);
+
+    svg {
+        width: 14px;
+        height: 14px;
     }
 }

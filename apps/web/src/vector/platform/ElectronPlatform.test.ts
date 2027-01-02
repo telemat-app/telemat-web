@@ -25,6 +25,7 @@ import Modal from "../../Modal";
 import DesktopCapturerSourcePicker from "../../components/views/elements/DesktopCapturerSourcePicker";
 import ElectronPlatform from "./ElectronPlatform";
 import ToastStore from "../../stores/ToastStore.ts";
+import * as WidgetMediaPermissions from "../../widgets/WidgetMediaPermissions";
 
 vi.mock("../../rageshake/rageshake", () => ({
     flush: vi.fn(),
@@ -129,6 +130,68 @@ describe("ElectronPlatform", () => {
         expect(Modal.createDialog).toHaveBeenCalledWith(DesktopCapturerSourcePicker);
         // @ts-ignore mock
         expect(plat.ipc.call).toHaveBeenCalledWith("callDisplayMediaCallback", "source");
+    });
+
+    it("answers widgetPermissionRequest with the user's choice", async () => {
+        tearDownAfterTest(new ElectronPlatform());
+        const result = { approved: ["camera"], remember: true };
+        vi.spyOn(WidgetMediaPermissions, "promptForWidgetMediaPermissions").mockResolvedValue(
+            result as WidgetMediaPermissions.WidgetMediaPermissionResult,
+        );
+
+        const request = {
+            id: "req",
+            origin: "https://widget.example.org",
+            permissions: ["camera"],
+        };
+        const [, handler] = getElectronEventHandlerCall("widgetPermissionRequest")!;
+        handler({}, request);
+
+        await waitFor(() => expect(mockElectron.send).toHaveBeenCalledWith("widgetPermissionResponse", "req", result));
+        expect(WidgetMediaPermissions.promptForWidgetMediaPermissions).toHaveBeenCalledWith(request);
+    });
+
+    describe("Picture-in-Picture window", () => {
+        afterEach(() => {
+            vi.mocked(window.open).mockRestore();
+        });
+
+        it("opens an empty window with the name Element Desktop made for it", async () => {
+            const pipWindow = {} as Window;
+            vi.spyOn(window, "open").mockReturnValue(pipWindow);
+            const plat = tearDownAfterTest(new ElectronPlatform());
+            // @ts-ignore private
+            const ipcCall = vi.spyOn(plat.ipc, "call").mockResolvedValue("element-call-pip-secret");
+
+            expect(plat.supportsPipWindow()).toBe(true);
+            await expect(plat.requestPipWindow({ width: 640, height: 360 })).resolves.toBe(pipWindow);
+            expect(ipcCall).toHaveBeenCalledWith("createPipWindowName");
+            expect(window.open).toHaveBeenCalledWith("about:blank", "element-call-pip-secret", "width=640,height=360");
+        });
+
+        it("fails when Element Desktop does not open the window", async () => {
+            vi.spyOn(window, "open").mockReturnValue(null);
+            const plat = tearDownAfterTest(new ElectronPlatform());
+            // @ts-ignore private
+            vi.spyOn(plat.ipc, "call").mockResolvedValue("element-call-pip-secret");
+
+            await expect(plat.requestPipWindow({ width: 640, height: 360 })).rejects.toThrow();
+        });
+    });
+
+    it("manages saved widget media permissions over IPC", async () => {
+        const plat = tearDownAfterTest(new ElectronPlatform());
+        const origin = "https://widget.example.org";
+        const saved = { [origin]: { camera: true } };
+        // @ts-ignore private
+        const ipcCall = vi.spyOn(plat.ipc, "call").mockResolvedValue(saved);
+
+        expect(plat.supportsWidgetMediaPermissions()).toBe(true);
+        await expect(plat.getWidgetMediaPermissions()).resolves.toEqual(saved);
+        expect(ipcCall).toHaveBeenCalledWith("getWidgetMediaPermissions");
+
+        await plat.setWidgetMediaPermission(origin, "camera", null);
+        expect(ipcCall).toHaveBeenCalledWith("setWidgetMediaPermission", origin, "camera", null);
     });
 
     it("should show a toast when showToast is fired", async () => {

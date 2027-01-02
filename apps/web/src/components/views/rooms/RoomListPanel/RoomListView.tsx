@@ -29,6 +29,8 @@ import { AccountChips } from "./AccountChips";
 import { ChatFilters } from "./ChatFilters";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { MetaSpace, UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
+import { ACCOUNT_PROFILES_UPDATE_EVENT, accountProfiles } from "../../../../telemat/accountProfiles";
+import { TelematAccountBadge } from "../../elements/TelematAccountBadge";
 import { networkLogo } from "../../../../telemat/origin";
 
 /**
@@ -58,20 +60,25 @@ export function RoomListView(): JSX.Element {
             !!sdkContext.spaceStore.telematGroupOf(sdkContext.spaceStore.activeSpace),
     );
 
+    // Telemat: the accounts' photos, once they're known.
+    const profiles = useEventEmitterState(
+        accountProfiles,
+        ACCOUNT_PROFILES_UPDATE_EVENT,
+        () => accountProfiles.version,
+    );
+
     // Render avatar for each room - memoized to prevent re-renders
     const renderAvatar = useCallback(
         (room: SharedRoom): ReactNode => {
             // Telemat: a larger avatar without the presence ring, like Telemat for Android.
             if (room instanceof Room) {
-                // A person with several chats has the messengers' logos at their lines.
-                if (vm.personChatsOf(room.roomId)) return <RoomAvatar size="44px" room={room} />;
                 const logo = showNetworkBadges ? networkLogo(room) : null;
-                const account = logo ? sdkContext.spaceStore.telematAccountNumber(room.roomId) : undefined;
+                const account = logo ? accountProfiles.ofChat(room.roomId) : undefined;
                 return (
                     <span className="mx_TelematAvatar">
                         <RoomAvatar size="44px" room={room} />
                         {logo && <img className="mx_TelematAvatar_network" src={logo} alt="" />}
-                        {account && <span className="mx_TelematAvatar_account">{account}</span>}
+                        {account && <TelematAccountBadge account={account} className="mx_TelematAvatar_account" />}
                     </span>
                 );
             }
@@ -79,7 +86,8 @@ export function RoomListView(): JSX.Element {
             if (room instanceof PreviewRoomAvatarData) return <RoomAvatar size="44px" oobData={room} />;
             return null;
         },
-        [showNetworkBadges, sdkContext.spaceStore, vm],
+        // oxlint-disable-next-line react-hooks/exhaustive-deps -- the profiles are read by it
+        [showNetworkBadges, vm, profiles],
     );
 
     // Handle keyboard navigation for landmarks

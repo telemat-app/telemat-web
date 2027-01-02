@@ -27,7 +27,14 @@ describe("appShell", () => {
 
     const open = (path = "", init: { mode?: string; cache?: string } = {}): Promise<Response> | undefined =>
         shell.handleAppRequest({
-            request: { method: "GET", url: BASE + path, headers: new Headers(), mode: "cors", cache: "default", ...init },
+            request: {
+                method: "GET",
+                url: BASE + path,
+                headers: new Headers(),
+                mode: "cors",
+                cache: "default",
+                ...init,
+            },
             waitUntil: (promise: Promise<unknown>) => waiting.push(promise),
         } as unknown as FetchEvent);
     const openPage = async (init = {}): Promise<string> => {

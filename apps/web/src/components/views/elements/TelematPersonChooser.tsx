@@ -17,7 +17,8 @@ import { MessagePreviewStore } from "../../../stores/message-preview";
 import { DefaultTagID } from "../../../stores/room-list-v3/skip-list/tag";
 import { formatCount } from "../../../utils/FormattingUtils";
 import { lastActivityTime } from "../../../telemat/lastActivity";
-import { chatOrigin } from "../../../telemat/origin";
+import { accountLabel, accountProfiles } from "../../../telemat/accountProfiles";
+import { chatOrigin, networkName } from "../../../telemat/origin";
 import { PERSON_CHOOSER_UPDATE_EVENT, personChooser } from "../../../telemat/personChooser";
 import ContextMenu, { aboveRightOf, MenuItem } from "../../structures/ContextMenu";
 import { NetworkIcon } from "./TelematNetworkIcon";
@@ -43,7 +44,8 @@ export function TelematPersonChooser(): JSX.Element | null {
 
 function ChatLine({ room, onOpen }: { room: Room; onOpen: () => void }): JSX.Element {
     const [preview, setPreview] = useState<string>();
-    const { label } = chatOrigin(room);
+    const account = accountProfiles.ofChat(room.roomId);
+    const label = account ? `${networkName(room)} · ${accountLabel(account)}` : chatOrigin(room).label;
     const state = RoomNotificationStateStore.instance.getRoomState(room);
 
     useEffect(() => {

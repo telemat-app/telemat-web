@@ -50,7 +50,9 @@ import { TelematNotDelivered } from "./TelematNotDelivered";
 import { TelematTranslation } from "./TelematTranslation";
 import { TelematUndoSend } from "./TelematUndoSend";
 import { TelematAlbum } from "./TelematAlbum";
+import { TelematSharedPost } from "./TelematSharedPost";
 import { TelematSelectFile } from "./TelematSelectFile";
+import { sharedPost } from "../../../telemat/sharedPost";
 import { getAlbum } from "../../../telemat/albums";
 
 // onMessageAllowed is handled internally
@@ -368,6 +370,19 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
         const selectFile = !this.props.forExport && !this.props.overrideBodyTypes && (
             <TelematSelectFile mxEvent={this.props.mxEvent} />
         );
+        const post = this.props.forExport || this.props.overrideBodyTypes ? undefined : sharedPost(content);
+        if (post && !this.props.telematInAlbum) {
+            return (
+                <>
+                    <TelematSharedPost post={post} msgtype={msgtype}>
+                        <BodyType {...bodyProps} />
+                    </TelematSharedPost>
+                    {addenda}
+                    {selectFile}
+                </>
+            );
+        }
+
         // An album shows it below all of its items.
         if (hasCaption && !this.props.telematInAlbum) {
             return (

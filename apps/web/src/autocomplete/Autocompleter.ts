@@ -55,7 +55,15 @@ export interface ICompletion {
     getUserStatus?: () => UserStatus | undefined;
 }
 
-const PROVIDERS = [UserProvider, RoomProvider, EmojiProvider, NotifProvider, QuickReplyProvider, CommandProvider, SpaceProvider];
+const PROVIDERS = [
+    UserProvider,
+    RoomProvider,
+    EmojiProvider,
+    NotifProvider,
+    QuickReplyProvider,
+    CommandProvider,
+    SpaceProvider,
+];
 
 // Providers will get rejected if they take longer than this.
 const PROVIDER_COMPLETION_TIMEOUT = 3000;

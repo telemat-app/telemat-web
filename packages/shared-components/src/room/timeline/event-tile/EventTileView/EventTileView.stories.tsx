@@ -565,14 +565,22 @@ const StoryThreadListActionBar = (): React.ReactElement => {
 const useStoryReactionTooltipVm = (caption: string): ReactionsRowButtonTooltipViewModel =>
     useMockedViewModel({ formattedSenders: "Alice Example and Bob Example", caption }, {});
 
-const StoryFooter = (): React.ReactElement => {
+/**
+ * A reactions row. The add-reaction button is shown by default, so stories capture it without a hover; pass
+ * `addReactionButtonVisible={false}` to leave it to the tile's CSS, as the app does.
+ */
+const StoryFooter = ({
+    addReactionButtonVisible = true,
+}: {
+    addReactionButtonVisible?: boolean;
+}): React.ReactElement => {
     const vm = useMockedViewModel(
         {
             ariaLabel: "Reactions",
             isVisible: true,
             showAddReactionButton: true,
             addReactionButtonLabel: "Add reaction",
-            addReactionButtonVisible: true,
+            addReactionButtonVisible,
         },
         { onAddReactionClick: fn(), onAddReactionContextMenu: fn() },
     );
@@ -697,6 +705,7 @@ const TimelineStoryFrame = ({
     containerWidth,
     rightPanel = false,
     presentationNotice,
+    listAttributes,
     children,
 }: React.PropsWithChildren<{
     density: string;
@@ -705,6 +714,8 @@ const TimelineStoryFrame = ({
     containerWidth?: number;
     rightPanel?: boolean;
     presentationNotice?: StoryPresentationResolution["notice"];
+    /** Extra attributes for the message list, as the application adds while selecting messages. */
+    listAttributes?: React.HTMLAttributes<HTMLOListElement>;
 }>): React.ReactElement => {
     const frameRef = React.useRef<HTMLDivElement>(null);
     const [availableWidth, setAvailableWidth] = React.useState(0);
@@ -810,6 +821,7 @@ const TimelineStoryFrame = ({
                                         className={styles.messageList}
                                         data-story-boundary={messageListBoundary}
                                         data-event-density={density}
+                                        {...listAttributes}
                                     >
                                         {children}
                                     </ol>
@@ -929,7 +941,8 @@ type EventTileStoryProps = Omit<EventTileViewProps, "root"> & {
         | "informational"
         | "alignedBetween"
         | "rich"
-        | "longThreadPreview";
+        | "longThreadPreview"
+        | "selecting";
     searchMessages?: "result";
     /** Whether contextual search messages should use the interactive opacity styling. */
     showSearchContextOpacity?: boolean;
@@ -1136,6 +1149,9 @@ function EventTileViewStoryContent({
         Record<string, { hovered: boolean; focused: boolean }>
     >({});
 
+    // A state that holds selections; only exists to mock the behaviour from the app.
+    const [toggledSelections, setToggledSelections] = React.useState<Record<string, boolean>>({});
+
     const updateTileInteraction = (suffix: string, update: Partial<{ hovered: boolean; focused: boolean }>): void => {
         setTileInteractions((current) => ({
             ...current,
@@ -1154,6 +1170,9 @@ function EventTileViewStoryContent({
         bodyOverride?: React.ReactNode,
         showSenderAndAvatarOverride?: boolean,
         slotsOverride?: EventTileViewProps["slots"],
+        selection?: EventTileViewProps["root"]["selection"],
+        // Per-tile overrides: the line state, and hiding the sender as the application does for emotes.
+        { line, hideSender = false }: { line?: EventTileViewProps["line"]; hideSender?: boolean } = {},
     ): React.ReactElement => {
         const tileState = {
             previewClamped: shape === "ThreadsList" || shape === "Notification",
@@ -1171,7 +1190,10 @@ function EventTileViewStoryContent({
             showSenderAndAvatarOverride ??
             showSenderAndAvatarStoryOverride ??
             (layout === "irc" || !tileState.continuation);
-        const sender = createStorySender(isOwnEvent, showSenderAndAvatar && !tileState.noSender && !tileState.info);
+        const sender = createStorySender(
+            isOwnEvent,
+            showSenderAndAvatar && !tileState.noSender && !tileState.info && !hideSender,
+        );
         const avatar = createStoryAvatar(isOwnEvent, layout, showSenderAndAvatar, tileState.info ? "14px" : undefined);
         const tileSlots = {
             ...(slotsOverride ?? props.slots),
@@ -1211,6 +1233,7 @@ function EventTileViewStoryContent({
                     ),
                     line: classNames(props.classNames?.line, "storyEventLine"),
                 }}
+                line={line ?? props.line}
                 slots={slots}
                 root={{
                     ...baseRoot,
@@ -1223,7 +1246,11 @@ function EventTileViewStoryContent({
                         ...tileState,
                         isOwnEvent,
                     },
+                    selection,
                 }}
+                onToggleSelection={() =>
+                    setToggledSelections((current) => ({ ...current, [suffix]: !(selection?.selected ?? false) }))
+                }
                 onMouseEnter={(event) => {
                     props.onMouseEnter?.(event);
                     updateTileInteraction(suffix, { hovered: true });
@@ -1270,6 +1297,109 @@ function EventTileViewStoryContent({
                         { continuation: true, lastInSection: true },
                         true,
                         <StoryMediaBody size="large" />,
+                    )}
+                </>
+            );
+        }
+
+        if (roomMessages === "selecting") {
+            // Mirrors the multi-select design: a mix of message kinds with some selected, and a room event that
+            // can't be selected. Clicking a tile toggles it. The labels stand in for the text the application gives
+            // each message, which names it while its content is inert.
+            const selectable = (
+                suffix: string,
+                selected: boolean,
+                label: string,
+                centered = false,
+            ): EventTileViewProps["root"]["selection"] => ({
+                selectable: true,
+                selected: toggledSelections[suffix] ?? selected,
+                centered,
+                label,
+            });
+            return (
+                <>
+                    {renderTile(
+                        false,
+                        "selecting-text",
+                        { continuation: false, lastInSection: false },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryShortBody /> },
+                        selectable("selecting-text", false, "Bob: Short text message."),
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-continuation",
+                        { continuation: true, lastInSection: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryShortBody /> },
+                        selectable("selecting-continuation", false, "Bob: Short text message."),
+                    )}
+                    {renderTile(
+                        true,
+                        "selecting-reactions",
+                        { continuation: false, lastInSection: true },
+                        false,
+                        undefined,
+                        undefined,
+                        // The add-reaction button is hidden while selecting, so it isn't forced visible here.
+                        { body: <StoryShortBody />, footer: <StoryFooter addReactionButtonVisible={false} /> },
+                        selectable("selecting-reactions", true, "Alice: Short text message."),
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-info",
+                        { info: true, continuation: false, lastInSection: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryInformationalBody>Alex joined the room.</StoryInformationalBody> },
+                        { selectable: false, selected: false, centered: false, label: "Alex joined the room." },
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-media",
+                        { continuation: false, lastInSection: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryMediaBody size="medium" /> },
+                        selectable("selecting-media", true, "Bob sent an image.", true),
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-reply",
+                        { continuation: false, lastInSection: true, hasReply: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryShortBody />, replyChain: <StoryReplyChain /> },
+                        selectable("selecting-reply", true, "Bob: Short text message."),
+                    )}
+                    {renderTile(
+                        false,
+                        "selecting-emote",
+                        { continuation: false, lastInSection: true, emote: true, noBubble: true },
+                        false,
+                        undefined,
+                        undefined,
+                        { body: <StoryEmoteBody /> },
+                        selectable("selecting-emote", true, "* Bob waves hello to the room"),
+                        { line: { emote: true }, hideSender: true },
+                    )}
+                    {renderTile(
+                        true,
+                        "selecting-thread",
+                        { continuation: false, lastInSection: true },
+                        true,
+                        undefined,
+                        undefined,
+                        { body: <StoryShortBody />, threadInfo: <StoryThreadInfo /> },
+                        selectable("selecting-thread", false, "Alice: Short text message."),
                     )}
                 </>
             );
@@ -1576,6 +1706,16 @@ function EventTileViewStoryContent({
                 containerWidth={containerWidth}
                 rightPanel={rightPanel}
                 presentationNotice={presentation.notice}
+                listAttributes={
+                    // While selecting, the application makes the list a listbox of the selectable messages.
+                    shape === "Room" && roomMessages === "selecting"
+                        ? {
+                              "role": "listbox",
+                              "aria-multiselectable": true,
+                              "aria-label": "Select messages to forward",
+                          }
+                        : undefined
+                }
             >
                 {renderTiles()}
             </TimelineStoryFrame>
@@ -1788,6 +1928,42 @@ export const Pinned = meta.story({
     args: {
         shape: "Pinned",
     },
+});
+
+export const RoomSelecting = meta.story({
+    name: "Room - Selecting messages",
+    tags: interactiveTags,
+    parameters: {
+        docs: {
+            description: {
+                story: "While the timeline is selecting messages, each message that can be selected shows a checkbox in place of its avatar, and clicking anywhere on the tile toggles it. Messages that can't be selected, such as room events, show no checkbox. The avatar, timestamp, padlock and action bar are hidden without changing the layout.",
+            },
+        },
+    },
+    args: {
+        roomMessages: "selecting",
+    },
+});
+
+export const RoomGroupSelecting = meta.story({
+    name: "Room - Group - Selecting",
+    tags: visualTags,
+    globals: groupGlobals,
+    args: RoomSelecting.input.args,
+});
+
+export const RoomBubbleSelecting = meta.story({
+    name: "Room - Bubble - Selecting",
+    tags: visualTags,
+    globals: bubbleGlobals,
+    args: RoomSelecting.input.args,
+});
+
+export const RoomIrcSelecting = meta.story({
+    name: "Room - IRC - Selecting",
+    tags: visualTags,
+    globals: ircGlobals,
+    args: RoomSelecting.input.args,
 });
 
 export const RoomGroupDefault = meta.story({
