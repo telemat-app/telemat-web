@@ -27,6 +27,7 @@ import { AsyncStoreWithClient } from "../AsyncStoreWithClient";
 import { type MatrixDispatcher } from "../../dispatcher/dispatcher.ts";
 import SettingsStore from "../../settings/SettingsStore";
 import DMRoomMap from "../../utils/DMRoomMap";
+import { bridgeSpaceNetwork } from "../../telemat/inboxes";
 import { isPhone } from "../../telemat/phone";
 import { isBridgeBotRoom } from "../../telemat/bots";
 import { accountGroups } from "../../telemat/accounts";
@@ -266,7 +267,8 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
                     context_switch: true,
                     metricsTrigger: "WebSpaceContextSwitch",
                 });
-            } else if (cliSpace) {
+            } else if (cliSpace && !bridgeSpaceNetwork(cliSpace)) {
+                // Telemat: a messenger has no page of its own.
                 this.dispatcher.dispatch<ViewRoomPayload>({
                     action: Action.ViewRoom,
                     room_id: space,

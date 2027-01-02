@@ -86,6 +86,23 @@ export function MoreOptionContent({ vm }: MoreOptionContentProps): JSX.Element {
     const [telematItems] = useState(() => vm.getTelematMenuItems?.() ?? []);
     const hasSections = snapshot.sections.length > 0;
     const isInSection = useMemo(() => snapshot.sections.some((section) => section.isSelected), [snapshot.sections]);
+    // Telemat: a community isn't a chat: it has what's for all its chats.
+    if (snapshot.telematCommunity) {
+        return (
+            <div onKeyDown={(e) => e.stopPropagation()}>
+                {telematItems.map(({ label, Icon, onSelect }) => (
+                    <MenuItem
+                        key={label}
+                        Icon={Icon}
+                        label={label}
+                        onSelect={onSelect}
+                        onClick={(evt) => evt.stopPropagation()}
+                        hideChevron={true}
+                    />
+                ))}
+            </div>
+        );
+    }
     return (
         <div onKeyDown={(e) => e.stopPropagation()}>
             {snapshot.canMarkAsRead && (

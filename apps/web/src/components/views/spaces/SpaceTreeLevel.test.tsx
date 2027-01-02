@@ -113,8 +113,8 @@ describe("SpaceButton", () => {
 
             fireEvent.click(getByTestId(container, "create-space-button"));
             expect(dispatchSpy).not.toHaveBeenCalled();
-            // Re-activating the metaspace is a no-op
-            expect(SDKContextClass.instance.spaceStore.setActiveSpace).toHaveBeenCalledWith(MetaSpace.Home);
+            // Telemat: it only scrolls the chats to their top.
+            expect(SDKContextClass.instance.spaceStore.setActiveSpace).not.toHaveBeenCalled();
         });
 
         it("should render notificationState if one is provided", () => {

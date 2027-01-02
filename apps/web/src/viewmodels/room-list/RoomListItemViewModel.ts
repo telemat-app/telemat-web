@@ -63,7 +63,7 @@ import {
     accountPhoto,
     accountProfiles,
 } from "../../telemat/accountProfiles";
-import { personalItems } from "../../telemat/chatMenu";
+import { communityItems, personalItems } from "../../telemat/chatMenu";
 import { chatOrigin } from "../../telemat/origin";
 import { typingText, watchTyping } from "../../telemat/typing";
 import { reminders } from "../../telemat/reminders";
@@ -484,8 +484,11 @@ export class RoomListItemViewModel
         };
     }
 
+    private community?: Community;
+
     /** Shows the row of a community, or a chat under an unfolded community, among the chats (Telemat). */
     public setCommunity(community: Community | undefined, nested: boolean): void {
+        this.community = community;
         const telematCommunity = community && {
             expanded: community.expanded,
             chats: community.chats.length,
@@ -679,6 +682,7 @@ export class RoomListItemViewModel
     public getTelematMenuItems = (): TelematMenuItem[] => {
         const items: TelematMenuItem[] = [];
         const { room } = this.props;
+        if (this.community) return communityItems(room, this.community.chats);
         const waiting = this.chats.filter(isUnanswered).map((chat) => chat.roomId);
         if (waiting.length > 0) {
             items.push({

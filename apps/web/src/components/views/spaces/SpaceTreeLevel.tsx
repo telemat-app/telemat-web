@@ -46,6 +46,8 @@ import { StaticNotificationState } from "../../../stores/notifications/StaticNot
 import { NotificationLevel } from "../../../stores/notifications/NotificationLevel";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import { type NotificationState } from "../../../stores/notifications/NotificationState";
+import { scrollListToTop } from "../rooms/RoomListPanel/ScrollToTop";
+import { TelematMessengerMenu } from "../context_menus/TelematMessengerMenu";
 import SpaceContextMenu from "../context_menus/SpaceContextMenu";
 import { useRovingTabIndex } from "../../../accessibility/RovingTabIndex";
 import { KeyBindingAction } from "../../../accessibility/KeyboardShortcuts";
@@ -140,13 +142,10 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
     }
 
     let contextMenu: JSX.Element | undefined;
-    if (menuDisplayed && handle.current && ContextMenuComponent) {
+    const Menu = space && bridgeSpaceNetwork(space) ? TelematMessengerMenu : ContextMenuComponent;
+    if (menuDisplayed && handle.current && Menu) {
         contextMenu = (
-            <ContextMenuComponent
-                {...toRightOf(handle.current.getBoundingClientRect(), 0)}
-                space={space}
-                onFinished={closeMenu}
-            />
+            <Menu {...toRightOf(handle.current.getBoundingClientRect(), 0)} space={space} onFinished={closeMenu} />
         );
     }
 
@@ -156,7 +155,10 @@ export const SpaceButton = <T extends keyof HTMLElementTagNameMap>({
     const activateSpace = (): void => {
         if (spaceKey) sdkContext.spaceStore.setActiveSpace(spaceKey);
     };
-    const onClick = props.onClick ?? (selected && space ? viewSpaceHome : activateSpace);
+    // Telemat: pressing the open tab again goes to the top of its chats, like in Telegram. Only a community of one's own
+    // has a page to open, on a computer; a messenger is no community.
+    const isOwnCommunity = space && !bridgeSpaceNetwork(space) && !isPhone;
+    const onClick = props.onClick ?? (!selected ? activateSpace : isOwnCommunity ? viewSpaceHome : scrollListToTop);
 
     return (
         <AccessibleButton

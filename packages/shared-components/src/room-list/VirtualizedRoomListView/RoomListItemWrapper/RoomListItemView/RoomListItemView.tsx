@@ -327,5 +327,5 @@ export const RoomListItemView = memo(function RoomListItemView({
         </Flex>
     );
     // Telemat: a community's row has no menu of a chat's.
-    return item.telematCommunity ? row : <RoomListItemContextMenu vm={vm}>{row}</RoomListItemContextMenu>;
+    return <RoomListItemContextMenu vm={vm}>{row}</RoomListItemContextMenu>;
 });

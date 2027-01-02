@@ -12,6 +12,15 @@ import { UPDATE_SELECTED_SPACE } from "../../../../stores/spaces";
 
 const SCROLLER = "[data-virtuoso-scroller]";
 
+/** Scrolls the chat list to its top. */
+export function scrollListToTop(panel: ParentNode | null = document.querySelector(".mx_RoomListPanel")): void {
+    const list = panel?.querySelector(SCROLLER);
+    if (!list) return;
+    // From far down, only the last screen is animated.
+    if (list.scrollTop > list.clientHeight) list.scrollTop = list.clientHeight;
+    list.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 /** Telemat's button over the chat list to go back to its top, once it's scrolled by more than a screen. */
 export function ScrollToTop(): JSX.Element {
     const { spaceStore } = useContext(SDKContext);
@@ -41,18 +50,15 @@ export function ScrollToTop(): JSX.Element {
         };
     }, [spaceStore]);
 
-    const scrollUp = (): void => {
-        const list = anchor.current?.parentElement?.querySelector(SCROLLER);
-        if (!list) return;
-        // From far down, only the last screen is animated.
-        if (list.scrollTop > list.clientHeight) list.scrollTop = list.clientHeight;
-        list.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
     return (
         <div className="mx_TelematScrollToTop" ref={anchor}>
             {visible && (
-                <button type="button" aria-label="Scroll to the top" title="Scroll to the top" onClick={scrollUp}>
+                <button
+                    type="button"
+                    aria-label="Scroll to the top"
+                    title="Scroll to the top"
+                    onClick={() => scrollListToTop(anchor.current?.parentElement)}
+                >
                     <ChevronUpIcon />
                 </button>
             )}
