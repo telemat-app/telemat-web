@@ -8,7 +8,7 @@ import React, { type JSX } from "react";
 import { Button, IconButton } from "@vector-im/compound-web";
 import { CloseIcon, DownloadIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
-import { alreadyInstalled, hideInstallBar, useInstallBarHidden, useInstallWay } from "../../telemat/install";
+import { hideInstallBar, useInstallBarHidden, useInstallWay } from "../../telemat/install";
 import { install } from "../../telemat/showInstall";
 import { useIsPhone } from "../../telemat/phone";
 import { useAppUpdate } from "../../telemat/appUpdate";
@@ -23,12 +23,9 @@ export function TelematInstallBar(): JSX.Element | null {
     if (!way || isHidden || !isPhone || isUpdateAvailable) return null;
     return (
         <div className="mx_TelematUpdateBar" role="status">
-            <span>Add Telemat to the home screen</span>
+            <span>Telemat as an app, on your home screen</span>
             <Button size="md" onClick={install}>
                 Install
-            </Button>
-            <Button size="md" kind="tertiary" onClick={alreadyInstalled}>
-                I have it
             </Button>
             <IconButton size="28px" aria-label="Don't show again" onClick={hideInstallBar}>
                 <CloseIcon />

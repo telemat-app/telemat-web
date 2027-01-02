@@ -22,6 +22,16 @@ export interface News {
 /** Newest first. An entry added on top is announced once on every device. */
 export const NEWS: News[] = [
     {
+        date: "2027-01-05",
+        items: [
+            "“Same person as…”, in a chat's menu, is one list now: tick everyone who is the same person, or untick someone. Similar names come first, in any alphabet.",
+            "Every chat says which messenger it's on, and which of your accounts, at its top.",
+            "What bridges do in the background, and their long technical names, aren't shown any more.",
+            "Settings are in the same order and words as in the Android app.",
+            "Much faster with many chats, and older Telegram chats are brought in too.",
+        ],
+    },
+    {
         date: "2027-01-04",
         items: [
             "Someone you write with on several messengers is one row: their newest chat, with the logos of the others beside the time. Tap those to unfold them; a chat with something new shows by itself.",

@@ -3232,3 +3232,26 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         margin-block-end: var(--cpd-space-4x);
     }
 }
+
+/* The beginning of a chat on a messenger: a small card in the middle. */
+.mx_NewRoomIntro.mx_TelematChatIntro {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: fit-content;
+    min-width: 180px;
+    max-width: 80%;
+    margin: var(--cpd-space-10x) auto var(--cpd-space-4x);
+    text-align: center;
+
+    > h2 {
+        margin: var(--cpd-space-3x) 0 0;
+        font: var(--cpd-font-heading-sm-semibold);
+    }
+
+    > p {
+        margin: var(--cpd-space-1x) 0 0;
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-md-regular);
+    }
+}

@@ -1,5 +1,7 @@
 // Chats as the bridges make them, on the test homeserver, and a signed-in page. MODE=phone or desk.
-const { chromium } = require(process.env.PW);
+// BROWSER: chromium, firefox or iphone (Safari's engine, from Playwright's container at WEBKIT, see README.md).
+const { chromium, firefox, webkit, devices } = require(process.env.PW);
+const BROWSER = process.env.BROWSER || "chromium";
 const cp = require("child_process");
 const HS = "http://127.0.0.1:8611",
     U = "http://127.0.0.1:8077/",
@@ -163,13 +165,21 @@ exports.start = async () => {
     });
     for (let i = 1; i <= 45; i++)
         await send(R.group, anna.access_token, `Plan ${i}: we meet at ${8 + (i % 4)} at the station, bring water`);
-    const b = await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--headless=new"] });
+    const b =
+        BROWSER === "iphone"
+            ? await webkit.connect(process.env.WEBKIT || "ws://127.0.0.1:3333/")
+            : BROWSER === "firefox"
+              ? await firefox.launch()
+              : await chromium.launch({ executablePath: "/usr/bin/google-chrome", args: ["--headless=new"] });
     const c = await b.newContext(
-        phone
-            ? { viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }
-            : { viewport: { width: 1280, height: 800 } },
+        BROWSER === "iphone"
+            ? devices["iPhone 15"]
+            : phone
+              ? { viewport: { width: 390, height: 760 }, isMobile: true, hasTouch: true }
+              : { viewport: { width: 1280, height: 800 } },
     );
-    for (const g of ["local-network-access", "loopback-network", "notifications"])
+    // Chrome asks before a page may reach the local homeserver.
+    for (const g of BROWSER === "chromium" ? ["local-network-access", "loopback-network", "notifications"] : [])
         await c.grantPermissions([g]).catch(() => {});
     const p = await c.newPage();
     p.on("pageerror", (e) => console.log("PE", e.message.slice(0, 250)));

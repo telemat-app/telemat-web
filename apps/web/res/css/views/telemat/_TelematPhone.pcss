@@ -1251,3 +1251,10 @@ Please see LICENSE files in the repository root for full details.
 .mx_TelematSwiped .mx_MessageActionBar {
     display: none;
 }
+
+/* The chat's own buttons don't show through what's open over it. */
+@media (max-width: 640px) {
+    .mx_MainSplit:has(.mx_RightPanel) :is(.mx_JumpToBottomButton, .mx_TopUnreadMessagesBar) {
+        display: none;
+    }
+}

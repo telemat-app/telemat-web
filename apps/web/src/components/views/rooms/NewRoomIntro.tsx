@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import classNames from "classnames";
 import { TelematOptional } from "../elements/TelematOptional";
 import { chatPlace } from "../../../telemat/accountProfiles";
 import { isBridged } from "../../../telemat/origin";
@@ -316,7 +317,7 @@ const NewRoomIntro: React.FC<Props> = ({ as: Element = "li" }) => {
     );
 
     return (
-        <Element className="mx_NewRoomIntro">
+        <Element className={classNames("mx_NewRoomIntro", { mx_TelematChatIntro: isBridged(room) })}>
             {/* Telemat: a bridged chat's older history, from the messenger, at its start. */}
             <TelematOptional>
                 <TelematOlderHistory room={room} />

@@ -7,6 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { isMouseFromTouchElsewhere } from "../../../telemat/touch";
 import React, {
     createRef,
     useEffect,
@@ -743,7 +744,9 @@ export class UnwrappedEventTile extends React.Component<EventTileProps, IState> 
         }
     };
 
-    private readonly onMouseEnter = (): void => {
+    private readonly onMouseEnter = (event: React.MouseEvent): void => {
+        // Telemat: opening a chat on an iPhone would show a message's actions instead of the chat's name.
+        if (isMouseFromTouchElsewhere(event.currentTarget)) return;
         this.setState((prevState) => ({
             interaction: eventTileMouseEnter(prevState.interaction),
         }));

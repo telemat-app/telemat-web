@@ -49,12 +49,6 @@ function setInstalled(installed: boolean): void {
     else localStorage.removeItem(INSTALLED_KEY);
 }
 
-/** Said by the user, where the browser can't tell, e.g. Firefox or with the Android app. */
-export function alreadyInstalled(): void {
-    setInstalled(true);
-    changed();
-}
-
 /** Whether this is the installed app rather than a browser's tab. */
 function isApp(): boolean {
     return (
