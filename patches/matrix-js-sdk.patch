@@ -68,3 +68,50 @@ index 0fca03a121f800e8b50bbad11de188ddfe3fa0fa..02149023a84181ceb5979b3604377c44
                  }
              });
          } else {
+diff --git a/src/sync.ts b/src/sync.ts
+--- a/src/sync.ts
++++ b/src/sync.ts
+@@ -893,6 +893,7 @@
+                 catchingUp: this.catchingUp,
+             };
+ 
++            const processingSince = Date.now();
+             try {
+                 await this.processSyncResponse(syncEventData, data);
+             } catch (e) {
+@@ -930,6 +931,11 @@
+                 // tell databases that everything is now in a consistent state and can be saved.
+                 await this.client.store.save();
+             }
++
++            // Telemat: when there's much to work through, such as a bridge bringing in old chats, leave time for the
++            // user, while the server puts what comes next together.
++            const took = Date.now() - processingSince;
++            if (took > 60 && !this.catchingUp) await new Promise((resolve) => setTimeout(resolve, Math.min(took * 2, 2000)));
+         }
+ 
+         if (!this.running) {
+diff --git a/src/client.ts b/src/client.ts
+--- a/src/client.ts
++++ b/src/client.ts
+@@ -2232,14 +2232,12 @@
+     public getVisibleRooms(msc3946ProcessDynamicPredecessor = false): Room[] {
+         const allRooms = this.store.getRooms();
+ 
+-        const visibleRooms = new Set(allRooms);
+-        for (const room of visibleRooms) {
+-            const predecessors = this.findPredecessorRooms(room, true, msc3946ProcessDynamicPredecessor);
+-            for (const predecessor of predecessors) {
+-                visibleRooms.delete(predecessor);
+-            }
+-        }
+-        return Array.from(visibleRooms);
++        // Telemat: from the rooms that were replaced, which are few, rather than from every room to the ones before it.
++        return allRooms.filter((room) => {
++            if (!room.currentState.getStateEvents(EventType.RoomTombstone, "")) return true;
++            const successors = this.findSuccessorRooms(room, true, msc3946ProcessDynamicPredecessor);
++            return successors.length === 0 || successors.includes(room);
++        });
+     }
+ 
+     /**

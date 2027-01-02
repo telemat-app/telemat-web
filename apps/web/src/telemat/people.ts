@@ -20,6 +20,7 @@ import { DefaultTagID } from "../stores/room-list-v3/skip-list/tag";
 import DMRoomMap from "../utils/DMRoomMap";
 import { chatNames } from "./chatNames";
 import { lastActivity } from "./lastActivity";
+import { likeness } from "./personMatch";
 import { bridgedDmPhone, isBridgedDmTopic } from "./nativeChats";
 
 /**
@@ -29,8 +30,10 @@ import { bridgedDmPhone, isBridgedDmTopic } from "./nativeChats";
  */
 export const PEOPLE_TYPE = "app.telemat.people";
 export const PEOPLE_UPDATE_EVENT = "telemat.people_update";
+/** The user changed which chats a person has, with one of them, for the list to show their row. */
+export const PERSON_CHANGED_EVENT = "telemat.person_changed";
 
-interface StoredPeople {
+export interface StoredPeople {
     /** People put together by hand, by their chats. */
     people?: { rooms: string[] }[];
     /** Pairs of chats that aren't with the same person, whatever their phone numbers say. */
@@ -40,9 +43,12 @@ interface StoredPeople {
 /** A bridge's own user, not a person. */
 const BRIDGE_BOT = /^@(?:telegram|whatsapp|signal|instagram|messenger)bot:/;
 
-type PeopleEventHandlerMap = { [PEOPLE_UPDATE_EVENT]: () => void };
+type PeopleEventHandlerMap = {
+    [PEOPLE_UPDATE_EVENT]: () => void;
+    [PERSON_CHANGED_EVENT]: (chat: Room) => void;
+};
 
-class People extends TypedEventEmitter<typeof PEOPLE_UPDATE_EVENT, PeopleEventHandlerMap> {
+class People extends TypedEventEmitter<keyof PeopleEventHandlerMap, PeopleEventHandlerMap> {
     private client?: MatrixClient;
     /** The chats of each chat's person, for those who have several; undefined until worked out again. */
     private groups?: Map<string, Set<string>>;
@@ -84,47 +90,31 @@ class People extends TypedEventEmitter<typeof PEOPLE_UPDATE_EVENT, PeopleEventHa
     }
 
     /**
-     * The other people, by their chats, for the user to say who is the same person: those with the same name, then
-     * the rest, the newest first.
+     * The other people, by their chats, for the user to say who is the same person: those with a similar name, the
+     * most alike first, then the rest, the newest first.
      */
     public candidatesFor(room: Room): { likely: Room[][]; others: Room[][] } {
-        const seen = new Set(this.chatsOf(room));
-        const names = new Set([...seen].map((chat) => nameKey(chat.name)).filter(Boolean));
-        const likely: Room[][] = [];
+        const own = this.chatsOf(room);
+        const seen = new Set(own);
+        const likely: { chats: Room[]; score: number }[] = [];
         const others: Room[][] = [];
         for (const chat of this.oneToOneChats().sort((a, b) => lastActivity(b) - lastActivity(a))) {
             if (seen.has(chat)) continue;
             const chats = this.chatsOf(chat);
             chats.forEach((chat) => seen.add(chat));
-            (chats.some((chat) => names.has(nameKey(chat.name))) ? likely : others).push(chats);
+            const score = Math.max(...chats.flatMap((a) => own.map((b) => likeness(a.name, b.name))));
+            if (score > 0) likely.push({ chats, score });
+            else others.push(chats);
         }
-        return { likely, others };
+        return { likely: likely.sort((a, b) => b.score - a.score).map(({ chats }) => chats), others };
     }
 
-    /** The two chats, and the others with their people, are with the same person. Gives a way back. */
-    public async join(a: Room, b: Room): Promise<() => Promise<void>> {
+    /** The chat's person has these chats and no others; those it had before are each on their own. Gives a way back. */
+    public async setChats(room: Room, chats: Room[]): Promise<() => Promise<void>> {
         const before = this.stored();
-        const together = new Set([...this.chatsOf(a), ...this.chatsOf(b)].map((chat) => chat.roomId));
-        const rest = (before.people ?? []).filter((person) => !person.rooms.some((id) => together.has(id)));
-        // Chats left since stay out; the rest are told by hand, so a changed phone number doesn't take them apart.
-        await this.save({
-            ...before,
-            people: [...rest, { rooms: [...together] }],
-            separate: (before.separate ?? []).filter(([x, y]) => !(together.has(x) && together.has(y))),
-        });
-        return () => this.restore(before);
-    }
-
-    /** The chats with the chat's person are with different people. Gives a way back. */
-    public async separate(room: Room): Promise<() => Promise<void>> {
-        const before = this.stored();
-        const ids = this.chatsOf(room).map((chat) => chat.roomId);
-        const pairs = ids.flatMap((a, i) => ids.slice(i + 1).map((b): [string, string] => [a, b]));
-        await this.save({
-            ...before,
-            people: (before.people ?? []).filter((person) => !person.rooms.some((id) => ids.includes(id))),
-            separate: [...(before.separate ?? []), ...pairs],
-        });
+        const had = this.chatsOf(room).map((chat) => chat.roomId);
+        await this.save(withChats(before, had, [room.roomId, ...chats.map((chat) => chat.roomId)]));
+        this.emit(PERSON_CHANGED_EVENT, room);
         return () => this.restore(before);
     }
 
@@ -224,10 +214,27 @@ function topicOf(room: Room): string | undefined {
     return room.currentState.getStateEvents(EventType.RoomTopic, "")?.getContent().topic;
 }
 
-/** A name to compare by: its words in any order, without what isn't a letter or number. */
-function nameKey(name: string): string {
-    const words = name.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-    return words.sort().join(" ");
+/** What's stored once the chats in `now` are with one person, and those of `had` that aren't are with others. */
+export function withChats(
+    { people = [], separate = [], ...rest }: StoredPeople,
+    had: string[],
+    now: string[],
+): StoredPeople {
+    const together = [...new Set(now)];
+    const apart = had.filter((id) => !together.includes(id));
+    const changed = new Set([...together, ...apart]);
+    return {
+        ...rest,
+        // Chats left since stay out; the rest are told by hand, so a changed phone number doesn't take them apart.
+        people: [
+            ...people.filter(({ rooms }) => !rooms.some((id) => changed.has(id))),
+            ...(together.length > 1 ? [{ rooms: together }] : []),
+        ],
+        separate: [
+            ...separate.filter(([a, b]) => !(changed.has(a) && changed.has(b))),
+            ...apart.flatMap((a, i) => [...together, ...apart.slice(i + 1)].map((b): [string, string] => [a, b])),
+        ],
+    };
 }
 
 /** Puts the chats of each person together: first as the user said, then by phone number. */

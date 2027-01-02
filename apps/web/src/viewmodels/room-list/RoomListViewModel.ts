@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { lightUpRow } from "../../telemat/lightUpRow";
 import {
     BaseViewModel,
     type RoomListViewSnapshot,
@@ -28,7 +29,7 @@ import { RoomListStoreV3Event, type RoomsResult, type Section } from "../../stor
 import { FilterEnum, type FilterKey } from "../../stores/room-list-v3/skip-list/filters";
 import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import { Communities } from "../../telemat/communities";
-import { people, PEOPLE_UPDATE_EVENT } from "../../telemat/people";
+import { people, PEOPLE_UPDATE_EVENT, PERSON_CHANGED_EVENT } from "../../telemat/people";
 import { PeopleRows } from "../../telemat/peopleRows";
 import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
@@ -328,6 +329,7 @@ export class RoomListViewModel
         this.disposables.trackListener(chatFilters, CHAT_FILTERS_UPDATE_EVENT, this.onChatFiltersUpdate);
 
         this.disposables.trackListener(people, PEOPLE_UPDATE_EVENT, () => this.refilter());
+        this.disposables.trackListener(people, PERSON_CHANGED_EVENT, (chat) => void this.showRow(chat as Room));
         this.disposables.trackListener(calm, CALM_UPDATE_EVENT, () => this.refilter());
 
         // Subscribe to room list loaded
@@ -863,6 +865,14 @@ export class RoomListViewModel
         } finally {
             this.isResolvingRoomIdToScroll = false;
         }
+    }
+
+    /** Telemat: brings a chat's row into view and lights it up, for what was done to it to be seen. */
+    private async showRow(chat: Room): Promise<void> {
+        this.refilter();
+        await this.scrollRoomIntoView(chat.roomId);
+        // The list draws the row once it's there.
+        window.setTimeout(() => lightUpRow(this.personChatsOf(chat.roomId) ?? [chat]), 100);
     }
 
     /** The chats a row stands for when it's a person with several (Telemat). */

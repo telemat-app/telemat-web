@@ -1176,6 +1176,42 @@ Please see LICENSE files in the repository root for full details.
     color: var(--cpd-color-text-secondary);
 }
 
+/* The list scrolls, with the search and what's picked always there. */
+.mx_TelematSamePersonDialog {
+    .mx_Dialog_content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .mx_Dialog_buttons {
+        padding-top: var(--cpd-space-3x);
+    }
+}
+
+.mx_TelematSamePersonDialog_people {
+    height: 46vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    /* The dialog is the whole screen there. */
+    @media (max-width: 767px) {
+        height: calc(100dvh - 290px);
+    }
+}
+
+.mx_TelematSamePersonDialog_person {
+    box-sizing: border-box;
+    align-items: center;
+    cursor: pointer;
+}
+
+.mx_TelematSamePersonDialog_details {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 .mx_TelematSamePersonDialog_origin {
     display: flex;
     grid-column: 1 / -1;

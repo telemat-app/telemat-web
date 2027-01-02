@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { CheckIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { SDKContextClass } from "../../contexts/SDKContextClass.ts";
 import {
     BaseViewModel,
@@ -18,7 +19,6 @@ import {
 } from "@element-hq/web-shared-components";
 import { ClientEvent, KnownMembership, RoomEvent } from "matrix-js-sdk/src/matrix";
 import { isEqual } from "lodash";
-import { CheckIcon, LinkIcon, UserProfileIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { CallType } from "matrix-js-sdk/src/webrtc/call";
 import { logger } from "matrix-js-sdk/src/logger";
 
@@ -56,7 +56,7 @@ import { type Community } from "../../telemat/communities";
 import { lastActivityTime } from "../../telemat/lastActivity";
 import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { isBirthdayToday } from "../../telemat/birthdays";
-import { isOneToOne, people, personName, unfoldedPeople } from "../../telemat/people";
+import { isOneToOne, personName, unfoldedPeople } from "../../telemat/people";
 import {
     ACCOUNT_PROFILES_UPDATE_EVENT,
     accountLabel,
@@ -693,22 +693,8 @@ export class RoomListItemViewModel
         items.push(...personalItems(room, this.chats));
         if (!isOneToOne(room)) return items;
         items.push({ label: "Same person as…", Icon: UserProfileIcon, onSelect: () => showSamePersonPicker(room) });
-        const count = people.chatsOf(room).length;
-        if (count > 1) {
-            items.push({
-                label: `Separate the ${count} chats`,
-                Icon: LinkIcon,
-                onSelect: () => void this.separate(),
-            });
-        }
         return items;
     };
-
-    private async separate(): Promise<void> {
-        let undo: (() => Promise<void>) | undefined;
-        const work = people.separate(this.props.room).then((back) => (undo = back));
-        await snackbar.run(work, "Each chat has its own row now", () => undo!());
-    }
 
     public onViewAnonymously = (): void => {
         startAnonymousViewing(this.props.room.roomId);

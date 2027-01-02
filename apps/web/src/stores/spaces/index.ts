@@ -15,6 +15,8 @@ import { _t } from "../../languageHandler";
 export const UPDATE_TOP_LEVEL_SPACES = Symbol("top-level-spaces");
 export const UPDATE_INVITED_SPACES = Symbol("invited-spaces");
 export const UPDATE_SELECTED_SPACE = Symbol("selected-space");
+/** Telemat: other rooms are in the active space now. */
+export const UPDATE_ACTIVE_SPACE_ROOMS = Symbol("active-space-rooms");
 export const UPDATE_HOME_BEHAVIOUR = Symbol("home-behaviour");
 export const UPDATE_SUGGESTED_ROOMS = Symbol("suggested-rooms");
 // Space Key will be emitted when a Space's children change

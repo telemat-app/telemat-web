@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { calmly } from "../../telemat/calmly";
 import { sortBy } from "lodash";
 import {
     EventType,
@@ -44,6 +45,7 @@ import {
     type ISuggestedRoom,
     MetaSpace,
     type SpaceKey,
+    UPDATE_ACTIVE_SPACE_ROOMS,
     UPDATE_HOME_BEHAVIOUR,
     UPDATE_INVITED_SPACES,
     UPDATE_SELECTED_SPACE,
@@ -914,12 +916,21 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
         if (changeSet.has(this.activeSpace)) {
             this.switchSpaceIfNeeded();
+            this.emit(UPDATE_ACTIVE_SPACE_ROOMS);
         }
 
         // Telemat: Home with all the chats has no set of its own to differ, and its badge counts them too.
         if (this.allRoomsInHome) changeSet.add(MetaSpace.Home);
         this.updateNotificationStates(visibleRooms, [...changeSet]);
     };
+
+    /** Telemat: both go through all the rooms, and are called for each of many as a bridge brings in its chats. */
+    private updateRoomsCalmly = calmly(() => {
+        if (this.matrixClient) this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+    });
+    private updateBadgesCalmly = calmly(() => {
+        if (this.matrixClient) this.updateNotificationStates(this.matrixClient.getVisibleRooms());
+    });
 
     private switchSpaceIfNeeded = (roomId = this.sdkContext.roomViewStore.getRoomId()): void => {
         if (!roomId) return;
@@ -964,7 +975,9 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
         const membership = newMembership || roomMembership;
 
         if (!room.isSpaceRoom()) {
-            this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+            this.updateRoomsCalmly();
+            // It's about to be looked for in its space.
+            if (room.roomId === this.sdkContext.roomViewStore.getRoomId()) this.updateRoomsCalmly.settle();
 
             if (membership === KnownMembership.Join) {
                 // the user just joined a room, remove it from the suggested list if it was there
@@ -1038,7 +1051,7 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
                         this.rebuildSpaceHierarchy();
                         this.emit(target.roomId);
                     } else {
-                        this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+                        this.updateRoomsCalmly();
                     }
                     this.emit(room.roomId);
                 }
@@ -1060,19 +1073,19 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
                 if (room.isSpaceRoom()) {
                     this.rebuildSpaceHierarchy();
                 } else {
-                    this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+                    this.updateRoomsCalmly();
                 }
                 this.emit(room.roomId);
                 break;
 
             case EventType.RoomPowerLevels:
                 if (room.isSpaceRoom()) {
-                    this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+                    this.updateRoomsCalmly();
                 }
                 break;
             case EventType.RoomCreate:
                 // The room might become a video room. We need to tag it for that videoRooms space.
-                this.onRoomsUpdate(this.matrixClient.getVisibleRooms());
+                this.updateRoomsCalmly();
                 break;
         }
     };
@@ -1093,9 +1106,7 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
 
     private onRoomAccountData = (ev: MatrixEvent, room: Room, lastEv?: MatrixEvent): void => {
         // Telemat: archiving a chat takes it out of the badges, and unarchiving puts it back.
-        if (ev.getType() === EventType.Tag && this.matrixClient) {
-            this.updateNotificationStates(this.matrixClient.getVisibleRooms());
-        }
+        if (ev.getType() === EventType.Tag) this.updateBadgesCalmly();
         if (room.isSpaceRoom() && ev.getType() === EventType.SpaceOrder) {
             this.spaceOrderLocalEchoMap.delete(room.roomId); // clear any local echo
             const order = ev.getContent()?.order;
@@ -1155,6 +1166,8 @@ export default class SpaceStore extends AsyncStoreWithClient<EmptyObject> {
     }
 
     protected async onNotReady(): Promise<void> {
+        this.updateRoomsCalmly.cancel();
+        this.updateBadgesCalmly.cancel();
         if (this.matrixClient) {
             this.matrixClient.removeListener(ClientEvent.Room, this.onRoom);
             this.matrixClient.removeListener(RoomEvent.MyMembership, this.onRoom);

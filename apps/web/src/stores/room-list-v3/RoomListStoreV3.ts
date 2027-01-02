@@ -5,6 +5,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { calmly } from "../../telemat/calmly";
+import { arrayDiff } from "../../utils/arrays";
 import { logger } from "matrix-js-sdk/src/logger";
 import { EventType } from "matrix-js-sdk/src/matrix";
 
@@ -18,7 +20,7 @@ import { RecencySorter } from "./skip-list/sorters/RecencySorter";
 import { AlphabeticSorter } from "./skip-list/sorters/AlphabeticSorter";
 import { readReceiptChangeIsFor } from "../../utils/read-receipts";
 import { EffectiveMembership, getEffectiveMembership, getEffectiveMembershipTag } from "../../utils/membership";
-import { type SpaceKey, UPDATE_HOME_BEHAVIOUR, UPDATE_SELECTED_SPACE } from "../spaces";
+import { type SpaceKey, UPDATE_ACTIVE_SPACE_ROOMS, UPDATE_HOME_BEHAVIOUR, UPDATE_SELECTED_SPACE } from "../spaces";
 import { FavouriteFilter } from "./skip-list/filters/FavouriteFilter";
 import { UnreadFilter } from "./skip-list/filters/UnreadFilter";
 import { UnansweredFilter } from "../../telemat/unanswered";
@@ -121,6 +123,7 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
 
         this.sdkContext.spaceStore.on(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.on(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
+        this.sdkContext.spaceStore.on(UPDATE_ACTIVE_SPACE_ROOMS, this.onSpaceStoreUpdate);
 
         reminders.on(REMINDERS_UPDATE_EVENT, this.onRemindersUpdate);
 
@@ -146,6 +149,8 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
         reminders.off(REMINDERS_UPDATE_EVENT, this.onRemindersUpdate);
         this.sdkContext.spaceStore.off(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.off(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
+        this.sdkContext.spaceStore.off(UPDATE_ACTIVE_SPACE_ROOMS, this.onSpaceStoreUpdate);
+        this.emitUpdate.cancel();
         this.settingWatcherRefs.forEach((ref) => SettingsStore.unwatchSetting(ref));
         this.inboxes.destroy();
     }
@@ -240,6 +245,8 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
      * Get the server notice rooms in the currently active space.
      */
     public getServerNoticeRooms(): Room[] {
+        // Telemat: most servers have none, which is quicker to see than what's in the space.
+        if (!this.matrixClient?.getVisibleRooms().some((room) => room.tags[DefaultTagID.ServerNotice])) return [];
         return this.getRoomsWithTagInActiveSpace(DefaultTagID.ServerNotice);
     }
 
@@ -415,8 +422,11 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
             // When we're told about new DMs, insert the associated dm rooms.
             case EventType.Direct: {
                 const dmMap = payload.event.getContent();
-                for (const userId of Object.keys(dmMap)) {
-                    const roomIds = dmMap[userId];
+                // Telemat: only those that changed, as a bridge adds them one by one to a list of a thousand.
+                const before = payload.previousEvent?.getContent() ?? {};
+                for (const userId of new Set([...Object.keys(dmMap), ...Object.keys(before)])) {
+                    const { added, removed } = arrayDiff<string>(before[userId] ?? [], dmMap[userId] ?? []);
+                    const roomIds = [...added, ...removed];
                     for (const roomId of roomIds) {
                         const room = this.matrixClient!.getRoom(roomId);
                         if (!room) {
@@ -482,12 +492,14 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
      * Schedule a batched emission of LISTS_UPDATE_EVENT using requestAnimationFrame.
      * Multiple calls within the same frame are coalesced into a single emit.
      */
+    private emitUpdate = calmly(() => this.emit(LISTS_UPDATE_EVENT), 0.3);
+
     private scheduleEmit(): void {
         if (!this.pendingEmit) {
             this.pendingEmit = true;
             requestAnimationFrame(() => {
                 this.pendingEmit = false;
-                this.emit(LISTS_UPDATE_EVENT);
+                this.emitUpdate();
             });
         }
     }
