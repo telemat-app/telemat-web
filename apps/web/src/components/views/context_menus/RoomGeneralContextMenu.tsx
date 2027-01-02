@@ -101,6 +101,8 @@ export interface RoomGeneralContextMenuProps extends IContextMenuProps {
      * @param event The event that caused the option to be selected.
      */
     onPostMarkAsUnreadClick?: (event: ButtonEvent) => void;
+    /** Telemat: what this menu has before the rest where it's opened from, e.g. from the search. */
+    telematFirst?: JSX.Element;
 }
 
 /**
@@ -118,6 +120,7 @@ export const RoomGeneralContextMenu: React.FC<RoomGeneralContextMenuProps> = ({
     onPostForgetClick,
     onPostMarkAsReadClick,
     onPostMarkAsUnreadClick,
+    telematFirst,
     ...props
 }) => {
     const cli = useContext(MatrixClientContext);
@@ -298,6 +301,7 @@ export const RoomGeneralContextMenu: React.FC<RoomGeneralContextMenuProps> = ({
     return (
         <IconizedContextMenu {...props} onFinished={onFinished} className="mx_RoomGeneralContextMenu" compact>
             <IconizedContextMenuOptionList>
+                {telematFirst}
                 {markAsReadOption}
                 {!roomTags.includes(DefaultTagID.Archived) && (
                     <>

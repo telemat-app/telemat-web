@@ -345,8 +345,24 @@ Please see LICENSE files in the repository root for full details.
             fill: none;
             stroke: #fff;
             stroke-linecap: round;
-            transition: stroke-dashoffset 0.25s linear;
             filter: drop-shadow(0 0 2px rgb(0 0 0 / 40%));
+        }
+
+        /* Dragging along the ring isn't scrolling, unlike on the video. */
+        .mx_TelematCirclePlayer_grip {
+            stroke: transparent;
+            filter: none;
+            pointer-events: stroke;
+            touch-action: none;
+        }
+
+        .mx_TelematCirclePlayer_track {
+            opacity: 0.3;
+        }
+
+        .mx_TelematCirclePlayer_handle {
+            fill: #fff;
+            stroke: none;
         }
     }
 
@@ -3381,5 +3397,47 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         margin: var(--cpd-space-1x) 0 0;
         color: var(--cpd-color-text-secondary);
         font: var(--cpd-font-body-md-regular);
+    }
+}
+
+/* A person's chats in the search results: a button for each, with its messenger's logo. */
+.mx_TelematResultChats {
+    display: inline-flex;
+    flex: none;
+    gap: var(--cpd-space-1x);
+    margin-left: var(--cpd-space-2x);
+
+    button {
+        display: grid;
+        place-items: center;
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: none;
+        border-radius: 50%;
+        background: none;
+        cursor: pointer;
+    }
+
+    button:hover {
+        background: var(--cpd-color-bg-subtle-primary);
+    }
+
+    .mx_TelematNetworkIcon {
+        width: 18px;
+        height: 18px;
+    }
+}
+
+/* Large enough for a finger. */
+@media (max-width: 640px) {
+    .mx_TelematResultChats button {
+        width: 36px;
+        height: 36px;
+    }
+
+    .mx_TelematResultChats .mx_TelematNetworkIcon {
+        width: 22px;
+        height: 22px;
     }
 }

@@ -31,6 +31,7 @@ import { NOT_ARCHIVED_FILTER } from "../../telemat/inboxes";
 import { Communities } from "../../telemat/communities";
 import { people, PEOPLE_UPDATE_EVENT, PERSON_CHANGED_EVENT } from "../../telemat/people";
 import { PeopleRows } from "../../telemat/peopleRows";
+import { SHOW_IN_LIST_EVENT, shownInList } from "../../telemat/showInList";
 import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../telemat/chatFilters";
 import {
@@ -330,6 +331,7 @@ export class RoomListViewModel
 
         this.disposables.trackListener(people, PEOPLE_UPDATE_EVENT, () => this.refilter());
         this.disposables.trackListener(people, PERSON_CHANGED_EVENT, (chat) => void this.showRow(chat as Room));
+        this.disposables.trackListener(shownInList, SHOW_IN_LIST_EVENT, () => void this.showWaitingRow());
         this.disposables.trackListener(calm, CALM_UPDATE_EVENT, () => this.refilter());
 
         // Subscribe to room list loaded
@@ -795,6 +797,7 @@ export class RoomListViewModel
         this.scrollToIndex = scrollToIndex;
         // A room asked for before the view was ready could not be scrolled to at the time.
         if (scrollToIndex) void this.retryScrollRoomIntoView();
+        if (scrollToIndex) void this.showWaitingRow();
     };
 
     /**
@@ -868,11 +871,20 @@ export class RoomListViewModel
     }
 
     /** Telemat: brings a chat's row into view and lights it up, for what was done to it to be seen. */
-    private async showRow(chat: Room): Promise<void> {
+    private async showRow(chat: Room): Promise<boolean> {
         this.refilter();
-        await this.scrollRoomIntoView(chat.roomId);
+        if (!(await this.scrollRoomIntoView(chat.roomId))) return false;
         // The list draws the row once it's there.
         window.setTimeout(() => lightUpRow(this.personChatsOf(chat.roomId) ?? [chat]), 100);
+        return true;
+    }
+
+    /** Telemat: the chat to show in the list, which may only have it once another tab is open. */
+    private async showWaitingRow(): Promise<void> {
+        const chat = shownInList.waiting;
+        if (!chat || !this.scrollToIndex) return;
+        shownInList.waiting = undefined;
+        if (!(await this.showRow(chat))) shownInList.waiting ??= chat;
     }
 
     /** The chats a row stands for when it's a person with several (Telemat). */
@@ -1205,6 +1217,7 @@ export class RoomListViewModel
 
         // The list has settled, so a scroll waiting on a space switch can now happen.
         void this.retryScrollRoomIntoView();
+        void this.showWaitingRow();
     }
 
     /**

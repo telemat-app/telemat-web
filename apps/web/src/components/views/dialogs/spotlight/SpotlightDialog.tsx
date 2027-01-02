@@ -92,6 +92,9 @@ import { Option } from "./Option";
 import { PublicRoomResultDetails } from "./PublicRoomResultDetails";
 import { RoomResultContextMenus } from "./RoomResultContextMenus";
 import { OriginAvatar, OriginDetails } from "./TelematOrigin";
+import { TelematRoomResult } from "./TelematRoomResult";
+import { people } from "../../../../telemat/people";
+import { showInListOnBack } from "../../../../telemat/showInList";
 import { chatNames } from "../../../../telemat/chatNames";
 import { useIsPhone } from "../../../../telemat/phone";
 import { chatOrigin, userOrigin } from "../../../../telemat/origin";
@@ -549,8 +552,23 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             });
         }
 
+        // Telemat: someone with several chats is one result, as in the chat list, where their newest chat would be.
+        for (const section of [Section.People, Section.Rooms]) {
+            const seen = new Set<Room>();
+            results[section] = results[section].filter((result) => {
+                if (!isRoomResult(result)) return true;
+                if (seen.has(result.room)) return false;
+                people.chatsOf(result.room).forEach((chat) => seen.add(chat));
+                return true;
+            });
+        }
+
         return results;
     }, [cli, trimmedQuery, filter, possibleResults, userDirectorySearchResults, memberComparator]);
+
+    /** Telemat: the chats with the same person, in the tab that's searched. */
+    const chatsOfResult = (room: Room): Room[] =>
+        people.chatsOf(room).filter((chat) => scopeRoomIds?.has(chat.roomId) ?? true);
 
     const numResults = sum(Object.values(results).map((it) => it.length));
     useWebSearchMetrics(numResults, query.length, true);
@@ -620,6 +638,9 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             should_peek: room.shouldPeek,
             via_servers: room.viaServers,
         });
+        // Telemat: back in the list, it's there to see.
+        const opened = cli.getRoom(room.roomId);
+        if (opened) showInListOnBack(opened);
 
         if (canAskToJoin(room.joinRule)) {
             defaultDispatcher.dispatch({ action: Action.PromptAskToJoin });
@@ -698,33 +719,17 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
             if (isRoomResult(result)) {
                 const notification = RoomNotificationStateStore.instance.getRoomState(result.room);
                 const unreadLabel = roomAriaUnreadLabel(result.room, notification);
-                const ariaProperties = {
-                    "aria-label": unreadLabel ? `${result.room.name} ${unreadLabel}` : result.room.name,
-                    "aria-describedby": `mx_SpotlightDialog_button_result_${result.room.roomId}_details`,
-                };
                 return (
-                    <Option
+                    <TelematRoomResult
                         id={`mx_SpotlightDialog_button_result_${result.room.roomId}`}
                         key={`${Section[result.section]}-${result.room.roomId}`}
-                        onClick={(ev) => {
-                            viewRoom({ roomId: result.room.roomId }, true, ev?.type !== "click");
-                        }}
-                        endAdornment={<RoomResultContextMenus room={result.room} />}
-                        {...ariaProperties}
-                    >
-                        <OriginAvatar room={result.room} size={AVATAR_SIZE} />
-                        <span className="mx_SpotlightDialog_result_name" title={result.room.name}>
-                            {result.room.name}
-                        </span>
-                        <NotificationBadge
-                            notification={notification}
-                            className="mx_SpotlightDialog_notificationBadge"
-                        />
-                        <OriginDetails
-                            id={`mx_SpotlightDialog_button_result_${result.room.roomId}_details`}
-                            origin={chatOrigin(result.room)}
-                        />
-                    </Option>
+                        room={result.room}
+                        chats={chatsOfResult(result.room)}
+                        label={unreadLabel ? `${result.room.name} ${unreadLabel}` : result.room.name}
+                        avatarSize={AVATAR_SIZE}
+                        onView={(room, viaKeyboard) => viewRoom({ roomId: room.roomId }, true, viaKeyboard)}
+                        onFinished={onFinished}
+                    />
                 );
             }
             if (isMemberResult(result)) {
@@ -883,7 +888,7 @@ const SpotlightDialog: React.FC<IProps> = ({ initialText = "", initialFilter = n
                     role="group"
                     aria-labelledby="mx_SpotlightDialog_section_rooms"
                 >
-                    <h4 id="mx_SpotlightDialog_section_rooms">{_t("common|rooms")}</h4>
+                    <h4 id="mx_SpotlightDialog_section_rooms">Chats</h4>
                     <div>{results[Section.Rooms].slice(0, SECTION_LIMIT).map(resultMapper)}</div>
                 </div>
             );

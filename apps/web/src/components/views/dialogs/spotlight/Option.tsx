@@ -18,6 +18,8 @@ interface OptionProps {
     className?: string;
     onClick: ((ev: ButtonEvent) => void) | null;
     children?: ReactNode;
+    /** Telemat: a right click or a long press. */
+    onContextMenu?: (ev: React.MouseEvent) => void;
 }
 
 export const Option: React.FC<OptionProps> = ({ children, endAdornment, className, onClick, ...props }) => {
