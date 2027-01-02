@@ -1,0 +1,70 @@
+diff --git a/src/models/room-member.ts b/src/models/room-member.ts
+index 16676c01d9431b7f9c51aba8c9471fd18947360d..d276f274b3596913009ac9f831f13f3b0c7799b6 100644
+--- a/src/models/room-member.ts
++++ b/src/models/room-member.ts
+@@ -214,7 +214,7 @@ export class RoomMember extends TypedEventEmitter<RoomMemberEvent, RoomMemberEve
+         // blocks of text without breaking the text direction
+         this.rawDisplayName = removeDirectionOverrideChars(event.getDirectionalContent().displayname ?? "");
+         if (!this.rawDisplayName || !removeHiddenChars(this.rawDisplayName)) {
+-            this.rawDisplayName = this.userId;
++            this.rawDisplayName = shownUserId(this.userId);
+         }
+ 
+         if (oldMembership !== this.membership) {
+@@ -462,14 +462,31 @@ function shouldDisambiguate(selfUserId: string, displayName?: string, roomState?
+     return false;
+ }
+ 
++// Telemat: the IDs bridges make for people, e.g. @telegram_123:example.org, which say nothing to anyone: their messenger
++// instead, with the phone number where that's the ID (see telemat/origin.ts of the app).
++const BRIDGED_ID = /^@(telegram|whatsapp|signal|instagram|messenger)_([^:]+):/;
++const MESSENGERS: Record<string, string> = {
++    telegram: "Telegram",
++    whatsapp: "WhatsApp",
++    signal: "Signal",
++    instagram: "Instagram",
++    messenger: "FB Messenger",
++};
++
++export function shownUserId(userId: string): string {
++    const [, bridge, id] = BRIDGED_ID.exec(userId) ?? [];
++    if (!bridge) return userId;
++    return /^\d{7,15}$/.test(id) && bridge === "whatsapp" ? `${MESSENGERS[bridge]} +${id}` : MESSENGERS[bridge];
++}
++
+ function calculateDisplayName(selfUserId: string, displayName: string | undefined, disambiguate: boolean): string {
+-    if (!displayName || displayName === selfUserId) return selfUserId;
++    if (!displayName || displayName === selfUserId) return shownUserId(selfUserId);
+ 
+-    if (disambiguate) return removeDirectionOverrideChars(displayName) + " (" + selfUserId + ")";
++    if (disambiguate) return removeDirectionOverrideChars(displayName) + " (" + shownUserId(selfUserId) + ")";
+ 
+     // First check if the displayname is something we consider truthy
+     // after stripping it of zero width characters and padding spaces
+-    if (!removeHiddenChars(displayName)) return selfUserId;
++    if (!removeHiddenChars(displayName)) return shownUserId(selfUserId);
+ 
+     // We always strip the direction override characters (LRO and RLO).
+     // These override the text direction for all subsequent characters
+diff --git a/src/models/room.ts b/src/models/room.ts
+index 0fca03a121f800e8b50bbad11de188ddfe3fa0fa..02149023a84181ceb5979b3604377c449a99ccac 100644
+--- a/src/models/room.ts
++++ b/src/models/room.ts
+@@ -34,7 +34,7 @@ import {
+     type MatrixEventHandlerMap,
+ } from "./event.ts";
+ import { EventStatus } from "./event-status.ts";
+-import { RoomMember } from "./room-member.ts";
++import { RoomMember, shownUserId } from "./room-member.ts";
+ import { type Hero, type IRoomSummary, RoomSummary } from "./room-summary.ts";
+ import { logger } from "../logger.ts";
+ import { TypedReEmitter } from "../ReEmitter.ts";
+@@ -3791,7 +3791,7 @@ export class Room extends ReadReceipt<RoomEmittedEvents, RoomEventHandlerMap> {
+                     otherNames.push(hero.displayName);
+                 } else {
+                     const member = this.getMember(hero.userId);
+-                    otherNames.push(member ? member.name : hero.userId);
++                    otherNames.push(member ? member.name : shownUserId(hero.userId));
+                 }
+             });
+         } else {

@@ -9,6 +9,8 @@ Please see LICENSE files in the repository root for full details.
 
 import { nativeCallLink, roomSubtitle } from "../../../../telemat/nativeChats";
 import { bridgedChatId } from "../../../../telemat/origin";
+import { chatPlace } from "../../../../telemat/accountProfiles";
+import { TelematChatAvatar } from "../../elements/TelematChatAvatar";
 import { hasRoomPhoto } from "../../../../telemat/profilePhotos";
 import { PersonMessengers } from "./PersonMessengers";
 import { useIsPhone } from "../../../../telemat/phone";
@@ -509,7 +511,9 @@ export default function RoomHeader({
     // Telemat: a group's description, or a bridged private chat's username and phone number, under the name.
     const topicSubtitle = roomSubtitle(useTopic(room)?.text);
     // Not again when it's the name, e.g. a WhatsApp contact saved under its phone number.
-    const subtitle = topicSubtitle !== roomName ? topicSubtitle : undefined;
+    const details = topicSubtitle !== roomName ? topicSubtitle : undefined;
+    // Where it is, always: the same person can be on several messengers, and the user on one of them twice.
+    const subtitle = [chatPlace(room), details].filter(Boolean).join(" · ") || undefined;
     // Telemat: on a phone the chat is full screen, and back goes to the chat list.
     const isPhone = useIsPhone();
     const onAvatarClick = (): void => {
@@ -534,16 +538,18 @@ export default function RoomHeader({
                 <WithPresenceIndicator room={room}>
                     {/* We hide this from the tabIndex list as it is a pointer shortcut and superfluous for a11y */}
                     {/* Disable on-click actions until the room is created */}
-                    <RoomAvatar
-                        room={room}
-                        size="40px"
-                        oobData={oobData}
-                        // Telemat: the picture opens; without one, the settings, where it can be set.
-                        viewAvatarOnClick={!(room instanceof LocalRoom)}
-                        onClick={room instanceof LocalRoom ? undefined : onAvatarClick}
-                        tabIndex={-1}
-                        altText={hasRoomPhoto(room) ? "View picture" : _t("room|header_avatar_open_settings_label")}
-                    />
+                    <TelematChatAvatar room={room}>
+                        <RoomAvatar
+                            room={room}
+                            size="40px"
+                            oobData={oobData}
+                            // Telemat: the picture opens; without one, the settings, where it can be set.
+                            viewAvatarOnClick={!(room instanceof LocalRoom)}
+                            onClick={room instanceof LocalRoom ? undefined : onAvatarClick}
+                            tabIndex={-1}
+                            altText={hasRoomPhoto(room) ? "View picture" : _t("room|header_avatar_open_settings_label")}
+                        />
+                    </TelematChatAvatar>
                 </WithPresenceIndicator>
                 {/* Disable on-click actions until the room is created */}
                 <button

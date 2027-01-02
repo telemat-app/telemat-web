@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { type RoomMember } from "matrix-js-sdk/src/matrix";
 import classNames from "classnames";
@@ -108,7 +109,7 @@ export default class ConfirmUserActionDialog extends React.Component<IProps, ISt
                     <div className="mx_ConfirmUserActionDialog_user">
                         <div className="mx_ConfirmUserActionDialog_avatar">{avatar}</div>
                         <div className="mx_ConfirmUserActionDialog_name">{name}</div>
-                        <div className="mx_ConfirmUserActionDialog_userId">{userId}</div>
+                        <div className="mx_ConfirmUserActionDialog_userId">{shownUserId(userId)}</div>
                     </div>
 
                     {reasonBox}

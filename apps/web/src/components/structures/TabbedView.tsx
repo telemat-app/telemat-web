@@ -42,6 +42,10 @@ export class Tab<T extends string> {
         public readonly body: JSX.Element,
         public readonly screenName?: ScreenName,
         public readonly labelClassName?: string,
+        /** Telemat: what tabs next to each other are about, as a heading above the first of them. */
+        public readonly group?: string,
+        /** Telemat: not listed, as it's opened from another tab. */
+        public readonly isHidden = false,
     ) {}
 }
 
@@ -178,7 +182,13 @@ export default function TabbedView<T extends string>(props: IProps<T>): JSX.Elem
 
     const windowWidth = useWindowWidth();
 
-    const labels = props.tabs.map((tab) => (
+    const listed = props.tabs.filter((tab) => !tab.isHidden);
+    const labels = listed.flatMap((tab, i) => [
+        tab.group && tab.group !== listed[i - 1]?.group && (
+            <li key={"tab_group_" + tab.group} className="mx_TabbedView_group" role="presentation">
+                {tab.group}
+            </li>
+        ),
         <TabLabel
             key={"tab_label_" + tab.id}
             tab={tab}
@@ -189,8 +199,8 @@ export default function TabbedView<T extends string>(props: IProps<T>): JSX.Elem
             }}
             // This should be the same as the the CSS breakpoint at which the tab labels are hidden
             showToolip={windowWidth < 1024 && tabLocation == TabLocation.LEFT && !props.phoneTabs}
-        />
-    ));
+        />,
+    ]);
     const tab = getTabById(props.activeTabId);
     const panel = tab ? <TabPanel tab={tab} /> : null;
 

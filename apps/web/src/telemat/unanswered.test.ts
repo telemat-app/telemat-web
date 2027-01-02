@@ -9,14 +9,9 @@ Please see LICENSE files in the repository root for full details.
 import { beforeEach, describe, it, expect, vi } from "vitest";
 import { MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
 
+import DMRoomMap from "../utils/DMRoomMap";
 import { reminders } from "./reminders";
 import { isUnanswered } from "./unanswered";
-
-const mocks = vi.hoisted(() => ({ oneToOne: true }));
-vi.mock("./people", async (original) => ({
-    ...(await original<object>()),
-    isOneToOne: () => mocks.oneToOne,
-}));
 
 const ME = "@me:x";
 const event = (sender: string, type = "m.room.message", content: object = { msgtype: "m.text", body: "Hi" }) =>
@@ -25,13 +20,20 @@ const room = (...events: MatrixEvent[]): Room =>
     ({
         roomId: "!a",
         client: { getSafeUserId: () => ME },
+        currentState: { getStateEvents: () => null },
         getLiveTimeline: () => ({ getEvents: () => events }),
     }) as unknown as Room;
 
+/** Whom the chat is with, if it's a private one. */
+const isWith = (partner: string | undefined): void =>
+    void vi
+        .spyOn(DMRoomMap, "shared")
+        .mockReturnValue({ getUserIdForRoomId: () => partner } as unknown as ReturnType<typeof DMRoomMap.shared>);
+
 describe("isUnanswered", () => {
     beforeEach(() => {
-        mocks.oneToOne = true;
         vi.restoreAllMocks();
+        isWith("@anna:x");
     });
 
     it("is when the other wrote last", () => {
@@ -56,7 +58,7 @@ describe("isUnanswered", () => {
     });
 
     it("is in a group only when marked", () => {
-        mocks.oneToOne = false;
+        isWith(undefined);
         expect(isUnanswered(room(event("@you:x")))).toBe(false);
         vi.spyOn(reminders, "hasToAnswer").mockReturnValue(true);
         expect(isUnanswered(room(event("@you:x")))).toBe(true);

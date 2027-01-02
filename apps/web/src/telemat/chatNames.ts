@@ -6,7 +6,6 @@ Please see LICENSE files in the repository root for full details.
 
 import { ClientEvent, EventType, type MatrixClient, type MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
 
-import { people } from "./people";
 import { changeTelematSettings, type TelematSettings } from "./settings";
 
 /**
@@ -48,9 +47,9 @@ class ChatNames {
         }
     }
 
-    /** Names a chat, or all those with its person; an empty name takes it away. Gives a way back. */
-    public async set(room: Room, name: string): Promise<() => Promise<void>> {
-        const ids = people.chatsOf(room).map(({ roomId }) => roomId);
+    /** Names chats, one or all those with a person; an empty name takes it away. Gives a way back. */
+    public async set(chats: Room[], name: string): Promise<() => Promise<void>> {
+        const ids = chats.map(({ roomId }) => roomId);
         const before = { ...this.names };
         const own = name.trim();
         await this.save(Object.fromEntries(ids.map((id) => [id, own])));

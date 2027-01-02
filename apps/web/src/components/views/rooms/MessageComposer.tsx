@@ -65,8 +65,8 @@ import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
 import { TelematAttachments } from "./TelematAttachments";
-import { accountProfiles } from "../../../telemat/accountProfiles";
-import { networkName } from "../../../telemat/origin";
+import { chatPlace } from "../../../telemat/accountProfiles";
+import { isBridged, networkName } from "../../../telemat/origin";
 import {
     ATTACHMENTS_UPDATE_EVENT,
     attachmentsKey,
@@ -467,8 +467,7 @@ export class MessageComposer extends React.Component<IProps, IState> {
         } else {
             // Telemat: where it goes, as the same person can be on several messengers.
             const network = networkName(this.props.room);
-            const account = network && accountProfiles.ofChat(this.props.room.roomId)?.handle;
-            if (network) return `Message on ${network}${account ? ` as ${account}` : ""}`;
+            if (network) return `Message on ${chatPlace(this.props.room)}`;
             if (this.props.e2eStatus) {
                 return _t("composer|placeholder_encrypted");
             } else {
@@ -702,7 +701,10 @@ export class MessageComposer extends React.Component<IProps, IState> {
     public render(): React.ReactNode {
         let leftIcon: false | JSX.Element = false;
         if (!this.state.isWysiwygLabEnabled) {
-            if (!this.props.e2eStatus) {
+            // Telemat: a bridged chat never is, and its messenger is what the placeholder says.
+            if (isBridged(this.props.room)) {
+                leftIcon = false;
+            } else if (!this.props.e2eStatus) {
                 leftIcon = (
                     <div className="mx_MessageComposer_e2eIconWrapper">
                         <Tooltip label={_t("composer|room_unencrypted")}>

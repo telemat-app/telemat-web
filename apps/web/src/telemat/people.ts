@@ -207,7 +207,7 @@ export const unfoldedPeople = new UnfoldedPeople();
 
 /** Whether the chat is with one person, who can have others. */
 export function isOneToOne(room: Room): boolean {
-    const partner = DMRoomMap.shared().getUserIdForRoomId(room.roomId);
+    const partner = DMRoomMap.shared()?.getUserIdForRoomId(room.roomId);
     return partner ? !BRIDGE_BOT.test(partner) : isBridgedDmTopic(topicOf(room));
 }
 

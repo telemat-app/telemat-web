@@ -4,13 +4,14 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type MatrixClient, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
+import { type MatrixClient, type Room, TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { mediaFromMxc } from "../customisations/Media";
 import { SDKContextClass } from "../contexts/SDKContextClass.ts";
 import { accountGroups, BRIDGE_BY_NETWORK } from "./accounts";
 import { getLogins, loginHandle } from "./bridgeLogin";
+import { networkName } from "./origin";
 
 export const ACCOUNT_PROFILES_UPDATE_EVENT = "telemat.account_profiles_update";
 const KEY = "telemat_account_profiles";
@@ -96,6 +97,13 @@ export const accountProfiles = new AccountProfiles();
 /** The address of an account's photo, for a small badge. */
 export const accountPhoto = ({ avatar }: Account): string | undefined =>
     (avatar && mediaFromMxc(avatar).getSquareThumbnailHttp(48)) || undefined;
+
+/** Where a bridged chat is: "WhatsApp", or "Instagram as @anna" with several accounts there; nothing for Matrix. */
+export function chatPlace(room: Room): string | undefined {
+    const network = networkName(room);
+    const account = network && accountProfiles.ofChat(room.roomId);
+    return account ? `${network} as ${accountLabel(account)}` : network;
+}
 
 /** What an account is called: its handle, or its number. */
 export const accountLabel = ({ handle, number }: Account): string => handle ?? `Account ${number}`;

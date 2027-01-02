@@ -13,6 +13,9 @@ export enum UserTab {
     Appearance = "USER_APPEARANCE_TAB",
     // Telemat: focus, the evening and the like.
     Calm = "USER_TELEMAT_CALM_TAB",
+    // Telemat: messages and media, and voice and languages.
+    Chats = "USER_TELEMAT_CHATS_TAB",
+    Languages = "USER_TELEMAT_LANGUAGES_TAB",
     Notifications = "USER_NOTIFICATIONS_TAB",
     Preferences = "USER_PREFERENCES_TAB",
     Keyboard = "USER_KEYBOARD_TAB",

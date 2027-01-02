@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type JSX, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { logger } from "matrix-js-sdk/src/logger";
 import { type MediaEventContent } from "matrix-js-sdk/src/types";
@@ -471,7 +472,7 @@ function TextRow({
             <MemberAvatar member={event.sender} fallbackUserId={event.getSender()} size="36px" hideTitle />
             <div className="mx_TelematChatSearch_rowMain">
                 <div className="mx_TelematChatSearch_rowTop">
-                    <span dir="auto">{event.sender?.name ?? event.getSender()}</span>
+                    <span dir="auto">{event.sender?.name ?? shownUserId(event.getSender()!)}</span>
                     <time>{whenOf(event)}</time>
                 </div>
                 <div className="mx_TelematChatSearch_text" dir="auto">
@@ -488,7 +489,7 @@ function TextRow({
 function Source({ event, goTo }: { event: MatrixEvent; goTo: (id: string) => void }): JSX.Element {
     return (
         <div className="mx_TelematChatSearch_source">
-            <span dir="auto">{event.sender?.name ?? event.getSender()}</span>
+            <span dir="auto">{event.sender?.name ?? shownUserId(event.getSender()!)}</span>
             <time>{whenOf(event)}</time>
             <IconButton size="24px" tooltip="Show in chat" onClick={() => goTo(event.getId()!)}>
                 <ChatIcon />

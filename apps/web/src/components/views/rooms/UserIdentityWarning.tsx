@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React from "react";
 import { type Room, type RoomMember } from "matrix-js-sdk/src/matrix";
 import { Button, Separator } from "@vector-im/compound-web";
@@ -130,7 +131,7 @@ function warningBanner(
     );
 }
 function memberAvatar(member: RoomMember): React.ReactNode {
-    return <MemberAvatar member={member} title={member.userId} size="30px" />;
+    return <MemberAvatar member={member} title={shownUserId(member.userId)} size="30px" />;
 }
 
 function substituteATag(sub: string): React.ReactNode {

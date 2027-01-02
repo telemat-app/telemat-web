@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { EventTimeline, type MatrixError, type Room, type RoomMember, RoomStateEvent } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import React, { useCallback, useState, type FC } from "react";
@@ -87,7 +88,7 @@ const Knock: FC<{
             <div className="mx_PeopleRoomSettingsTab_content">
                 <span className="mx_PeopleRoomSettingsTab_name">{roomMember.name}</span>
                 <Timestamp roomMember={roomMember} />
-                <span className="mx_PeopleRoomSettingsTab_userId">{roomMember.userId}</span>
+                <span className="mx_PeopleRoomSettingsTab_userId">{shownUserId(roomMember.userId)}</span>
                 <SeeMoreOrLess roomMember={roomMember} />
             </div>
             <AccessibleButton

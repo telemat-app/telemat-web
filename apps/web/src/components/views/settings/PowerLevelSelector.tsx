@@ -6,6 +6,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { useState, type JSX, type PropsWithChildren } from "react";
 import { Button } from "@vector-im/compound-web";
 
@@ -103,7 +104,7 @@ export function PowerLevelSelector({
                     <PowerSelector
                         value={userLevel}
                         disabled={!canChange}
-                        label={userId}
+                        label={shownUserId(userId)}
                         key={userId}
                         maxValue={currentUserLevel}
                         onChange={async (value) => {

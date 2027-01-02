@@ -16,10 +16,11 @@ import { type Call } from "../models/Call";
 import { CallStore, CallStoreEvent } from "../stores/CallStore";
 import DMRoomMap from "../utils/DMRoomMap";
 import { assistant } from "./assistant";
+import { callSettings, saveCallSettings, wantsSummary } from "./callSettings";
 import { callTranscription } from "./callTranscription";
 import { isBridged } from "./origin";
 import { withWebmDuration } from "./webmDuration";
-import { getTelematSettings, setTelematSetting, type TelematSettings, TRANSCRIPTION_LANGUAGES } from "./settings";
+import { TRANSCRIPTION_LANGUAGES } from "./settings";
 import { snackbar } from "./snackbar";
 
 /**
@@ -52,9 +53,6 @@ const DEFAULT_RECORDING = { picture: true, to: "chat" } as const;
 
 let started = false;
 let recording: CallRecording | undefined;
-// Settings changed in the call and not saved yet, so the bar doesn't fall back to the old ones meanwhile.
-let unsaved: Partial<TelematSettings> = {};
-let saving: Promise<void> = Promise.resolve();
 
 export function startCallTools(client: MatrixClient): void {
     if (started) return;
@@ -90,26 +88,7 @@ function connectedCall(roomId?: string): Call | undefined {
     return [...CallStore.instance.connectedCalls].find((call) => !roomId || call.roomId === roomId);
 }
 
-function settings(): TelematSettings {
-    return { ...getTelematSettings(), ...unsaved };
-}
-
-function save(changes: Partial<TelematSettings>): void {
-    unsaved = { ...unsaved, ...changes };
-    saving = saving.then(async () => {
-        try {
-            for (const key of Object.keys(changes) as (keyof TelematSettings)[]) {
-                await setTelematSetting(key, changes[key]);
-            }
-        } catch (e) {
-            logger.warn("Couldn't save the call's settings", e);
-            tellCallPages(undefined, { telemat: "call-note", text: "Couldn't save the setting" });
-        }
-        for (const key of Object.keys(changes) as (keyof TelematSettings)[]) {
-            if (unsaved[key] === changes[key]) delete unsaved[key];
-        }
-    });
-}
+const onSaveFailure = (): void => tellCallPages(undefined, { telemat: "call-note", text: "Couldn't save the setting" });
 
 function tellCallPages(client: MatrixClient | undefined, message?: object): void {
     const frames = callFrames();
@@ -119,7 +98,7 @@ function tellCallPages(client: MatrixClient | undefined, message?: object): void
 }
 
 function callState(client: MatrixClient): object {
-    const now = settings();
+    const now = callSettings();
     const call = connectedCall();
     const room = call && client.getRoom(call.roomId);
     return {
@@ -136,11 +115,6 @@ function callState(client: MatrixClient): object {
         maxUpload: ContentMessages.sharedInstance().getUploadLimit() ?? 50 * 1024 * 1024,
         canInvite: !!room && !isBridged(room) && room.canInvite(client.getSafeUserId()),
     };
-}
-
-/** Whether the user's calls are summed up: only once they turned it on, and for as long as the server may help. */
-export function wantsSummary(now: TelematSettings = settings()): boolean {
-    return now.server_assistant === true && now.call_summary === true;
 }
 
 /** The devices that said they record, and not yet that they stopped. */
@@ -194,15 +168,18 @@ function onSetting(key: string, value: any): void {
         case "server_transcription":
         case "server_assistant":
         case "call_summary":
-            save({ [key]: value === true });
+            saveCallSettings({ [key]: value === true }, onSaveFailure);
             break;
         case "call_recording":
-            save({
-                call_recording: { picture: value.picture !== false, to: value.to === "device" ? "device" : "chat" },
-            });
+            saveCallSettings(
+                {
+                    call_recording: { picture: value.picture !== false, to: value.to === "device" ? "device" : "chat" },
+                },
+                onSaveFailure,
+            );
             break;
         case "transcription_languages":
-            if (Array.isArray(value)) save({ transcription_languages: value.map(String) });
+            if (Array.isArray(value)) saveCallSettings({ transcription_languages: value.map(String) }, onSaveFailure);
             break;
     }
 }

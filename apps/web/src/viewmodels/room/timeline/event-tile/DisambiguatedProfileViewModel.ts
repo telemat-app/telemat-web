@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Commercial
  * Please see LICENSE files in the repository root for full details.
  */
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import {
     BaseViewModel,
     type DisambiguatedProfileViewActions,
@@ -103,14 +104,14 @@ export class DisambiguatedProfileViewModel
         if (mxid) {
             // Only show identifier if disambiguation is needed
             if (member?.disambiguate) {
-                displayIdentifier = mxid;
+                displayIdentifier = shownUserId(mxid);
             }
 
             // Compute tooltip title if enabled
             if (withTooltip) {
                 title = _t("timeline|disambiguated_profile", {
                     displayName,
-                    matrixId: mxid,
+                    matrixId: shownUserId(mxid),
                 });
             }
         }

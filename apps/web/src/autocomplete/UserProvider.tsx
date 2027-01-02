@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React from "react";
 import { sortBy } from "lodash";
 import {
@@ -126,8 +127,8 @@ export default class UserProvider extends AutocompleteProvider {
             // Don't include the '@' in our search query - it's only used as a way to trigger completion
             const query = fullMatch.startsWith("@") ? fullMatch.substring(1) : fullMatch;
             return this.matcher.match(query, limit).map((user) => {
-                const description = user.userId;
-                const displayName = user.name || user.userId || "";
+                const description = shownUserId(user.userId);
+                const displayName = user.name || shownUserId(user.userId) || "";
                 return {
                     // Length of completion should equal length of text in decorator. draft-js
                     // relies on the length of the entity === length of the text in the decoration.

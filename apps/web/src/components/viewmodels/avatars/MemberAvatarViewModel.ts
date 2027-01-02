@@ -5,6 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { BaseViewModel, type MemberAvatarViewSnapshot } from "@element-hq/web-shared-components";
 import { type MatrixClient, RoomStateEvent, type RoomMember } from "matrix-js-sdk/src/matrix";
 
@@ -30,7 +31,7 @@ function computeSnapshot(props: Props): MemberAvatarViewSnapshot {
     const size = props.size;
     const member = props.member;
     const id = member.userId;
-    const name = member.name ?? member.userId;
+    const name = member.name ?? shownUserId(member.userId);
     const title = member.userId;
     let url: string | undefined;
     if (member.getMxcAvatarUrl()) {

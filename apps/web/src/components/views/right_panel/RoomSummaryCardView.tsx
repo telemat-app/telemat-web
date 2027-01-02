@@ -49,6 +49,9 @@ import { type RoomPermalinkCreator } from "../../../utils/permalinks/Permalinks.
 import { topicToHtml } from "../../../HtmlUtils.tsx";
 import { useRoomSummaryCardViewModel } from "../../viewmodels/right_panel/RoomSummaryCardViewModel";
 import { useRoomTopicViewModel } from "../../viewmodels/right_panel/RoomSummaryCardTopicViewModel";
+import { chatPlace } from "../../../telemat/accountProfiles";
+import { isBridged } from "../../../telemat/origin";
+import { isOneToOne } from "../../../telemat/people";
 import { personalItems } from "../../../telemat/chatMenu";
 import { useRoomName } from "../../../hooks/useRoomName.ts";
 
@@ -186,7 +189,10 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                     </Badge>
                 )}
 
-                {vm.isRoomEncrypted === false && (
+                {/* Telemat: a bridged chat never is; where it is says more. */}
+                {isBridged(room) && <Badge kind="grey">{chatPlace(room)}</Badge>}
+
+                {vm.isRoomEncrypted === false && !isBridged(room) && (
                     <Badge kind="blue">
                         <LockOffIcon width="1rem" height="1rem" color="var(--cpd-color-icon-info-primary)" />
                         {_t("common|unencrypted")}
@@ -200,7 +206,7 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                     </Badge>
                 )}
 
-                <HistoryVisibilityBadge historyVisibility={vm.historyVisibility} />
+                {!isBridged(room) && <HistoryVisibilityBadge historyVisibility={vm.historyVisibility} />}
             </Flex>
 
             <RoomTopic room={room} />
@@ -247,12 +253,15 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                 {personalItems(room).map(({ label, Icon, onSelect }) => (
                     <MenuItem key={label} Icon={Icon} label={label} onSelect={onSelect} />
                 ))}
-                <MenuItem
-                    Icon={UserAddIcon}
-                    label={_t("action|invite")}
-                    disabled={!vm.canInviteToState}
-                    onSelect={vm.onInviteToRoomClick}
-                />
+                {/* Telemat: nobody can be brought into a private chat on another messenger. */}
+                {!(isBridged(room) && isOneToOne(room)) && (
+                    <MenuItem
+                        Icon={UserAddIcon}
+                        label={_t("action|invite")}
+                        disabled={!vm.canInviteToState}
+                        onSelect={vm.onInviteToRoomClick}
+                    />
+                )}
 
                 <Separator />
 
@@ -270,11 +279,13 @@ const RoomSummaryCardView: React.FC<IProps> = ({
                             </Text>
                         </MenuItem>
                         <MenuItem Icon={FilesIcon} label="Media, files and links" onSelect={vm.onRoomFilesClick} />
-                        <MenuItem
-                            Icon={ExtensionsIcon}
-                            label={_t("right_panel|extensions_button")}
-                            onSelect={vm.onRoomExtensionsClick}
-                        />
+                        {!isBridged(room) && (
+                            <MenuItem
+                                Icon={ExtensionsIcon}
+                                label={_t("right_panel|extensions_button")}
+                                onSelect={vm.onRoomExtensionsClick}
+                            />
+                        )}
                     </>
                 )}
 

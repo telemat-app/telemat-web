@@ -24,7 +24,7 @@ export function OriginAvatar({ room, size }: { room: Room; size: string }): JSX.
 /** Where a search result comes from, e.g. "WhatsApp"; the raw Matrix ID only on hover. */
 export function OriginDetails({ id, origin }: { id: string; origin: ChatOrigin }): JSX.Element {
     return (
-        <div id={id} className="mx_SpotlightDialog_result_details" title={origin.rawId}>
+        <div id={id} className="mx_SpotlightDialog_result_details" title={origin.address}>
             {origin.label}
         </div>
     );

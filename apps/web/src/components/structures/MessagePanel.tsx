@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { isBridgeBot } from "../../telemat/housekeeping";
 import React, { type JSX, createRef, type ReactNode, type TransitionEventHandler } from "react";
 import classNames from "classnames";
 import { type Room, type MatrixClient, RoomStateEvent, type MatrixEvent, EventType } from "matrix-js-sdk/src/matrix";
@@ -877,7 +878,10 @@ export default class MessagePanel extends React.Component<IProps, IState> {
             return [];
         }
 
-        return getReadReceiptsForEvent(event, receiptDestination, room, MatrixClientPeg.safeGet(), myUserId);
+        // Telemat: a bridge's bot reads what it passes on, which says nothing about the people.
+        return getReadReceiptsForEvent(event, receiptDestination, room, MatrixClientPeg.safeGet(), myUserId).filter(
+            ({ userId }) => !isBridgeBot(userId),
+        );
     }
 
     // Get an object that maps from event ID to a list of read receipts that

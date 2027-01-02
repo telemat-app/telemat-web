@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { useContext, useEffect, useState, useCallback } from "react";
 import { type RoomMember, User, ClientEvent, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
@@ -36,7 +37,7 @@ export const useUserInfoIgnoreButtonViewModel = (member: User | RoomMember): Use
     }, [cli, member]);
 
     const ignore = useCallback(async () => {
-        const name = (member instanceof User ? member.displayName : member.name) || member.userId;
+        const name = (member instanceof User ? member.displayName : member.name) || shownUserId(member.userId);
         const { finished } = Modal.createDialog(QuestionDialog, {
             title: _t("user_info|ignore_confirm_title", { user: name }),
             description: <div>{_t("user_info|ignore_confirm_description")}</div>,

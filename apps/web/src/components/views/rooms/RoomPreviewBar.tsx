@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type JSX, type ChangeEvent, type ReactNode } from "react";
 import { type Room, type RoomMember, EventType, RoomType, JoinRule, type MatrixError } from "matrix-js-sdk/src/matrix";
 import { KnownMembership, type RoomJoinRulesEventContent } from "matrix-js-sdk/src/types";
@@ -504,7 +505,9 @@ class RoomPreviewBar extends React.Component<IProps, IState> {
                         {inviteMember && (
                             <>
                                 <br />
-                                <span className="mx_RoomPreviewBar_inviter_mxid">{inviteMember.userId}</span>
+                                <span className="mx_RoomPreviewBar_inviter_mxid">
+                                    {shownUserId(inviteMember.userId)}
+                                </span>
                             </>
                         )}
                     </>

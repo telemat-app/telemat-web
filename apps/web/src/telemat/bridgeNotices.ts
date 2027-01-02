@@ -208,19 +208,3 @@ export function autoTranscriptText(content: Content): string | undefined {
         return undefined;
     return body.slice(AUTO_TRANSCRIPT_PREFIX.length).trim();
 }
-
-// The bridge bots and the users they puppet, e.g. @whatsappbot or @telegram_123.
-const BRIDGE_USER = /^@(telegram|whatsapp|signal|instagram|messenger)(?:_.+|bot):/;
-const CHAT_DETAILS = new Set(["m.room.name", "m.room.topic", "m.room.avatar"]);
-
-/**
- * A bridge keeping a chat's name, topic or picture in step with the messenger, like "changed the room name from
- * +4219… (WA) to +4219…": noise in a private chat, so the timeline leaves it out. In a group, someone renaming it on
- * Telegram or WhatsApp is still shown; only the bridge bot's own updates are left out there.
- */
-export function isBridgeChatUpdate(type: string, sender: string | undefined, isPrivateChat: boolean): boolean {
-    if (!CHAT_DETAILS.has(type) || !sender) return false;
-    const match = BRIDGE_USER.exec(sender);
-    if (!match) return false;
-    return isPrivateChat || sender.startsWith(`@${match[1]}bot:`);
-}

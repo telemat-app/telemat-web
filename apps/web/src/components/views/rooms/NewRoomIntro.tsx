@@ -6,6 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { chatPlace } from "../../../telemat/accountProfiles";
+import { isBridged } from "../../../telemat/origin";
+import { isOneToOne } from "../../../telemat/people";
 import React, { type JSX, useContext, useMemo } from "react";
 import { EventType, type Room, type User, type MatrixClient } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
@@ -82,7 +85,16 @@ const NewRoomIntro: React.FC<Props> = ({ as: Element = "li" }) => {
     }
 
     let body: JSX.Element;
-    if (dmPartner) {
+    if (isBridged(room)) {
+        // Telemat: what the chat is, rather than how the bridge made it.
+        body = (
+            <>
+                <RoomAvatar room={room} size={AVATAR_SIZE} viewAvatarOnClick />
+                <h2>{room.name}</h2>
+                <p>{`${isOneToOne(room) ? "Your chat" : "A group"} on ${chatPlace(room)}`}</p>
+            </>
+        );
+    } else if (dmPartner) {
         const { shouldEncrypt: encryptedSingle3rdPartyInvite } = shouldEncryptRoomWithSingle3rdPartyInvite(room);
         const introMessage = determineIntroMessage(room, encryptedSingle3rdPartyInvite);
         let caption: string | undefined;
@@ -307,7 +319,7 @@ const NewRoomIntro: React.FC<Props> = ({ as: Element = "li" }) => {
             {/* Telemat: a bridged chat's older history, from the messenger, at its start. */}
             <TelematOlderHistory room={room} />
             {/* Telemat: a bridged chat can't be end-to-end encrypted, so the warning would always show there. */}
-            {!hasExpectedEncryptionSettings(cli, room) && !sdkContext.roomListStore.inboxes.isBridged(room.roomId) && (
+            {!hasExpectedEncryptionSettings(cli, room) && !isBridged(room) && (
                 <EventTileBubble
                     icon={<ErrorSolidIcon color="var(--cpd-color-icon-critical-primary)" />}
                     className="mx_EventTileBubble mx_cryptoEvent"

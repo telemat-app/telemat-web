@@ -10,7 +10,7 @@ import { logger } from "matrix-js-sdk/src/logger";
 import { CallStore, CallStoreEvent } from "../stores/CallStore";
 import { type Call, CallEvent } from "../models/Call";
 import { assistant } from "./assistant";
-import { startCallTools, wantsSummary } from "./callTools";
+import { wantsSummary } from "./callSettings";
 import { CALL_TRANSCRIPT_OF_KEY } from "./callTranscript";
 import { getTelematSettings } from "./settings";
 import { transcribe } from "./transcripts";
@@ -79,7 +79,6 @@ export function startCallTranscription(client: MatrixClient): void {
         onAudio(client, e.data.wav as ArrayBuffer, e.data.start as number, e.data.end as number);
     });
     CallStore.instance.on(CallStoreEvent.ConnectedCalls, () => onConnectedCalls(client));
-    startCallTools(client);
     window.setInterval(() => {
         for (const roomId of pending.keys()) void flush(client, roomId);
     }, FLUSH_MS);

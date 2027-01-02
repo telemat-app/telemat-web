@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { EventType, type IMatrixProfile, MatrixEvent, type Room, RoomMember } from "matrix-js-sdk/src/matrix";
 import { useContext, useEffect, useState } from "react";
 
@@ -16,7 +17,7 @@ import { type PermalinkParts } from "../utils/permalinks/PermalinkConstructor";
 
 const createMemberFromProfile = (userId: string, profile: IMatrixProfile): RoomMember => {
     const member = new RoomMember("", userId);
-    member.name = profile.displayname ?? userId;
+    member.name = profile.displayname ?? shownUserId(userId);
     member.rawDisplayName = member.name;
     member.events.member = new MatrixEvent({
         type: EventType.RoomMember,

@@ -5,6 +5,7 @@
  Please see LICENSE files in the repository root for full details.
  */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React from "react";
 import { RichItem } from "@element-hq/web-shared-components";
 
@@ -55,7 +56,7 @@ export class DMRoomTile extends React.PureComponent<IDMRoomTileProps> {
 
         const caption = this.props.member.isEmail
             ? _t("invite|email_caption")
-            : userIdentifier || this.props.member.userId;
+            : userIdentifier || shownUserId(this.props.member.userId);
 
         return (
             <RichItem

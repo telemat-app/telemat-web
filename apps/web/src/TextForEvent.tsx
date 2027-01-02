@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React from "react";
 import {
     type MatrixEvent,
@@ -45,7 +46,7 @@ import Spoiler from "./components/views/elements/Spoiler.tsx";
 function getRoomMemberDisplayname(client: MatrixClient, event: MatrixEvent, userId = event.getSender()): string {
     const roomId = event.getRoomId();
     const member = client.getRoom(roomId)?.getMember(userId!);
-    return member?.name || member?.rawDisplayName || userId || _t("common|someone");
+    return member?.name || member?.rawDisplayName || (userId && shownUserId(userId)) || _t("common|someone");
 }
 
 function textForCallEvent(event: MatrixEvent, client: MatrixClient): () => string {
@@ -877,7 +878,7 @@ function textForRedactedPollAndMessageEvent(ev: MatrixEvent, client: MatrixClien
         const room = client.getRoom(ev.getRoomId());
         const sender = room?.getMember(redactedBecauseUserId);
         message = _t("timeline|redaction", {
-            name: sender?.name || redactedBecauseUserId,
+            name: sender?.name || (redactedBecauseUserId && shownUserId(redactedBecauseUserId)),
         });
     }
 
@@ -890,7 +891,7 @@ function textForPollStartEvent(event: MatrixEvent, client: MatrixClient): (() =>
 
         if (event.isRedacted()) {
             message = textForRedactedPollAndMessageEvent(event, client);
-            const senderDisplayName = event.sender?.name ?? event.getSender();
+            const senderDisplayName = event.sender?.name ?? shownUserId(event.getSender()!);
             message = senderDisplayName + ": " + message;
         } else {
             message = _t("timeline|m.poll.start", {

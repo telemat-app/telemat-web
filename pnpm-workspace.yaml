@@ -129,6 +129,8 @@ patchedDependencies:
     storybook-addon-vis@5: patches/storybook-addon-vis@5.0.0.patch
     # Use the built-ins for isArray & isDate rather than needing a polyfill for node's `util` in browser builds
     counterpart@0: patches/counterpart@0.18.6.patch
+    # Telemat: no technical IDs of bridged people in names
+    matrix-js-sdk: patches/matrix-js-sdk.patch
 
 peerDependencyRules:
     allowedVersions:

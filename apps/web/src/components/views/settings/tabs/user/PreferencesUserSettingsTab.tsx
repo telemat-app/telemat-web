@@ -27,19 +27,14 @@ import SdkConfig from "../../../../../SdkConfig";
 import { SettingsSubsection } from "../../shared/SettingsSubsection";
 import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
-import { TelematMessageSettings } from "../../TelematMessageSettings";
-import { TelematAssistantSettings } from "../../TelematAssistantSettings";
-import { TelematTranscriptionSettings } from "../../TelematTranscriptionSettings";
 import LanguageDropdown from "../../../elements/LanguageDropdown";
 import PlatformPeg from "../../../../../PlatformPeg";
 import { IS_MAC } from "../../../../../Keyboard";
 import SpellCheckSettings from "../../SpellCheckSettings";
 import * as TimezoneHandler from "../../../../../TimezoneHandler";
 import { type BooleanSettingKey } from "../../../../../settings/Settings.tsx";
-import { MediaPreviewAccountSettings } from "./MediaPreviewAccountSettings.tsx";
-import { InviteRulesAccountSetting } from "./InviteRulesAccountSettings.tsx";
+import { TelematAdvancedLinks } from "./TelematAdvancedLinks.tsx";
 import SettingsDropdown from "../../../elements/SettingsDropdown.tsx";
-import { PhotoGroupDisplaySetting } from "../../TelematPhotoGroupDisplaySetting.tsx";
 
 interface IState {
     timezone: string | undefined;
@@ -49,7 +44,7 @@ interface IState {
     readMarkerOutOfViewThresholdMs: string;
 }
 
-const LanguageSection: React.FC = () => {
+export const LanguageSection: React.FC = () => {
     const [language, setLanguage] = useState(getCurrentLanguage());
 
     const onLanguageChange = useCallback(
@@ -78,7 +73,7 @@ const LanguageSection: React.FC = () => {
     );
 };
 
-const SpellCheckSection: React.FC = () => {
+export const SpellCheckSection: React.FC = () => {
     const [spellCheckEnabled, setSpellCheckEnabled] = useState<boolean | undefined>();
     const [spellCheckLanguages, setSpellCheckLanguages] = useState<string[] | undefined>();
 
@@ -125,8 +120,6 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
 
     private static KEYBINDINGS_SETTINGS: BooleanSettingKey[] = ["ctrlFForSearch"];
 
-    private static PRESENCE_SETTINGS: BooleanSettingKey[] = ["sendReadReceipts", "sendTypingNotifications"];
-
     private static COMPOSER_SETTINGS: BooleanSettingKey[] = [
         "MessageComposerInput.autoReplaceEmoji",
         "MessageComposerInput.useMarkdown",
@@ -144,8 +137,6 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
         "expandCodeByDefault",
         "showCodeLineNumbers",
     ];
-
-    private static IMAGES_AND_VIDEOS_SETTINGS: BooleanSettingKey[] = ["autoplayGifs", "autoplayVideo"];
 
     private static TIMELINE_SETTINGS: BooleanSettingKey[] = [
         "showTypingNotifications",
@@ -259,18 +250,7 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
         return (
             <SettingsTab data-testid="mx_PreferencesUserSettingsTab">
                 <SettingsSection>
-                    {/* The heading string is still 'general' from where it was moved, but this section should become 'general' */}
-                    <SettingsSubsection heading={_t("settings|general|language_section")} formWrap>
-                        <LanguageSection />
-                        <SpellCheckSection />
-                    </SettingsSubsection>
-
-                    <TelematMessageSettings />
-
-                    <TelematTranscriptionSettings />
-
-                    <TelematAssistantSettings />
-
+                    <TelematAdvancedLinks />
                     {SettingsStore.canSetValue("Electron.autoLaunch", null, SettingLevel.PLATFORM) && (
                         <SettingsSubsection
                             heading={_t("settings|preferences|startup_window_behaviour_label")}
@@ -286,17 +266,12 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                     )}
 
                     <SettingsSubsection heading={_t("settings|preferences|room_list_heading")} formWrap>
-                        <SettingsFlag name="RoomList.showMessagePreview" level={SettingLevel.DEVICE} />
                         <SettingsFlag name="RoomList.showSections" level={SettingLevel.ACCOUNT} />
                         <SettingsFlag
                             name="RoomList.showPeopleSection"
                             level={SettingLevel.ACCOUNT}
                             requires={["RoomList.showSections"]}
                         />
-                    </SettingsSubsection>
-
-                    <SettingsSubsection heading="Photo groups" formWrap>
-                        <PhotoGroupDisplaySetting />
                     </SettingsSubsection>
 
                     <SettingsSubsection heading={_t("common|spaces")} formWrap>
@@ -343,14 +318,6 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                         <SettingsFlag name="userTimezonePublish" level={SettingLevel.DEVICE} />
                     </SettingsSubsection>
 
-                    <SettingsSubsection
-                        heading={_t("common|presence")}
-                        description={_t("settings|preferences|presence_description")}
-                        formWrap
-                    >
-                        {this.renderGroup(PreferencesUserSettingsTab.PRESENCE_SETTINGS)}
-                    </SettingsSubsection>
-
                     <SettingsSubsection heading={_t("settings|preferences|composer_heading")} formWrap>
                         {this.renderGroup(PreferencesUserSettingsTab.COMPOSER_SETTINGS)}
                     </SettingsSubsection>
@@ -359,35 +326,8 @@ export default class PreferencesUserSettingsTab extends React.Component<EmptyObj
                         {this.renderGroup(PreferencesUserSettingsTab.CODE_BLOCKS_SETTINGS)}
                     </SettingsSubsection>
 
-                    <SettingsSubsection
-                        heading={_t("settings|preferences|link_previews_heading")}
-                        description={_t("settings|preferences|link_previews_description")}
-                        formWrap
-                    >
-                        <SettingsFlag name="urlPreviewsEnabled" level={SettingLevel.DEVICE} />
-                        <SettingsFlag
-                            name="urlPreviewsEnabled_e2ee"
-                            level={SettingLevel.DEVICE}
-                            requires={["urlPreviewsEnabled"]}
-                        />
-                        <SettingsFlag
-                            name="urlPreviewsEnabled_e2ee_bundled_only"
-                            level={SettingLevel.DEVICE}
-                            requires={["urlPreviewsEnabled", "urlPreviewsEnabled_e2ee"]}
-                        />
-                    </SettingsSubsection>
-
-                    <SettingsSubsection heading={_t("settings|preferences|media_heading")} formWrap>
-                        {this.renderGroup(PreferencesUserSettingsTab.IMAGES_AND_VIDEOS_SETTINGS)}
-                    </SettingsSubsection>
-
                     <SettingsSubsection heading={_t("common|timeline")} formWrap>
                         {this.renderGroup(PreferencesUserSettingsTab.TIMELINE_SETTINGS)}
-                    </SettingsSubsection>
-
-                    <SettingsSubsection heading={_t("common|moderation_and_safety")} legacy={false}>
-                        <MediaPreviewAccountSettings />
-                        <InviteRulesAccountSetting />
                     </SettingsSubsection>
 
                     <SettingsSubsection heading={_t("settings|preferences|room_directory_heading")} formWrap>

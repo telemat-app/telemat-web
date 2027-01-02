@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { EventTimeline, type MatrixError, type Room, RoomStateEvent } from "matrix-js-sdk/src/matrix";
 import { KnownMembership } from "matrix-js-sdk/src/types";
 import React, { type ReactElement, type ReactNode, useCallback, useState, type FC } from "react";
@@ -105,7 +106,7 @@ export const RoomKnocksBar: FC<{ room: Room }> = ({ room }) => {
                 </AccessibleButton>
             </>
         );
-        names = `${knockMembers[0].name} (${knockMembers[0].userId})`;
+        names = `${knockMembers[0].name} (${shownUserId(knockMembers[0].userId)})`;
         link = knockMembers[0].events.member?.getContent().reason && (
             <AccessibleButton
                 className="mx_RoomKnocksBar_link"

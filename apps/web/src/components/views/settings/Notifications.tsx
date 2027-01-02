@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematQuietHours } from "./TelematQuietHours";
 import React, { type ChangeEvent, type ChangeEventHandler, type JSX, type ReactNode } from "react";
 import {
     type IAnnotatedPushRule,
@@ -863,7 +864,7 @@ export default class Notifications extends React.PureComponent<EmptyObject, ISta
                 <AccessibleButton
                     onClick={this.onClearNotificationsClicked}
                     disabled={this.state.clearingNotifications}
-                    kind="danger"
+                    kind="primary_outline"
                     className="mx_UserNotifSettings_clearNotifsButton"
                     data-testid="clear-notifications"
                 >
@@ -875,11 +876,16 @@ export default class Notifications extends React.PureComponent<EmptyObject, ISta
         return (
             <>
                 {this.renderTopSection()}
-                {this.renderCategory(RuleClass.VectorGlobal)}
-                {this.renderCategory(RuleClass.VectorMentions)}
-                {this.renderCategory(RuleClass.VectorOther)}
-                {this.renderTargets()}
-                <NotificationActivitySettings />
+                <TelematQuietHours />
+                {/* Telemat: each chat has its own in its menu, so few need these. */}
+                <details className="mx_TelematMore">
+                    <summary>By kind of chat, and by words</summary>
+                    {this.renderCategory(RuleClass.VectorGlobal)}
+                    {this.renderCategory(RuleClass.VectorMentions)}
+                    {this.renderCategory(RuleClass.VectorOther)}
+                    {this.renderTargets()}
+                    <NotificationActivitySettings />
+                </details>
                 {clearNotifsButton}
             </>
         );

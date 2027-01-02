@@ -4,10 +4,10 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type CalmSettings } from "./calm";
-import { type Wallpaper } from "./wallpaper";
+import type { CalmSettings } from "./calm";
+import type { Wallpaper } from "./wallpaper";
 import { MatrixClientPeg } from "../MatrixClientPeg";
-import { type NotifyHours } from "./quietHours";
+import type { NotifyHours } from "./quietHours";
 
 /** Telemat's settings that follow the account to every device and app (telemat-server docs/FORMAT.md). */
 const SETTINGS_TYPE = "app.telemat.settings";

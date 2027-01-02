@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type JSX } from "react";
 import { EventType, type RoomMember, type RoomState, RoomStateEvent, type Room } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
@@ -111,7 +112,7 @@ export class BannedUser extends React.Component<IBannedUserProps> {
             <li>
                 {unbanButton}
                 <span title={_t("room_settings|permissions|banned_by", { displayName: this.props.by })}>
-                    <strong>{this.props.member.name}</strong> {userId}
+                    <strong>{this.props.member.name}</strong> {userId && shownUserId(userId)}
                     {this.props.reason
                         ? " " + _t("room_settings|permissions|ban_reason") + ": " + this.props.reason
                         : ""}

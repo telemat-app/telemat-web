@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type JSX, type PropsWithChildren } from "react";
 import { type User } from "matrix-js-sdk/src/matrix";
 import { Tooltip } from "@vector-im/compound-web";
@@ -206,7 +207,7 @@ export function ReadReceiptPerson({
 }: ReadReceiptPersonProps): JSX.Element {
     return (
         <Tooltip
-            description={roomMember?.rawDisplayName ?? userId}
+            description={roomMember?.rawDisplayName ?? shownUserId(userId)}
             caption={userId}
             placement="top"
             isTriggerInteractive={false}
@@ -237,7 +238,7 @@ export function ReadReceiptPerson({
                     hideTitle
                 />
                 <div className="mx_ReadReceiptGroup_name">
-                    <p>{roomMember?.name ?? userId}</p>
+                    <p>{roomMember?.name ?? shownUserId(userId)}</p>
                     <p className="mx_ReadReceiptGroup_secondary">{formatDate(new Date(ts), isTwelveHour)}</p>
                 </div>
             </MenuItem>

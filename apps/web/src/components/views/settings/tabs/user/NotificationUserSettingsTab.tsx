@@ -32,7 +32,6 @@ export default class NotificationUserSettingsTab extends React.Component {
                 ) : (
                     <SettingsSection>
                         <Notifications />
-                        <TelematQuietHours />
                     </SettingsSection>
                 )}
             </SettingsTab>

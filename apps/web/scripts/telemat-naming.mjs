@@ -70,7 +70,17 @@ function* entries(node, path) {
     }
 }
 
-const out = {};
+// Said more plainly than by changing a word.
+const TEXTS = {
+    "settings|notifications|enable_notifications_account": "Notifications on all your devices",
+    "settings|notifications|enable_notifications_account_detail": "Off, nothing notifies you anywhere",
+    "settings|notifications|enable_notifications_device": "Notifications on this device",
+    "settings|notifications|enable_desktop_notifications_session": "Show them over other windows",
+    "settings|notifications|show_message_desktop_notification": "Show what the message says",
+    "settings|notifications|enable_audible_notifications_session": "Play a sound",
+};
+
+const out = Object.fromEntries(Object.entries(TEXTS).map(([key, text]) => [key, { en: text }]));
 for (const source of SOURCES) {
     for (const [key, value, plural] of entries(JSON.parse(readFileSync(source, "utf8")), "")) {
         if (SKIP_KEYS.test(key) || key in out) continue;

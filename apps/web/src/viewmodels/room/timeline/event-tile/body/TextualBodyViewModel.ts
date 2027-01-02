@@ -5,6 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { type MouseEvent } from "react";
 import { MatrixEventEvent, MsgType, type MatrixEvent, User } from "matrix-js-sdk/src/matrix";
 import {
@@ -169,7 +170,7 @@ export class TextualBodyViewModel
         | "emoteSenderName"
     > => ({
         kind: TextualBodyViewModel.getKind(props.mxEvent),
-        emoteSenderName: props.mxEvent.sender?.name ?? props.mxEvent.getSender(),
+        emoteSenderName: props.mxEvent.sender?.name ?? shownUserId(props.mxEvent.getSender()!),
         ...TextualBodyViewModel.computeBodyWrapperSnapshot(props),
         ...TextualBodyViewModel.computeEditedMarkerSnapshot(props),
         ...TextualBodyViewModel.computePendingModerationSnapshot(props),

@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { EventType, type Room } from "matrix-js-sdk/src/matrix";
 
 import { mediaFromMxc } from "../customisations/Media";
@@ -28,8 +29,8 @@ export interface ChatOrigin {
     logo?: string;
     /** "WhatsApp", "Instagram (Seva)" where there are several accounts, or "Matrix". */
     label: string;
-    /** The Matrix ID: the person's in a direct chat, else the chat's address or ID. */
-    rawId: string;
+    /** The address on Matrix, of the person in a direct chat or of the chat; none for a bridged one, whose ID says nothing. */
+    address?: string;
 }
 
 function bridgeState(room: Room): Record<string, any> | undefined {
@@ -70,14 +71,16 @@ export function networkName(room: Room): string | undefined {
     return protocol && (NETWORK_NAMES[protocol.id] ?? protocol.displayname ?? protocol.id);
 }
 
+const addressOf = (userId: string): string | undefined => (shownUserId(userId) === userId ? userId : undefined);
+
 /** Where a chat comes from. */
 export function chatOrigin(room: Room): ChatOrigin {
     const dmPartner = DMRoomMap.shared().getUserIdForRoomId(room.roomId);
-    const rawId = dmPartner ?? room.getCanonicalAlias() ?? room.roomId;
+    const address = (dmPartner && addressOf(dmPartner)) ?? room.getCanonicalAlias() ?? undefined;
     const protocol = bridgeState(room)?.protocol;
     if (!protocol) {
         const network = dmPartner ? BRIDGE_USER.exec(dmPartner)?.[1] : undefined;
-        return { label: network ? NETWORK_NAMES[network] : "Matrix", rawId };
+        return { label: network ? NETWORK_NAMES[network] : "Matrix", address };
     }
     let label: string = networkName(room) ?? "";
     // With several accounts on the messenger, which one: its space is named e.g. "Instagram (Seva)".
@@ -88,11 +91,11 @@ export function chatOrigin(room: Room): ChatOrigin {
             .find((s) => s && spaceStore.telematGroupOf(s.roomId));
         if (space) label = space.name;
     }
-    return { logo: networkLogo(room) ?? undefined, label, rawId };
+    return { logo: networkLogo(room) ?? undefined, label, address };
 }
 
 /** The messenger of a person found by their Matrix ID, e.g. "WhatsApp" for @whatsapp_…, or "Matrix". */
 export function userOrigin(userId: string): ChatOrigin {
     const network = BRIDGE_USER.exec(userId)?.[1];
-    return { label: network ? NETWORK_NAMES[network] : "Matrix", rawId: userId };
+    return { label: network ? NETWORK_NAMES[network] : "Matrix", address: addressOf(userId) };
 }

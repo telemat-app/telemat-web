@@ -6,6 +6,8 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { isBridged } from "../../../telemat/origin";
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type ReactNode, useContext } from "react";
 import { EventType, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { DateSeparatorView, useCreateAutoDisposedViewModel } from "@element-hq/web-shared-components";
@@ -71,7 +73,11 @@ export class CreationGrouper extends BaseGrouper {
         // If we don't have any events to group, don't even try to group them. The logic
         // below assumes that we have a group of events to deal with, but we might not if
         // the events we were supposed to group were redacted.
-        if (!this.events || !this.events.length) return [];
+        if (!this.events.length) {
+            // Telemat: a bridge set the chat up, which isn't shown, but the chat still begins here.
+            const { room } = this.panel.props;
+            return room && isBridged(room) ? [<NewRoomIntro key="newroomintro" />, this.readMarker] : [];
+        }
 
         const panel = this.panel;
         const ret: ReactNode[] = [];
@@ -115,7 +121,7 @@ export class CreationGrouper extends BaseGrouper {
 
         const getSummaryText = (): string => {
             const roomId = ev.getRoomId();
-            const creator = ev.sender?.name ?? ev.getSender();
+            const creator = ev.sender?.name ?? shownUserId(ev.getSender() ?? "");
             return roomId && DMRoomMap.shared().getUserIdForRoomId(roomId)
                 ? _t("timeline|creation_summary_dm", { creator })
                 : _t("timeline|creation_summary_room", { creator });

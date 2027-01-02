@@ -7,6 +7,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { type MouseEvent } from "react";
 import {
     type MatrixClient,
@@ -300,7 +301,7 @@ export class ThreadMessagePreviewViewModel
     ): Pick<ThreadMessagePreviewViewSnapshot, "avatar" | "senderName" | "showDisplayName"> {
         const member = ThreadMessagePreviewViewModel.getDisplayMember(this.props, mxEvent);
         const sender = mxEvent.getSender() ?? "";
-        const senderName = member?.name ?? sender;
+        const senderName = member?.name ?? (sender && shownUserId(sender));
         const avatar = ThreadMessagePreviewViewModel.computeAvatar(this.props, mxEvent, member);
 
         return {
@@ -394,7 +395,7 @@ export class ThreadMessagePreviewViewModel
                     ) ?? undefined;
             }
 
-            title = member.userId ?? fallbackUserId;
+            title = shownUserId(member.userId ?? fallbackUserId);
         }
 
         return {

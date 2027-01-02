@@ -5,6 +5,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import {
     ClientEvent,
     EventType,
@@ -67,7 +68,7 @@ export function getPending3PidInvites(room: Room, searchQuery?: string): Member[
 }
 
 export function sdkRoomMemberToRoomMember(member: SdkRoomMember): Member {
-    const displayUserId = member.userId;
+    const displayUserId = shownUserId(member.userId);
 
     const mxcAvatarURL = member.getMxcAvatarUrl();
     const avatarThumbnailUrl =

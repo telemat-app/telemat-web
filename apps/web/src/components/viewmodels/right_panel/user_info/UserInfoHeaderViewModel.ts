@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { RoomMember, type User } from "matrix-js-sdk/src/matrix";
 import { useCallback, useContext } from "react";
 
@@ -71,7 +72,7 @@ export function useUserfoHeaderViewModel({ member, roomId }: UserInfoHeaderViewM
 
     const timezoneInfo = useUserTimezone(cli, member.userId);
 
-    const userIdentifier = member.userId;
+    const userIdentifier = shownUserId(member.userId);
 
     const onMemberAvatarClick = useCallback(() => {
         const avatarUrl = (member as RoomMember).getMxcAvatarUrl
@@ -86,7 +87,7 @@ export function useUserfoHeaderViewModel({ member, roomId }: UserInfoHeaderViewM
             room: roomId ? cli.getRoom(roomId) : undefined,
             userId: member.userId,
             mxc: avatarUrl,
-            name: (member as RoomMember).name || (member as User).displayName || member.userId,
+            name: (member as RoomMember).name || (member as User).displayName || shownUserId(member.userId),
         });
     }, [cli, member, roomId]);
 

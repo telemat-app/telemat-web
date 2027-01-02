@@ -9,7 +9,7 @@ import { type Room } from "matrix-js-sdk/src/matrix";
 
 import Modal from "../../../Modal";
 import { chatNames } from "../../../telemat/chatNames";
-import { isOneToOne } from "../../../telemat/people";
+import { isOneToOne, people } from "../../../telemat/people";
 import { snackbar } from "../../../telemat/snackbar";
 import DialogButtons from "../elements/DialogButtons";
 import Field from "../elements/Field";
@@ -36,7 +36,7 @@ export default function TelematChatNameDialog({
         const wanted = name.trim() === realName ? "" : name.trim();
         if (wanted === (own ?? "")) return;
         let undo: (() => Promise<void>) | undefined;
-        const work = chatNames.set(room, wanted).then((back) => (undo = back));
+        const work = chatNames.set(people.chatsOf(room), wanted).then((back) => (undo = back));
         void snackbar.run(work, wanted ? `It's “${wanted}” now` : `It's “${realName}” again`, () => undo!());
     };
 

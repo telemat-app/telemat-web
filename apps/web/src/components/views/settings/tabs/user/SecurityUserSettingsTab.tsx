@@ -6,6 +6,9 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { MediaPreviewAccountSettings } from "./MediaPreviewAccountSettings";
+import { InviteRulesAccountSetting } from "./InviteRulesAccountSettings";
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type JSX, type ReactNode } from "react";
 import { sleep } from "matrix-js-sdk/src/utils";
 import { type Room, RoomEvent, type EmptyObject } from "matrix-js-sdk/src/matrix";
@@ -33,7 +36,6 @@ import SettingsTab from "../SettingsTab";
 import { SettingsSection } from "../../shared/SettingsSection";
 import { SettingsSubsection, SettingsSubsectionText } from "../../shared/SettingsSubsection";
 import { DiscoverySettings } from "../../discovery/DiscoverySettings";
-import SetIntegrationManager from "../../SetIntegrationManager";
 import { WidgetMediaPermissionsSettings } from "../../WidgetMediaPermissionsSettings";
 import PlatformPeg from "../../../../../PlatformPeg";
 
@@ -51,7 +53,7 @@ export class IgnoredUser extends React.Component<IIgnoredUserProps> {
     public render(): React.ReactNode {
         const id = `mx_SecurityUserSettingsTab_ignoredUser_${this.props.userId}`;
         return (
-            <li className="mx_SecurityUserSettingsTab_ignoredUser" aria-label={this.props.userId}>
+            <li className="mx_SecurityUserSettingsTab_ignoredUser" aria-label={shownUserId(this.props.userId)}>
                 <AccessibleButton
                     onClick={this.onUnignoreClicked}
                     kind="primary_sm"
@@ -60,7 +62,7 @@ export class IgnoredUser extends React.Component<IIgnoredUserProps> {
                 >
                     {_t("action|unignore")}
                 </AccessibleButton>
-                <span id={id}>{this.props.userId}</span>
+                <span id={id}>{shownUserId(this.props.userId)}</span>
             </li>
         );
     }
@@ -363,9 +365,27 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
                 {EventIndexPeg.platformHasSupport() && (
                     <SettingsSection heading={_t("settings|security|encryption_section")}>{eventIndex}</SettingsSection>
                 )}
-                {privacySection}
+                {/* Telemat: who sees what, which comes first here; servers and the like are last. */}
+                <SettingsSection>
+                    <SettingsSubsection heading="What others see" formWrap>
+                        <SettingsFlag
+                            name="sendReadReceipts"
+                            level={SettingLevel.ACCOUNT}
+                            label="That you've read their messages"
+                        />
+                        <SettingsFlag
+                            name="sendTypingNotifications"
+                            level={SettingLevel.ACCOUNT}
+                            label="That you're typing"
+                        />
+                    </SettingsSubsection>
+                    <SettingsSubsection heading={_t("common|moderation_and_safety")} legacy={false}>
+                        <MediaPreviewAccountSettings />
+                        <InviteRulesAccountSetting />
+                    </SettingsSubsection>
+                </SettingsSection>
                 {advancedSection}
-                <SetIntegrationManager />
+                {privacySection}
             </SettingsTab>
         );
     }

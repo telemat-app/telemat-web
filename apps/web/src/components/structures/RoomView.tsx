@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, {
     type ComponentProps,
     createRef,
@@ -2372,7 +2373,7 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                 const inviteEvent = myMember ? myMember.events.member : null;
                 let inviterName = _t("room|inviter_unknown");
                 if (inviteEvent) {
-                    inviterName = inviteEvent.sender?.name ?? inviteEvent.getSender()!;
+                    inviterName = inviteEvent.sender?.name ?? shownUserId(inviteEvent.getSender()!);
                 }
 
                 // We deliberately don't try to peek into invites, even if we have permission to peek

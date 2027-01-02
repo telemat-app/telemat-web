@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, { type Ref, useCallback, useContext, useMemo, type JSX } from "react";
 import { VideoCallSolidIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 
@@ -46,7 +47,7 @@ const ActiveCallEvent = ({
     onButtonClick,
     ref,
 }: ActiveCallEventProps): JSX.Element => {
-    const senderName = useMemo(() => mxEvent.sender?.name ?? mxEvent.getSender(), [mxEvent]);
+    const senderName = useMemo(() => mxEvent.sender?.name ?? shownUserId(mxEvent.getSender()!), [mxEvent]);
 
     const facePileMembers = useMemo(() => participatingMembers.slice(0, MAX_FACES), [participatingMembers]);
     const facePileOverflow = participatingMembers.length > facePileMembers.length;

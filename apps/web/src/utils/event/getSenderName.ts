@@ -6,10 +6,11 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import { type MatrixEvent } from "matrix-js-sdk/src/matrix";
 
 import { _t } from "../../languageHandler";
 
 export function getSenderName(event: MatrixEvent): string {
-    return event.sender?.name ?? event.getSender() ?? _t("common|someone");
+    return event.sender?.name ?? (event.getSender() ? shownUserId(event.getSender()!) : _t("common|someone"));
 }

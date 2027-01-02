@@ -10,7 +10,8 @@ Please see LICENSE files in the repository root for full details.
 import { ClientEvent, type MatrixEvent } from "matrix-js-sdk/src/matrix";
 import { Toast } from "@vector-im/compound-web";
 import React, { type JSX, useState } from "react";
-import UserProfileIcon from "@vector-im/compound-design-tokens/assets/web/icons/user-profile";
+import ChatIcon from "@vector-im/compound-design-tokens/assets/web/icons/chat";
+import VideoCallIcon from "@vector-im/compound-design-tokens/assets/web/icons/video-call";
 import DevicesIcon from "@vector-im/compound-design-tokens/assets/web/icons/devices";
 import VisibilityOnIcon from "@vector-im/compound-design-tokens/assets/web/icons/visibility-on";
 import NotificationsIcon from "@vector-im/compound-design-tokens/assets/web/icons/notifications";
@@ -28,10 +29,13 @@ import ExtensionsIcon from "@vector-im/compound-design-tokens/assets/web/icons/e
 import { ToastContext, useActiveToast } from "@element-hq/web-shared-components";
 
 import TabbedView, { Tab, useActiveTabWithDefault, usePhoneTabs } from "../../structures/TabbedView";
-import { _t, _td } from "../../../languageHandler";
+import { _t } from "../../../languageHandler";
+import { type ScreenName } from "../../../PosthogTrackers";
+import { OwnProfileStore } from "../../../stores/OwnProfileStore";
+import { UPDATE_EVENT } from "../../../stores/AsyncStore";
+import BaseAvatar from "../avatars/BaseAvatar";
 import AccountUserSettingsTab from "../settings/tabs/user/AccountUserSettingsTab";
-import SettingsStore from "../../../settings/SettingsStore";
-import LabsUserSettingsTab, { showLabsFlags } from "../settings/tabs/user/LabsUserSettingsTab";
+import LabsUserSettingsTab from "../settings/tabs/user/LabsUserSettingsTab";
 import AppearanceUserSettingsTab from "../settings/tabs/user/AppearanceUserSettingsTab";
 import SecurityUserSettingsTab from "../settings/tabs/user/SecurityUserSettingsTab";
 import NotificationUserSettingsTab from "../settings/tabs/user/NotificationUserSettingsTab";
@@ -46,13 +50,20 @@ import KeyboardUserSettingsTab from "../settings/tabs/user/KeyboardUserSettingsT
 import SessionManagerTab from "../settings/tabs/user/SessionManagerTab";
 import CalmUserSettingsTab from "../settings/tabs/user/CalmUserSettingsTab";
 import AccountsUserSettingsTab from "../settings/tabs/user/AccountsUserSettingsTab";
+import TelematChatsUserSettingsTab from "../settings/tabs/user/TelematChatsUserSettingsTab";
+import TelematLanguagesUserSettingsTab from "../settings/tabs/user/TelematLanguagesUserSettingsTab";
 import { UserTab } from "./UserTab";
 import { ModuleApi } from "../../../modules/Api";
 import { type NonEmptyArray } from "../../../@types/common";
 import { SDKContext } from "../../../contexts/SDKContext";
 import { type SDKContextClass } from "../../../contexts/SDKContextClass";
 import { useSettingValue } from "../../../hooks/useSettings";
-import { NoChange, useEventEmitterAsyncState, type AsyncStateCallbackResult } from "../../../hooks/useEventEmitter";
+import {
+    NoChange,
+    useEventEmitterAsyncState,
+    useEventEmitterState,
+    type AsyncStateCallbackResult,
+} from "../../../hooks/useEventEmitter";
 import { EncryptionUserSettingsTab, type State } from "../settings/tabs/user/EncryptionUserSettingsTab";
 import { useOwnDevices } from "../settings/devices/useOwnDevices";
 import { useDehydrationSupported } from "../settings/useDehydrationSupported";
@@ -72,44 +83,6 @@ interface IProps {
     initialEncryptionState?: State;
     sdkContext: SDKContextClass;
     onFinished(this: void): void;
-}
-
-function titleForTabID(tabId: UserTab): React.ReactNode {
-    const subs = {
-        strong: (sub: string) => <span className="mx_UserSettingsDialog_title_strong">{sub}</span>,
-    };
-    switch (tabId) {
-        case UserTab.Account:
-            return _t("settings|account|dialog_title", undefined, subs);
-        case UserTab.Accounts:
-            return "Messengers";
-        case UserTab.SessionManager:
-            return _t("settings|sessions|dialog_title", undefined, subs);
-        case UserTab.Appearance:
-            return _t("settings|appearance|dialog_title", undefined, subs);
-        case UserTab.Calm:
-            return "Calm";
-        case UserTab.Notifications:
-            return _t("settings|notifications|dialog_title", undefined, subs);
-        case UserTab.Preferences:
-            return _t("settings|preferences|dialog_title", undefined, subs);
-        case UserTab.Keyboard:
-            return _t("settings|keyboard|dialog_title", undefined, subs);
-        case UserTab.Sidebar:
-            return _t("settings|sidebar|dialog_title", undefined, subs);
-        case UserTab.Voice:
-            return _t("settings|voip|dialog_title", undefined, subs);
-        case UserTab.Security:
-            return _t("settings|security|dialog_title", undefined, subs);
-        case UserTab.Encryption:
-            return _t("settings|encryption|dialog_title", undefined, subs);
-        case UserTab.Labs:
-            return _t("settings|labs|dialog_title", undefined, subs);
-        case UserTab.Mjolnir:
-            return _t("settings|labs_mjolnir|dialog_title", undefined, subs);
-        case UserTab.Help:
-            return _t("setting|help_about|dialog_title", undefined, subs);
-    }
 }
 
 export default function UserSettingsDialog(props: IProps): JSX.Element {
@@ -145,111 +118,66 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
     const showEnableDehydrationIndicator = dehydrationSupported && dehydratedDeviceId === null;
     const showEncryptionIndicator = showSetupRecoveryIndicator || showEnableDehydrationIndicator;
 
+    // Telemat: the same groups and words as in Telemat for Android. What only a few need is opened from "Advanced".
+    const ownPhoto = useEventEmitterState(OwnProfileStore.instance, UPDATE_EVENT, () =>
+        OwnProfileStore.instance.getHttpAvatarUrl(64),
+    );
+    const ownUserId = props.sdkContext.client!.getSafeUserId();
+    const ownName = OwnProfileStore.instance.displayName || ownUserId;
     const getTabs = (): NonEmptyArray<Tab<UserTab>> => {
-        const tabs: Tab<UserTab>[] = [];
+        const tab = (
+            group: string | undefined,
+            id: UserTab,
+            label: string,
+            icon: JSX.Element,
+            body: JSX.Element,
+            screenName?: ScreenName,
+            { labelClassName, isHidden }: { labelClassName?: string; isHidden?: boolean } = {},
+        ): Tab<UserTab> =>
+            new Tab(id, label as TranslationKey, icon, body, screenName, labelClassName, group, isHidden);
 
-        tabs.push(
-            new Tab(
+        const tabs: Tab<UserTab>[] = [
+            tab(
+                undefined,
                 UserTab.Account,
-                _td("settings|account|title"),
-                <UserProfileIcon />,
+                ownName,
+                <BaseAvatar size="32px" name={ownName} idName={ownUserId} url={ownPhoto} />,
                 <AccountUserSettingsTab closeSettingsFn={props.onFinished} startCustomStatus={startCustomStatus} />,
                 "UserSettingsGeneral",
+                { labelClassName: "mx_TelematOwnProfile" },
             ),
-        );
-        tabs.push(
-            new Tab(
-                UserTab.Accounts,
-                "Messengers" as TranslationKey,
-                <ExtensionsIcon />,
-                <AccountsUserSettingsTab />,
-                undefined,
-            ),
-        );
-        tabs.push(
-            new Tab(
-                UserTab.SessionManager,
-                _td("settings|sessions|title"),
-                <DevicesIcon />,
-                <SessionManagerTab showMsc4108QrCode={showMsc4108QrCode} />,
-                undefined,
-            ),
-        );
-        tabs.push(
-            new Tab(
+            tab(undefined, UserTab.Accounts, "Messengers", <ExtensionsIcon />, <AccountsUserSettingsTab />),
+            tab(
+                "Chats",
                 UserTab.Appearance,
-                _td("common|appearance"),
+                "Appearance",
                 <VisibilityOnIcon />,
                 <AppearanceUserSettingsTab />,
                 "UserSettingsAppearance",
             ),
-        );
-        tabs.push(
-            new Tab(UserTab.Calm, "Calm" as TranslationKey, <DarkModeIcon />, <CalmUserSettingsTab />, undefined),
-        );
-        tabs.push(
-            new Tab(
+            tab("Chats", UserTab.Calm, "Calm", <DarkModeIcon />, <CalmUserSettingsTab />),
+            tab("Chats", UserTab.Chats, "Messages and media", <ChatIcon />, <TelematChatsUserSettingsTab />),
+            tab("Chats", UserTab.Languages, "Voice and languages", <MicOnIcon />, <TelematLanguagesUserSettingsTab />),
+            tab(
+                "Notifications and privacy",
                 UserTab.Notifications,
-                _td("notifications|enable_prompt_toast_title"),
+                "Notifications",
                 <NotificationsIcon />,
                 <NotificationUserSettingsTab />,
                 "UserSettingsNotifications",
             ),
-        );
-        tabs.push(
-            new Tab(
-                UserTab.Preferences,
-                _td("common|preferences"),
-                <PreferencesIcon />,
-                <PreferencesUserSettingsTab />,
-                "UserSettingsPreferences",
-            ),
-        );
-        tabs.push(
-            new Tab(
-                UserTab.Keyboard,
-                _td("settings|keyboard|title"),
-                <KeyboardIcon />,
-                <KeyboardUserSettingsTab />,
-                "UserSettingsKeyboard",
-            ),
-        );
-        tabs.push(
-            new Tab(
-                UserTab.Sidebar,
-                _td("settings|sidebar|title"),
-                <SidebarIcon />,
-                <SidebarUserSettingsTab />,
-                "UserSettingsSidebar",
-            ),
-        );
-
-        if (voipEnabled) {
-            tabs.push(
-                new Tab(
-                    UserTab.Voice,
-                    _td("settings|voip|title"),
-                    <MicOnIcon />,
-                    <VoiceUserSettingsTab />,
-                    "UserSettingsVoiceVideo",
-                ),
-            );
-        }
-
-        tabs.push(
-            new Tab(
+            tab(
+                "Notifications and privacy",
                 UserTab.Security,
-                _td("room_settings|security|title"),
+                "Privacy",
                 <LockIcon />,
                 <SecurityUserSettingsTab />,
                 "UserSettingsSecurityPrivacy",
             ),
-        );
-
-        tabs.push(
-            new Tab(
+            tab(
+                "Notifications and privacy",
                 UserTab.Encryption,
-                _td("settings|encryption|title"),
+                "Chat backup and encryption",
                 <KeyIcon />,
                 <EncryptionUserSettingsTab
                     initialState={initialEncryptionState}
@@ -257,36 +185,79 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                     dehydratedDeviceId={dehydratedDeviceId}
                 />,
                 "UserSettingsEncryption",
-                showEncryptionIndicator ? "mx_SettingsDialog_tabLabelsAlert" : undefined,
+                { labelClassName: showEncryptionIndicator ? "mx_SettingsDialog_tabLabelsAlert" : undefined },
             ),
-        );
-
-        if (showLabsFlags() || SettingsStore.getFeatureSettingNames().some((k) => SettingsStore.getBetaInfo(k))) {
+            tab(
+                "Devices",
+                UserTab.SessionManager,
+                "Your devices",
+                <DevicesIcon />,
+                <SessionManagerTab showMsc4108QrCode={showMsc4108QrCode} />,
+            ),
+        ];
+        if (voipEnabled) {
             tabs.push(
-                new Tab(UserTab.Labs, _td("common|labs"), <LabsIcon />, <LabsUserSettingsTab />, "UserSettingsLabs"),
+                tab(
+                    "Devices",
+                    UserTab.Voice,
+                    "Microphone and camera",
+                    <VideoCallIcon />,
+                    <VoiceUserSettingsTab />,
+                    "UserSettingsVoiceVideo",
+                ),
             );
         }
+        tabs.push(
+            tab(
+                "More",
+                UserTab.Help,
+                "Help and what's new",
+                <HelpIcon />,
+                <HelpUserSettingsTab moduleApi={ModuleApi.instance} />,
+                "UserSettingsHelpAbout",
+            ),
+            tab(
+                "More",
+                UserTab.Preferences,
+                "Advanced",
+                <PreferencesIcon />,
+                <PreferencesUserSettingsTab />,
+                "UserSettingsPreferences",
+            ),
+            tab(
+                "More",
+                UserTab.Keyboard,
+                "Keyboard shortcuts",
+                <KeyboardIcon />,
+                <KeyboardUserSettingsTab />,
+                "UserSettingsKeyboard",
+                { isHidden: true },
+            ),
+            tab(
+                "More",
+                UserTab.Sidebar,
+                "Tabs beside the chats",
+                <SidebarIcon />,
+                <SidebarUserSettingsTab />,
+                "UserSettingsSidebar",
+                { isHidden: true },
+            ),
+            tab("More", UserTab.Labs, "Labs", <LabsIcon />, <LabsUserSettingsTab />, "UserSettingsLabs", {
+                isHidden: true,
+            }),
+        );
         if (mjolnirEnabled) {
             tabs.push(
-                new Tab(
+                tab(
+                    "More",
                     UserTab.Mjolnir,
-                    _td("labs_mjolnir|title"),
+                    "Ignored people",
                     <BlockIcon />,
                     <MjolnirUserSettingsTab />,
                     "UserSettingMjolnir",
                 ),
             );
         }
-        tabs.push(
-            new Tab(
-                UserTab.Help,
-                _td("setting|help_about|title"),
-                <HelpIcon />,
-                <HelpUserSettingsTab moduleApi={ModuleApi.instance} />,
-                "UserSettingsHelpAbout",
-            ),
-        );
-
         return tabs as NonEmptyArray<Tab<UserTab>>;
     };
 
@@ -312,7 +283,13 @@ export default function UserSettingsDialog(props: IProps): JSX.Element {
                     className="mx_UserSettingsDialog"
                     hasCancel={true}
                     onFinished={props.onFinished}
-                    title={phoneTabs?.listOpen ? _t("common|settings") : titleForTabID(activeTabId)}
+                    title={
+                        phoneTabs?.listOpen
+                            ? _t("common|settings")
+                            : activeTabId === UserTab.Account
+                              ? "Your profile"
+                              : getTabs().find(({ id }) => id === activeTabId)?.label
+                    }
                     titleClass="mx_UserSettingsDialog_title"
                 >
                     <div className="mx_SettingsDialog_content">
