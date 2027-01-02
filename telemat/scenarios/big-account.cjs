@@ -343,7 +343,7 @@ const NET = ["telegram", "whatsapp", "instagram", "messenger"],
                 const row = p.locator(".mx_RoomListPanel [role=option]").nth(1 + i);
                 const before = await p
                     .locator(".mx_RoomHeader_heading")
-                    .innerText()
+                    .innerText({ timeout: 200 })
                     .catch(() => "");
                 const x = Date.now();
                 await row.click({ timeout: 8000 }).catch(() => {});
