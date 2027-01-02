@@ -125,7 +125,7 @@ export function connectFactsOnPhone(name: string, owner?: string): { title: stri
         },
         {
             title: "The phone has to be on and online",
-            detail: `Else new messages wait until it is. ${name} doesn't officially support this, and may sign you out or limit your account.`,
+            detail: `Else new messages wait until it is. On a new phone, connect ${name} again and go on with the same chats. ${name} doesn't officially support this, and may sign you out or limit your account.`,
         },
     ];
 }
