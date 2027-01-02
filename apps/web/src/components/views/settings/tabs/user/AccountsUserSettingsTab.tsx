@@ -8,6 +8,7 @@ import React, { type JSX, useCallback, useEffect, useState } from "react";
 import { Button } from "@vector-im/compound-web";
 
 import SettingsTab from "../SettingsTab";
+import { SettingsSubsectionText } from "../../shared/SettingsSubsection";
 import { SettingsSection } from "../../shared/SettingsSection";
 import QRCode from "../../../elements/QRCode";
 import Spinner from "../../../elements/Spinner";
@@ -33,10 +34,10 @@ import {
 export default function AccountsUserSettingsTab(): JSX.Element {
     return (
         <SettingsTab>
-            <SettingsSection
-                heading="Messengers"
-                subHeading="Your chats on other messengers, brought into your Matrix account by Telemat's bridges."
-            >
+            <SettingsSection>
+                <SettingsSubsectionText>
+                    Your chats on other messengers, here with the others. Each messenger&apos;s own app keeps working.
+                </SettingsSubsectionText>
                 {NETWORKS.map((network) => (
                     <NetworkRow key={network.bridge} bridge={network.bridge} name={network.name} />
                 ))}

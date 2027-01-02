@@ -108,7 +108,8 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
     private renderCredits(): JSX.Element {
         const moduleCredits = [...this.props.moduleApi.extras.creditsAttributions];
         return (
-            <SettingsSubsection heading={_t("common|credits")}>
+            <details className="mx_TelematMore">
+                <summary>{_t("common|credits")}</summary>
                 <SettingsSubsectionText>
                     <ul className="mx_HelpUserSettingsTab_credits">
                         <li>
@@ -182,7 +183,7 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
                         ))}
                     </ul>
                 </SettingsSubsectionText>
-            </SettingsSubsection>
+            </details>
         );
     }
 
@@ -265,7 +266,8 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
                     </SettingsSubsection>
                     {this.renderLegal()}
                     {this.renderCredits()}
-                    <SettingsSubsection heading={_t("common|advanced")}>
+                    <details className="mx_TelematMore">
+                        <summary>{_t("common|advanced")}</summary>
                         <SettingsSubsectionText>
                             {_t(
                                 "setting|help_about|homeserver",
@@ -304,7 +306,7 @@ export default class HelpUserSettingsTab extends React.Component<IProps, IState>
                         <AccessibleButton onClick={this.onClearCacheAndReload} kind="danger_outline">
                             {_t("setting|help_about|clear_cache_reload")}
                         </AccessibleButton>
-                    </SettingsSubsection>
+                    </details>
                 </SettingsSection>
             </SettingsTab>
         );

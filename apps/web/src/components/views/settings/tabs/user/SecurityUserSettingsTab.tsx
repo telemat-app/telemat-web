@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import { MediaPreviewAccountSettings } from "./MediaPreviewAccountSettings";
 import { InviteRulesAccountSetting } from "./InviteRulesAccountSettings";
 import { shownUserId } from "matrix-js-sdk/src/models/room-member";
-import React, { type JSX, type ReactNode } from "react";
+import React, { type ReactNode } from "react";
 import { sleep } from "matrix-js-sdk/src/utils";
 import { type Room, RoomEvent, type EmptyObject } from "matrix-js-sdk/src/matrix";
 import { KnownMembership, type Membership } from "matrix-js-sdk/src/types";
@@ -210,15 +210,10 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
         void this.manageInvites(false);
     };
 
-    private renderIgnoredUsers(): JSX.Element {
+    private renderIgnoredUsers(): ReactNode {
         const { waitingUnignored, ignoredUserIds } = this.state;
-        if (!ignoredUserIds?.length) {
-            return (
-                <SettingsSubsection heading={_t("settings|security|ignore_users_section")}>
-                    <SettingsSubsectionText>{_t("settings|security|ignore_users_empty")}</SettingsSubsectionText>
-                </SettingsSubsection>
-            );
-        }
+        // Telemat: nobody to unblock, nothing to show.
+        if (!ignoredUserIds?.length) return null;
 
         return (
             <SettingsSubsection
@@ -332,7 +327,7 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
             // only show the section if there's something to show
             if (ignoreUsersPanel || invitesPanel) {
                 advancedSection = (
-                    <SettingsSection heading={_t("common|advanced")}>
+                    <SettingsSection>
                         {ignoreUsersPanel}
                         {invitesPanel}
                     </SettingsSection>
@@ -343,7 +338,8 @@ export default class SecurityUserSettingsTab extends React.Component<EmptyObject
         // Discovery binds 3PIDs to the identity server. UIFeature.IdentityServer is forced off when
         // UIFeature.ThirdPartyID is off, so checking it covers both flags.
         let discoverySection;
-        if (SettingsStore.getValue(UIFeature.IdentityServer)) {
+        // Telemat: people are found by their messengers; only for those who already use one.
+        if (SettingsStore.getValue(UIFeature.IdentityServer) && MatrixClientPeg.safeGet().getIdentityServerUrl()) {
             discoverySection = <DiscoverySettings />;
         }
 

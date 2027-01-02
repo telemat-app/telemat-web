@@ -208,7 +208,7 @@ const UserProfileSettings: React.FC<UserProfileSettingsProps> = ({
     const someFieldsDisabled = !canSetDisplayName || !canSetAvatar;
 
     return (
-        <SettingsSection heading={_t("common|profile")}>
+        <SettingsSection>
             <div className="mx_UserProfileSettings">
                 <div>
                     {someFieldsDisabled

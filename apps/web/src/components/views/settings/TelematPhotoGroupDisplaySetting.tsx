@@ -19,9 +19,9 @@ export function PhotoGroupDisplaySetting(): JSX.Element {
     };
     return (
         <Field element="select" label="Show photos sent together as" value={display} onChange={onChange}>
-            <option value="auto">Automatic: a gallery, or collapsed for WhatsApp groups over 10</option>
-            <option value="gallery">A gallery of every photo</option>
-            <option value="collapsed">Collapsed to the first four</option>
+            <option value="auto">Automatic</option>
+            <option value="gallery">Every photo</option>
+            <option value="collapsed">The first four</option>
         </Field>
     );
 }

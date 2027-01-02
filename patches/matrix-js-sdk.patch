@@ -1,8 +1,7 @@
 diff --git a/src/models/room-member.ts b/src/models/room-member.ts
-index 16676c01d9431b7f9c51aba8c9471fd18947360d..d276f274b3596913009ac9f831f13f3b0c7799b6 100644
 --- a/src/models/room-member.ts
 +++ b/src/models/room-member.ts
-@@ -214,7 +214,7 @@ export class RoomMember extends TypedEventEmitter<RoomMemberEvent, RoomMemberEve
+@@ -214,7 +214,7 @@
          // blocks of text without breaking the text direction
          this.rawDisplayName = removeDirectionOverrideChars(event.getDirectionalContent().displayname ?? "");
          if (!this.rawDisplayName || !removeHiddenChars(this.rawDisplayName)) {
@@ -11,7 +10,17 @@ index 16676c01d9431b7f9c51aba8c9471fd18947360d..d276f274b3596913009ac9f831f13f3b
          }
  
          if (oldMembership !== this.membership) {
-@@ -462,14 +462,31 @@ function shouldDisambiguate(selfUserId: string, displayName?: string, roomState?
+@@ -435,6 +435,9 @@
+ const LTR_RTL_PATTERN = /[\u200E\u200F\u202A-\u202F]/;
+ 
+ function shouldDisambiguate(selfUserId: string, displayName?: string, roomState?: RoomState): boolean {
++    // Telemat: which messenger someone is on doesn't tell them apart from others there.
++    if (!shownUserId(selfUserId).startsWith("@") && !shownUserId(selfUserId).includes("+")) return false;
++
+     if (!displayName || displayName === selfUserId) return false;
+     if (!roomState) return false;
+ 
+@@ -462,14 +465,31 @@
      return false;
  }
  
@@ -34,9 +43,10 @@ index 16676c01d9431b7f9c51aba8c9471fd18947360d..d276f274b3596913009ac9f831f13f3b
 +
  function calculateDisplayName(selfUserId: string, displayName: string | undefined, disambiguate: boolean): string {
 -    if (!displayName || displayName === selfUserId) return selfUserId;
-+    if (!displayName || displayName === selfUserId) return shownUserId(selfUserId);
- 
+-
 -    if (disambiguate) return removeDirectionOverrideChars(displayName) + " (" + selfUserId + ")";
++    if (!displayName || displayName === selfUserId) return shownUserId(selfUserId);
++
 +    if (disambiguate) return removeDirectionOverrideChars(displayName) + " (" + shownUserId(selfUserId) + ")";
  
      // First check if the displayname is something we consider truthy

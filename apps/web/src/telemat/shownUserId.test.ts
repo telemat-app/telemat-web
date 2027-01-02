@@ -33,4 +33,18 @@ describe("shownUserId", () => {
         );
         expect(member.name).toBe("Signal");
     });
+
+    it("isn't put beside a name that two people on a messenger share", () => {
+        const member = new RoomMember("!a:example.org", "@telegram_1:example.org");
+        member.setMembershipEvent(
+            new MatrixEvent({
+                type: "m.room.member",
+                state_key: "@telegram_1:example.org",
+                content: { membership: "join", displayname: "Anna" },
+            }),
+            { getUserIdsWithDisplayName: () => ["@telegram_1:example.org", "@telegram_2:example.org"] } as never,
+        );
+        expect(member.name).toBe("Anna");
+        expect(member.disambiguate).toBe(false);
+    });
 });

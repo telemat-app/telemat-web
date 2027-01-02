@@ -3190,3 +3190,45 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         margin-block-end: var(--cpd-space-4x);
     }
 }
+
+/* Settings as in the Android app: what it is, then its switch at the end of the row, and one size of headings. */
+.mx_UserSettingsDialog {
+    [class*="_inline-field_"]:has([role="switch"]),
+    form:has(> [class*="_inline-field_"]),
+    .mx_TelematTranscriptionSettings_row {
+        box-sizing: border-box;
+        justify-self: stretch;
+        width: 100%;
+    }
+
+    [class*="_inline-field_"]:has([role="switch"]) {
+        flex-direction: row-reverse;
+        justify-content: space-between;
+        gap: var(--cpd-space-4x);
+
+        > [class*="_inline-field-body"] {
+            flex: 1;
+            min-width: 0;
+        }
+    }
+
+    .mx_TelematTranscriptionSettings_row > :first-child {
+        flex: 1;
+    }
+
+    .mx_SettingsSection > :is(h1, h2, h3),
+    .mx_SettingsSection > .mx_SettingsHeader {
+        margin: 0;
+        font: var(--cpd-font-heading-sm-semibold);
+    }
+
+    .mx_Field select {
+        min-width: 220px;
+        max-width: 100%;
+        text-overflow: ellipsis;
+    }
+
+    .mx_TelematMore > :not(summary) {
+        margin-block-end: var(--cpd-space-4x);
+    }
+}
