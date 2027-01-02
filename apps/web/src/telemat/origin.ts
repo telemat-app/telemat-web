@@ -13,7 +13,7 @@ import { isDeletedChatNotice } from "./bridgeNotices";
 import { SDKContextClass } from "../contexts/SDKContextClass.ts";
 
 // A bridge's users: its bot, and the people of the messenger, e.g. @whatsapp_4915111111111:server.
-const BRIDGE_USER = /^@(telegram|whatsapp|signal|instagram|messenger)(?:_.+|bot):/;
+const BRIDGE_USER = /^@(?:own[0-9a-f]{10}_)?(telegram|whatsapp|signal|instagram|messenger)(?:_.+|bot):/;
 
 const NETWORK_NAMES: Record<string, string> = {
     telegram: "Telegram",

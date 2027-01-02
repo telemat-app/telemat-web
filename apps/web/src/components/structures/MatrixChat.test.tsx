@@ -88,6 +88,7 @@ import CreateRoomDialog from "../views/dialogs/CreateRoomDialog.tsx";
 vi.mock("../views/elements/TelematWallpaper", () => ({
     TelematWallpaper: () => null,
     TelematWallpaperPatch: () => null,
+    TelematWallpaperInStyles: () => null,
 }));
 
 // Telemat's home page is its own; here it only has to be there, with what Element's is known by.

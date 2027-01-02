@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { describe, expect, it } from "vitest";
 
-import { connectFacts, connectWays } from "./connectWays";
+import { connectFacts, connectFactsOnPhone, connectWays } from "./connectWays";
 
 const flows = (...ids: string[]): { id: string; name: string; description: string }[] =>
     ids.map((id) => ({ id, name: `Name of ${id}`, description: "" }));
@@ -57,5 +57,14 @@ describe("connectFacts", () => {
         const [, readers] = connectFacts("whatsapp", "WhatsApp");
         expect(readers.title).toBe("Whoever runs this server could read them");
         expect(readers.detail).toContain("WhatsApp encrypts them end to end, but the copies here aren't");
+    });
+});
+
+describe("connectFactsOnPhone", () => {
+    it("says what whoever runs the server can still see", () => {
+        const facts = connectFactsOnPhone("Telegram", "Vera Example");
+        expect(facts.map((fact) => fact.title)).toContain("Nobody else can read your messages");
+        expect(facts[1].detail).toContain("Vera Example could see the names of people and groups");
+        expect(connectFactsOnPhone("Telegram")[1].detail).toContain("Whoever runs the server");
     });
 });

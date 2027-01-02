@@ -9,7 +9,7 @@ import { EventType, KnownMembership, type MatrixEvent, type Room } from "matrix-
 import { isBridged } from "./origin";
 import { isOneToOne } from "./people";
 
-const BRIDGE_BOT = /^@(?:telegram|whatsapp|signal|instagram|messenger)bot:/;
+const BRIDGE_BOT = /^@(?:own[0-9a-f]{10}_)?(?:telegram|whatsapp|signal|instagram|messenger)bot:/;
 /** How long after a bridged group was made its members still come in, as the bridge adds them. */
 const SETTING_UP_MS = 10 * 60 * 1000;
 

@@ -8,7 +8,7 @@ import { KnownMembership } from "matrix-js-sdk/src/types";
 import { type Room } from "matrix-js-sdk/src/matrix";
 
 // The bridges' bots, e.g. @whatsappbot:server.
-const BRIDGE_BOT = /^@(telegram|whatsapp|signal|instagram|messenger)bot:/;
+const BRIDGE_BOT = /^@(?:own[0-9a-f]{10}_)?(telegram|whatsapp|signal|instagram|messenger)bot:/;
 
 /**
  * A chat with a bridge's bot, where the bridges are logged in and set up: only the user and the bot are in it. The

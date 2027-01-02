@@ -21,6 +21,31 @@ export const NETWORKS: { bridge: string; name: string }[] = [
     { bridge: "signal", name: "Signal" },
 ];
 
+/** How the homeserver knows the user's own bridge to a messenger, on a device of theirs (own_bridges.py). */
+export const ownBridge = (network: string): string => `own-${network}`;
+export const isOwnBridge = (bridge: string): boolean => bridge.startsWith("own-");
+
+/** The messengers the user has connected on a device of theirs, and those the server lets them. */
+export async function getOwnBridges(): Promise<{ registered: string[]; possible: string[] }> {
+    const client = MatrixClientPeg.safeGet();
+    const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/own_bridges`);
+    const response = await authedFetch(client, url, {}).catch(() => undefined);
+    const result = response?.ok ? await response.json().catch(() => ({})) : {};
+    return {
+        registered: (result.bridges ?? []).map((bridge: { network: string }) => bridge.network),
+        possible: result.networks ?? [],
+    };
+}
+
+/** The server's bridges, and the user's own. */
+export async function getBridges(): Promise<{ bridge: string; name: string }[]> {
+    const { registered } = await getOwnBridges();
+    return NETWORKS.flatMap((network) => [
+        network,
+        ...(registered.includes(network.bridge) ? [{ ...network, bridge: ownBridge(network.bridge) }] : []),
+    ]);
+}
+
 /** A text of the API: a plain string, or a localisable message with its text. */
 export type Text = string | { text?: string; message?: string } | undefined;
 
@@ -246,14 +271,19 @@ const BRIDGE_BY_PROTOCOL: Record<string, string> = {
     signal: "signal",
 };
 
-/** The bridge and messenger name of a bridged room, from its m.bridge state. */
+/**
+ * The bridge and messenger name of a bridged room, from its m.bridge state.
+ *
+ * @param bot - the bridge's own user, which tells the user's own bridge from the server's
+ */
 export function roomBridge(
     protocol: { id?: string; displayname?: string } | undefined,
+    bot?: string,
 ): { bridge: string; name: string } | undefined {
     const bridge = protocol?.id ? BRIDGE_BY_PROTOCOL[protocol.id] : undefined;
     return bridge
         ? {
-              bridge,
+              bridge: bot?.startsWith("@own") ? ownBridge(bridge) : bridge,
               name: (protocol?.displayname ?? bridge).replace(/^Facebook /, ""),
           }
         : undefined;

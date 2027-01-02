@@ -112,6 +112,24 @@ export function scanHelp(bridge: string): string | undefined {
     return KNOWN[bridge]?.qr?.detail;
 }
 
+/** What a bridge of one's own on the phone means, in place of connectFacts(): the same words as on the phone. */
+export function connectFactsOnPhone(name: string, owner?: string): { title: string; detail: string }[] {
+    return [
+        {
+            title: `${name} is connected on your phone`,
+            detail: `The server never gets access to your ${name} account. ${name}'s own app keeps working.`,
+        },
+        {
+            title: "Nobody else can read your messages",
+            detail: `They go to your other devices end-to-end encrypted. ${owner ?? "Whoever runs the server"} could see the names of people and groups and when there's a message, but not what's in it.`,
+        },
+        {
+            title: "The phone has to be on and online",
+            detail: `Else new messages wait until it is. ${name} doesn't officially support this, and may sign you out or limit your account.`,
+        },
+    ];
+}
+
 /** Messengers whose chats are end-to-end encrypted, which their copies on the server aren't. */
 const ENCRYPTED = ["whatsapp", "signal"];
 

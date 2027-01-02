@@ -6,7 +6,7 @@ Please see LICENSE files in the repository root for full details.
 
 import { TypedEventEmitter } from "matrix-js-sdk/src/matrix";
 
-import { type BridgeLogin, getLogins, NETWORKS } from "./bridgeLogin";
+import { type BridgeLogin, getBridges, getLogins } from "./bridgeLogin";
 
 export const CONNECTIONS_UPDATE_EVENT = "telemat.connections_update";
 
@@ -52,7 +52,7 @@ class Connections extends TypedEventEmitter<
 
     public async check(): Promise<void> {
         const found = await Promise.all(
-            NETWORKS.map(async ({ bridge, name }) => {
+            (await getBridges()).map(async ({ bridge, name }) => {
                 // A bridge that can't be asked says nothing about its accounts.
                 const logins = await getLogins(bridge).catch((): BridgeLogin[] => []);
                 return logins.flatMap((login) => {

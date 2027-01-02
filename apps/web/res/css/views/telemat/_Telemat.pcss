@@ -2605,6 +2605,24 @@ Please see LICENSE files in the repository root for full details.
     }
 }
 
+/* The same behind the title of a dialog, like the settings, and of the panel on the right. */
+.mx_Dialog:not(.mx_Dialog_lightbox *),
+.mx_RightPanel {
+    isolation: isolate;
+
+    &::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0 0 auto;
+        height: 132px;
+        background: var(--telemat-ornament, none) center top;
+        opacity: calc(var(--telemat-ornament-opacity, 0) * 0.8);
+        mask-image: linear-gradient(#000 20%, transparent);
+        pointer-events: none;
+    }
+}
+
 /* Behind what can be done from the home page, and clear of it. */
 .mx_TelematWallpaper_home {
     mask-image: radial-gradient(ellipse 420px 480px at 50% 45%, transparent 55%, #000 130%);

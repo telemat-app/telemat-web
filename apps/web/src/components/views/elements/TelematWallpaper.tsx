@@ -45,6 +45,27 @@ export function TelematWallpaperPatch({ className }: { className: string }): JSX
     return <OrnamentLayer id={id} strength={settings.wallpaper?.strength} className={className} />;
 }
 
+/** Lets the styles draw a patch of the same ornament behind the titles of dialogs and of the panel on the right. */
+export function TelematWallpaperInStyles(): null {
+    const settings = useAccountData<TelematSettings>(useMatrixClientContext(), "app.telemat.settings" as never);
+    const isDark = useIsDark();
+    const id = wallpaperOf(settings, undefined, useHour());
+    const url = id && ornamentUrl(id, isDark);
+    const opacity = OPACITY[settings.wallpaper?.strength ?? "medium"] ?? OPACITY.medium;
+    useEffect(() => {
+        const { style } = document.documentElement;
+        // The address is read from the stylesheet's folder otherwise.
+        if (url) style.setProperty("--telemat-ornament", `url("${new URL(url, document.baseURI).href}")`);
+        else style.removeProperty("--telemat-ornament");
+        style.setProperty("--telemat-ornament-opacity", String(opacity));
+        return () => {
+            style.removeProperty("--telemat-ornament");
+            style.removeProperty("--telemat-ornament-opacity");
+        };
+    }, [url, opacity]);
+    return null;
+}
+
 interface LayerProps {
     id?: string;
     strength?: WallpaperStrength;

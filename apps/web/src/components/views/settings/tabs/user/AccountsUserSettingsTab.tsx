@@ -12,7 +12,15 @@ import { SettingsSubsectionText } from "../../shared/SettingsSubsection";
 import { SettingsSection } from "../../shared/SettingsSection";
 import Spinner from "../../../elements/Spinner";
 import { LoginFlowView } from "../../TelematConnect";
-import { type BridgeLogin, getLogins, logout, NETWORKS } from "../../../../../telemat/bridgeLogin";
+import {
+    type BridgeLogin,
+    getLogins,
+    getOwnBridges,
+    isOwnBridge,
+    logout,
+    NETWORKS,
+    ownBridge,
+} from "../../../../../telemat/bridgeLogin";
 import { MessengerIcon } from "../../../../../telemat/MessengerIcon";
 
 /**
@@ -34,16 +42,34 @@ export default function AccountsUserSettingsTab(): JSX.Element {
     );
 }
 
+interface Account {
+    bridge: string;
+    login: BridgeLogin;
+}
+
+/** The accounts on the server's bridge, and on the user's own; [ownError] when its device can't be reached. */
+async function getAccounts(network: string): Promise<{ accounts: Account[]; ownError?: string }> {
+    const on = async (bridge: string): Promise<Account[]> =>
+        (await getLogins(bridge)).map((login) => ({ bridge, login }));
+    const accounts = await on(network);
+    if (!(await getOwnBridges()).registered.includes(network)) return { accounts };
+    try {
+        return { accounts: [...accounts, ...(await on(ownBridge(network)))] };
+    } catch (e) {
+        return { accounts, ownError: (e as Error).message };
+    }
+}
+
 function NetworkRow({ bridge, name }: { bridge: string; name: string }): JSX.Element {
-    const [logins, setLogins] = useState<BridgeLogin[] | null>(null);
+    const [accounts, setAccounts] = useState<Account[] | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [connecting, setConnecting] = useState(false);
 
     const refresh = useCallback(() => {
-        getLogins(bridge)
-            .then((l) => {
-                setLogins(l);
-                setError(null);
+        getAccounts(bridge)
+            .then(({ accounts, ownError }) => {
+                setAccounts(accounts);
+                setError(ownError ?? null);
             })
             .catch((e) => setError(e.message));
     }, [bridge]);
@@ -56,17 +82,19 @@ function NetworkRow({ bridge, name }: { bridge: string; name: string }): JSX.Ele
                 <span className="mx_TelematAccount_name">{name}</span>
                 {!connecting && (
                     <Button kind="secondary" size="md" onClick={() => setConnecting(true)}>
-                        {logins?.length ? "Connect another" : "Connect"}
+                        {accounts?.length ? "Connect another" : "Connect"}
                     </Button>
                 )}
             </div>
             {error && <div className="mx_TelematAccount_error">{error}</div>}
-            {logins === null && !error && <Spinner size={16} />}
-            {logins?.map((login) => (
-                <div key={login.id} className="mx_TelematAccount_login">
+            {accounts === null && !error && <Spinner size={16} />}
+            {accounts?.map(({ bridge: on, login }) => (
+                <div key={on + login.id} className="mx_TelematAccount_login">
                     <span>
                         {login.name || login.id}
-                        <span className="mx_TelematAccount_state"> · {stateText(login)}</span>
+                        <span className="mx_TelematAccount_state">
+                            {isOwnBridge(on) && " · on your phone"} · {stateText(login)}
+                        </span>
                     </span>
                     <Button
                         kind="tertiary"
@@ -74,7 +102,7 @@ function NetworkRow({ bridge, name }: { bridge: string; name: string }): JSX.Ele
                         destructive
                         onClick={() => {
                             if (!confirm(`Disconnect ${login.name || login.id} from Telemat? Its chats stay.`)) return;
-                            logout(bridge, login.id).then(refresh, (e) => setError(e.message));
+                            logout(on, login.id).then(refresh, (e) => setError(e.message));
                         }}
                     >
                         Disconnect

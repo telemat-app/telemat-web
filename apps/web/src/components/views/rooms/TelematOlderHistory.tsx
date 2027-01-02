@@ -21,8 +21,8 @@ type State = "loading" | "more" | "done" | "unsupported" | "error";
  * WhatsApp) once the user has scrolled up to here, part by part, and when there's none left, that the chat is whole.
  */
 export default function TelematOlderHistory({ room }: { room: Room }): JSX.Element | null {
-    const protocol = room.currentState.getStateEvents("m.bridge")[0]?.getContent()?.protocol;
-    const network = roomBridge(protocol);
+    const bridge = room.currentState.getStateEvents("m.bridge")[0]?.getContent();
+    const network = roomBridge(bridge?.protocol, bridge?.bridgebot);
     const [state, setState] = useState<State>("loading");
     const [error, setError] = useState<string | null>(null);
 

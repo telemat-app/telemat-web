@@ -41,7 +41,7 @@ export interface StoredPeople {
 }
 
 /** A bridge's own user, not a person. */
-const BRIDGE_BOT = /^@(?:telegram|whatsapp|signal|instagram|messenger)bot:/;
+const BRIDGE_BOT = /^@(?:own[0-9a-f]{10}_)?(?:telegram|whatsapp|signal|instagram|messenger)bot:/;
 
 type PeopleEventHandlerMap = {
     [PEOPLE_UPDATE_EVENT]: () => void;

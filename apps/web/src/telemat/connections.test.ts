@@ -11,7 +11,10 @@ import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { connections } from "./connections";
 import { getLogins } from "./bridgeLogin";
 
-vi.mock("./bridgeLogin", () => ({ NETWORKS: [{ bridge: "whatsapp", name: "WhatsApp" }], getLogins: vi.fn() }));
+vi.mock("./bridgeLogin", () => ({
+    getBridges: async () => [{ bridge: "whatsapp", name: "WhatsApp" }],
+    getLogins: vi.fn(),
+}));
 
 const answer = (...states: string[]): void => {
     const logins = states.map((state_event, i) => ({ id: `${i}`, name: `+42${i}`, state: { state_event } }));

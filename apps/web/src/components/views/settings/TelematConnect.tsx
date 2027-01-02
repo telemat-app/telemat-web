@@ -6,7 +6,13 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX, useCallback, useEffect, useState } from "react";
 import { Button } from "@vector-im/compound-web";
-import { ChatIcon, LinkIcon, VisibilityOnIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
+import {
+    ChatIcon,
+    LinkIcon,
+    LockIcon,
+    MobileIcon,
+    VisibilityOnIcon,
+} from "@vector-im/compound-design-tokens/assets/web/icons";
 
 import Modal from "../../../Modal";
 import BaseDialog from "../dialogs/BaseDialog";
@@ -16,22 +22,39 @@ import {
     cancelLogin,
     cookiesFromPaste,
     getFlows,
+    getLogins,
+    getOwnBridges,
     getServerInfo,
     type LoginFlow,
     type LoginStep,
     NETWORKS,
+    ownBridge,
     type ServerInfo,
     startLogin,
     submitStep,
     text,
 } from "../../../telemat/bridgeLogin";
-import { connectFacts, connectWays, scanHelp } from "../../../telemat/connectWays";
+import { connectFacts, connectFactsOnPhone, connectWays, scanHelp } from "../../../telemat/connectWays";
 import { MessengerIcon } from "../../../telemat/MessengerIcon";
 import { isPhone } from "../../../telemat/phone";
 
+const ANDROID_APP = "https://github.com/telemat-app/telemat-android/releases/latest";
+
+/** Where a messenger gets connected: with a bridge on the user's phone, already there or to come, or on the server. */
+type Place = "phone" | "phone to come" | "server";
+
+/** On the phone unless the server doesn't let it, or the user has an account of the messenger on the server already. */
+async function findPlace(network: string): Promise<{ place: Place; onPhone?: Place }> {
+    const { registered, possible } = await getOwnBridges();
+    if (!possible.includes(network)) return { place: "server" };
+    const onPhone = registered.includes(network) ? "phone" : "phone to come";
+    const logins = await getLogins(network).catch(() => []);
+    return { place: logins.length > 0 ? "server" : onPhone, onPhone };
+}
+
 /** Walks through a bridge's login: the way to sign in, then each step the bridge asks for, until it's connected. */
 export function LoginFlowView({
-    bridge,
+    bridge: network,
     name,
     onDone,
 }: {
@@ -39,6 +62,8 @@ export function LoginFlowView({
     name: string;
     onDone: () => void;
 }): JSX.Element {
+    const [{ place, onPhone }, setPlace] = useState<{ place?: Place; onPhone?: Place }>({});
+    const bridge = place === "phone" ? ownBridge(network) : network;
     const [flows, setFlows] = useState<LoginFlow[] | null>(null);
     const [step, setStep] = useState<LoginStep | null>(null);
     const [busy, setBusy] = useState(false);
@@ -46,8 +71,35 @@ export function LoginFlowView({
     const [showOther, setShowOther] = useState(false);
 
     useEffect(() => {
-        getFlows(bridge).then(setFlows, (e) => setError(e.message));
-    }, [bridge]);
+        findPlace(network).then(setPlace, () => setPlace({ place: "server" }));
+    }, [network]);
+
+    useEffect(() => {
+        if (!place || place === "phone to come") return;
+        let current = true;
+        setFlows(null);
+        setError(null);
+        getFlows(bridge).then(
+            (f) => current && setFlows(f),
+            (e) => current && setError(e.message),
+        );
+        return () => {
+            current = false;
+        };
+    }, [place, bridge]);
+
+    const otherPlace = onPhone && (
+        <Button
+            kind="tertiary"
+            size="md"
+            disabled={busy}
+            onClick={() => setPlace({ place: place === "server" ? onPhone : "server", onPhone })}
+        >
+            {place === "server"
+                ? "Connect it on your phone instead"
+                : "Connect it on the server instead, without a phone"}
+        </Button>
+    );
 
     const run = useCallback((next: Promise<LoginStep>) => {
         setBusy(true);
@@ -97,13 +149,32 @@ export function LoginFlowView({
                 onSubmit={(fields) => run(submitStep(bridge, step, fields))}
             />
         );
-    } else if (!flows) {
-        body = <Spinner size={20} />;
-    } else {
-        const { main, other } = connectWays(bridge, flows, isPhone());
+    } else if (place === "phone to come") {
         body = (
             <>
-                <ConnectFacts bridge={bridge} name={name} />
+                <ConnectFacts bridge={network} name={name} onPhone={true} />
+                <p>
+                    Get{" "}
+                    <a href={ANDROID_APP} target="_blank" rel="noreferrer noopener">
+                        Telemat for Android
+                    </a>
+                    , sign in, and connect {name} there, in Settings → Messengers. Your chats then show up here too.
+                </p>
+                {otherPlace}
+            </>
+        );
+    } else if (!flows) {
+        body = (
+            <>
+                {!error && <Spinner size={20} />}
+                {otherPlace}
+            </>
+        );
+    } else {
+        const { main, other } = connectWays(network, flows, isPhone());
+        body = (
+            <>
+                <ConnectFacts bridge={network} name={name} onPhone={place === "phone"} />
                 <div className="mx_TelematAccount_flows">
                     {[...main, ...(showOther ? other : [])].map((way) => (
                         <button
@@ -122,6 +193,7 @@ export function LoginFlowView({
                             Other ways
                         </Button>
                     )}
+                    {otherPlace}
                 </div>
             </>
         );
@@ -159,7 +231,7 @@ function StepView({
         const display = step.display_and_wait;
         return (
             <div className="mx_TelematAccount_display">
-                <p>{(display?.type === "qr" && scanHelp(bridge)) || instructions}</p>
+                <p>{(display?.type === "qr" && scanHelp(bridge.replace("own-", ""))) || instructions}</p>
                 {display?.type === "qr" && display.data && <QRCode data={display.data} width={220} />}
                 {(display?.type === "code" || display?.type === "emoji") && (
                     <div className="mx_TelematAccount_code">{display.data}</div>
@@ -274,13 +346,15 @@ function inputType(type: string): string {
  * What connecting a messenger means for the user's chats, said before they do it: where they're kept, who could read
  * them, and how to undo it. The same words are in Telemat for Android, and in full in the privacy policy.
  */
-function ConnectFacts({ bridge, name }: { bridge: string; name: string }): JSX.Element {
+function ConnectFacts({ bridge, name, onPhone }: { bridge: string; name: string; onPhone: boolean }): JSX.Element {
     const [server, setServer] = useState<ServerInfo>({});
     useEffect(() => {
         getServerInfo().then(setServer, () => {});
     }, []);
-    const facts = connectFacts(bridge, name, server.owner);
-    const icons = [<ChatIcon key="0" />, <VisibilityOnIcon key="1" />, <LinkIcon key="2" />];
+    const facts = onPhone ? connectFactsOnPhone(name, server.owner) : connectFacts(bridge, name, server.owner);
+    const icons = onPhone
+        ? [<MobileIcon key="0" />, <LockIcon key="1" />, <LinkIcon key="2" />]
+        : [<ChatIcon key="0" />, <VisibilityOnIcon key="1" />, <LinkIcon key="2" />];
     return (
         <ul className="mx_TelematConnectFacts">
             {facts.map(({ title, detail }, i) => (

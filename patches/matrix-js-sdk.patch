@@ -26,7 +26,7 @@ diff --git a/src/models/room-member.ts b/src/models/room-member.ts
  
 +// Telemat: the IDs bridges make for people, e.g. @telegram_123:example.org, which say nothing to anyone: their messenger
 +// instead, with the phone number where that's the ID (see telemat/origin.ts of the app).
-+const BRIDGED_ID = /^@(telegram|whatsapp|signal|instagram|messenger)_([^:]+):/;
++const BRIDGED_ID = /^@(?:own[0-9a-f]{10}_)?(telegram|whatsapp|signal|instagram|messenger)_([^:]+):/;
 +const MESSENGERS: Record<string, string> = {
 +    telegram: "Telegram",
 +    whatsapp: "WhatsApp",

@@ -22,7 +22,7 @@ import {
     getContacts,
     getGroupTypes,
     getLogins,
-    NETWORKS,
+    getBridges,
     roomBridge,
     searchUsers,
 } from "../../telemat/bridgeLogin";
@@ -40,7 +40,7 @@ const ALL: Network = { bridge: "all", name: "All" };
 const FREQUENT_COUNT = 12;
 const SEARCH_DELAY_MS = 300;
 // The bridges' bots, e.g. @whatsappbot:server, in the rooms of the chats they bridge.
-const BRIDGE_BOT = /^@[a-z]+bot:/;
+const BRIDGE_BOT = /^@(?:own[0-9a-f]{10}_)?[a-z]+bot:/;
 
 /** Lowercase and without accents, to match names like a messenger's search. */
 function searchable(text: string): string {
@@ -64,8 +64,8 @@ export function matchesQuery(name: string, query: string): boolean {
 
 /** The messenger of a chat, from its m.bridge state; Matrix for one that isn't bridged. */
 function chatNetwork(room: Room): Network {
-    const protocol = room.currentState.getStateEvents("m.bridge")[0]?.getContent()?.protocol;
-    return roomBridge(protocol) ?? MATRIX;
+    const bridge = room.currentState.getStateEvents("m.bridge")[0]?.getContent();
+    return roomBridge(bridge?.protocol, bridge?.bridgebot) ?? MATRIX;
 }
 
 /** The user's chats, most recent first, with their messenger: private ones only when [privateOnly]. */
@@ -101,16 +101,20 @@ export function useConnectedNetworks(): Network[] | null {
     const [connected, setConnected] = useState<Network[] | null>(null);
     useEffect(() => {
         let cancelled = false;
-        void Promise.all(
-            NETWORKS.map((network) =>
-                getLogins(network.bridge).then(
-                    (logins) => (logins.length > 0 ? network : null),
-                    () => null,
+        void getBridges()
+            .then((bridges) =>
+                Promise.all(
+                    bridges.map((network) =>
+                        getLogins(network.bridge).then(
+                            (logins) => (logins.length > 0 ? network : null),
+                            () => null,
+                        ),
+                    ),
                 ),
-            ),
-        ).then((result) => {
-            if (!cancelled) setConnected(result.filter((n): n is Network => n !== null));
-        });
+            )
+            .then((result) => {
+                if (!cancelled) setConnected(result.filter((n): n is Network => n !== null));
+            });
         return () => {
             cancelled = true;
         };
@@ -200,8 +204,10 @@ export function NewChat({ group, onGroupChange, initialText, groupButton, onOpen
                         }
                         onClick={() => setChosen(network)}
                     >
-                        {network.bridge === ALL.bridge ? null : logos[PROTOCOL_BY_BRIDGE[network.bridge]] ? (
-                            <img src={logos[PROTOCOL_BY_BRIDGE[network.bridge]]} alt="" />
+                        {network.bridge === ALL.bridge ? null : logos[
+                              PROTOCOL_BY_BRIDGE[network.bridge.replace("own-", "")]
+                          ] ? (
+                            <img src={logos[PROTOCOL_BY_BRIDGE[network.bridge.replace("own-", "")]]} alt="" />
                         ) : network.bridge === MATRIX.bridge ? (
                             <span className="mx_TelematHome_networkMark">[m]</span>
                         ) : null}
@@ -417,9 +423,9 @@ function PeoplePicker({
         ? "Name, @username or phone number"
         : isMatrix
           ? "Name or @user:server"
-          : network.bridge === "telegram"
+          : network.bridge.endsWith("telegram")
             ? "Name, @username or phone number"
-            : network.bridge === "whatsapp" || network.bridge === "signal"
+            : network.bridge.endsWith("whatsapp") || network.bridge === "signal"
               ? "Name or phone number, with the country code"
               : "Name or username";
 
