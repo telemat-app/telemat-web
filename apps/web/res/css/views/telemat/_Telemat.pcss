@@ -3459,3 +3459,129 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         height: 22px;
     }
 }
+
+/* A point cloud or 3D model in a chat: its picture, and the viewer it opens. */
+.mx_TelematModel {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--cpd-space-1x) var(--cpd-space-2x);
+    width: min(320px, 100%);
+    padding: 4px 4px var(--cpd-space-2x);
+    border: none;
+    border-radius: var(--cpd-space-3x);
+    background: var(--cpd-color-bg-subtle-secondary);
+    color: var(--cpd-color-text-primary);
+    font: var(--cpd-font-body-md-regular);
+    text-align: start;
+    cursor: pointer;
+}
+
+.mx_TelematModel_picture {
+    position: relative;
+    grid-column: 1 / -1;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 8 / 5;
+    overflow: hidden;
+    border-radius: var(--cpd-space-2x);
+    background: rgb(33 36 41);
+    color: #fff;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    > svg {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+.mx_TelematModel_badge {
+    position: absolute;
+    inset: auto auto var(--cpd-space-2x) var(--cpd-space-2x);
+    padding: 1px var(--cpd-space-2x);
+    border-radius: var(--cpd-space-3x);
+    background: rgb(0 0 0 / 60%);
+    font: var(--cpd-font-body-xs-semibold);
+}
+
+.mx_TelematModel_name {
+    padding-inline-start: var(--cpd-space-2x);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Before the time, which is in the corner. */
+.mx_TelematModel_size {
+    padding-inline-end: 56px;
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+}
+
+.mx_TelematModelDialog {
+    /* What's around a picture in its dialog closes it; here nothing is around. */
+    pointer-events: all;
+    position: fixed;
+    inset: 0;
+    background: rgb(33 36 41);
+    color: #fff;
+}
+
+.mx_TelematModelDialog_canvas {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    cursor: grab;
+
+    &:active {
+        cursor: grabbing;
+    }
+}
+
+.mx_TelematModelDialog_bar {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: calc(var(--cpd-space-3x) + env(safe-area-inset-top)) var(--cpd-space-4x) var(--cpd-space-6x);
+    background: linear-gradient(rgb(0 0 0 / 55%), transparent);
+
+    > span {
+        flex: 1;
+        min-width: 0;
+        display: grid;
+
+        > * {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+
+    svg {
+        color: #fff;
+    }
+}
+
+.mx_TelematModelDialog_state,
+.mx_TelematModelDialog_hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--cpd-space-6x);
+    pointer-events: none;
+}
+
+.mx_TelematModelDialog_hint {
+    inset: auto 0 calc(var(--cpd-space-4x) + env(safe-area-inset-bottom));
+    padding: 0;
+    opacity: 0.7;
+    font: var(--cpd-font-body-sm-regular);
+}

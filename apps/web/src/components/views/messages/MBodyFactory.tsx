@@ -31,7 +31,9 @@ import { getRedactedBodyViewModelProps } from "../../../viewmodels/room/timeline
 import { VideoBodyViewModel } from "../../../viewmodels/message-body/VideoBodyViewModel";
 import { shouldImageFallbackToFileBody } from "../../../utils/media/imageEvents";
 import { type MediaEventHelper } from "../../../utils/MediaEventHelper";
+import { isModel3d } from "../../../telemat/model3d/parse";
 import { isCircleVideo } from "../../../telemat/transcripts";
+import { TelematModelBody } from "./TelematModelBody";
 import { TelematTranscript } from "./TelematTranscript";
 import { TelematCirclePlayer } from "./TelematCirclePlayer";
 import { MBodyTileViewModel } from "../../../viewmodels/message-body/MBodyTileViewModel";
@@ -52,6 +54,10 @@ export function FileBodyFactory(props: FileBodyProps): JSX.Element {
     // preview file body can't handle this, let the legacy file body handle it
     if (props.mediaEventHelper === undefined) {
         return <LegacyFileBody {...props} />;
+    }
+
+    if (isModel3d(props.mediaEventHelper.fileName)) {
+        return <TelematModelBody mediaEventHelper={props.mediaEventHelper} mxEvent={props.mxEvent} />;
     }
 
     return <PreviewFileBody mediaEventHelper={props.mediaEventHelper} mxEvent={props.mxEvent} />;

@@ -53,6 +53,8 @@ import { addReplyToMessageContent } from "./utils/Reply";
 import ErrorDialog from "./components/views/dialogs/ErrorDialog";
 import UploadFailureDialog from "./components/views/dialogs/UploadFailureDialog";
 import UploadConfirmDialog from "./components/views/dialogs/UploadConfirmDialog";
+import { isModel3d, parseModel3d } from "./telemat/model3d/parse";
+import { pictureOf } from "./telemat/model3d/render";
 import { createThumbnail } from "./utils/image-media";
 import { CIRCLE_KEY } from "./telemat/transcripts";
 import { attachMentions, attachRelation } from "./utils/messages.ts";
@@ -259,6 +261,28 @@ function loadVideoElement(videoFile: File): Promise<HTMLVideoElement> {
         };
         reader.readAsDataURL(videoFile);
     });
+}
+
+/** Telemat: a picture of a point cloud or 3D model, for the chat; nothing when it can't be read. */
+async function infoForModelFile(
+    matrixClient: MatrixClient,
+    roomId: string,
+    file: File,
+): Promise<Pick<ImageInfo, "thumbnail_info" | "thumbnail_url" | "thumbnail_file">> {
+    try {
+        const canvas = await pictureOf(parseModel3d(await file.arrayBuffer(), file.name));
+        const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+        if (!blob) return {};
+        const { url, file: encrypted } = await uploadFile(matrixClient, roomId, blob);
+        return {
+            thumbnail_info: { mimetype: blob.type, size: blob.size, w: canvas.width, h: canvas.height },
+            thumbnail_url: url,
+            thumbnail_file: encrypted,
+        };
+    } catch (e) {
+        logger.warn("Telemat: no picture of a 3D file", e);
+        return {};
+    }
 }
 
 /**
@@ -692,6 +716,9 @@ export default class ContentMessages {
                 }
             } else {
                 content.msgtype = MsgType.File;
+                if (isModel3d(file.name)) {
+                    Object.assign(content.info, await infoForModelFile(matrixClient, roomId, file));
+                }
             }
 
             if (circleDuration) Object.assign(content, { [CIRCLE_KEY]: true });
