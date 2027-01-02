@@ -21,6 +21,7 @@ import Modal from "../Modal";
 import { doMaybeLocalRoomAction } from "../utils/local-room";
 import { attachMentions } from "../utils/messages";
 import { addReplyToMessageContent } from "../utils/Reply";
+import { type PhotoEdits } from "./photoEdits";
 import { deleteMedia, mediaUris, scheduledMessages } from "./scheduled";
 
 /** A file attached to a message that's being written. */
@@ -29,6 +30,9 @@ export interface Attachment {
     file: File;
     /** Shows a photo or a video before it's sent. */
     previewUrl?: string;
+    /** What was attached and what was done to it, for a photo that was edited, which editing goes on from. */
+    original?: File;
+    edits?: PhotoEdits;
 }
 
 /** Emitted with the key of the composer whose attachments changed. */
@@ -64,6 +68,20 @@ class ComposerAttachments extends TypedEventEmitter<
         }));
         this.set(key, [...this.get(key), ...added]);
         return added;
+    }
+
+    /** Puts the edited photo in the place of the one attached. */
+    public edit(key: string, id: number, file: File, original: File, edits: PhotoEdits): void {
+        const before = this.get(key).filter((attachment) => attachment.id === id);
+        this.set(
+            key,
+            this.get(key).map((attachment) =>
+                attachment.id === id
+                    ? { id, file, original, edits, previewUrl: URL.createObjectURL(file) }
+                    : attachment,
+            ),
+        );
+        this.release(before);
     }
 
     public remove(key: string, id: number): void {

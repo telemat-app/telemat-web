@@ -11,6 +11,7 @@ import Modal from "../../../Modal";
 import { type Attachment, ATTACHMENTS_UPDATE_EVENT, composerAttachments } from "../../../telemat/attachments";
 import { fileSize } from "../../../utils/FileUtils";
 import ImageView from "../elements/ImageView";
+import { canEditPhoto, TelematPhotoEditor } from "./TelematPhotoEditor";
 
 function countText(attachments: Attachment[]): string {
     const count = attachments.length;
@@ -18,7 +19,8 @@ function countText(attachments: Attachment[]): string {
     return `${count} ${noun}${count === 1 ? "" : "s"} attached`;
 }
 
-function Preview({ file, previewUrl }: Attachment): JSX.Element {
+function Preview({ attachment, attachmentsKey }: { attachment: Attachment; attachmentsKey: string }): JSX.Element {
+    const { file, previewUrl } = attachment;
     if (previewUrl && file.type.startsWith("image/")) {
         return (
             <button
@@ -26,13 +28,21 @@ function Preview({ file, previewUrl }: Attachment): JSX.Element {
                 className="mx_TelematAttachments_media"
                 title={file.name}
                 onClick={() =>
-                    Modal.createDialog(
-                        ImageView,
-                        { src: previewUrl, name: file.name },
-                        "mx_Dialog_lightbox",
-                        undefined,
-                        true,
-                    )
+                    canEditPhoto(attachment.original ?? file)
+                        ? Modal.createDialog(
+                              TelematPhotoEditor,
+                              { attachmentsKey, attachment },
+                              "mx_Dialog_lightbox",
+                              undefined,
+                              true,
+                          )
+                        : Modal.createDialog(
+                              ImageView,
+                              { src: previewUrl, name: file.name },
+                              "mx_Dialog_lightbox",
+                              undefined,
+                              true,
+                          )
                 }
             >
                 <img src={previewUrl} alt={file.name} />
@@ -71,7 +81,7 @@ export function TelematAttachments({ attachmentsKey }: { attachmentsKey: string 
             <ul>
                 {attachments.map((attachment) => (
                     <li key={attachment.id}>
-                        <Preview {...attachment} />
+                        <Preview attachment={attachment} attachmentsKey={attachmentsKey} />
                         <button
                             type="button"
                             className="mx_TelematAttachments_remove"

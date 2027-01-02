@@ -3676,3 +3676,118 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
         font: var(--cpd-font-body-sm-regular);
     }
 }
+
+/* An attached photo, opened out of the message box over the chat, to crop, draw and write on. */
+.mx_TelematPhotoEditor {
+    pointer-events: all;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--cpd-space-2x);
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    color: #fff;
+    animation: mx_TelematPhotoEditor_open 0.18s ease;
+
+    svg {
+        color: #fff;
+    }
+}
+
+/* The chat is still seen behind it. */
+.mx_Dialog_wrapper:has(.mx_TelematPhotoEditor) .mx_Dialog_background {
+    background-color: #000;
+    opacity: 0.84;
+}
+
+@keyframes mx_TelematPhotoEditor_open {
+    from {
+        opacity: 0;
+        transform: translateY(12%) scale(0.85);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mx_TelematPhotoEditor {
+        animation: none;
+    }
+}
+
+.mx_TelematPhotoEditor_bar {
+    display: flex;
+    align-items: center;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-2x) var(--cpd-space-4x);
+
+    .mx_TelematPhotoEditor_on {
+        background: #fff;
+
+        svg {
+            color: #000;
+        }
+    }
+}
+
+.mx_TelematPhotoEditor_space {
+    flex: 1;
+}
+
+.mx_TelematPhotoEditor_stage {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    margin: 0 var(--cpd-space-4x);
+    overflow: hidden;
+
+    canvas {
+        touch-action: none;
+    }
+
+    .mx_TelematPhotoEditor_active {
+        cursor: crosshair;
+    }
+}
+
+.mx_TelematPhotoEditor_options {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-height: 44px;
+
+    input {
+        min-width: 220px;
+        padding: var(--cpd-space-2x) var(--cpd-space-4x);
+        border: none;
+        border-radius: 20px;
+        background: rgb(255 255 255 / 15%);
+        color: #fff;
+        font: var(--cpd-font-body-md-regular);
+    }
+
+    [data-kind="tertiary"] {
+        color: #fff;
+    }
+}
+
+.mx_TelematPhotoEditor_color,
+.mx_TelematPhotoEditor_width {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 50%);
+    border-radius: 50%;
+    background: none;
+    cursor: pointer;
+
+    &[aria-pressed="true"] {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
+    }
+
+    > span {
+        border-radius: 50%;
+        background: #fff;
+    }
+}
