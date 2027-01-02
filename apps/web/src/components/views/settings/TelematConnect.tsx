@@ -34,6 +34,7 @@ import {
     submitStep,
     text,
 } from "../../../telemat/bridgeLogin";
+import { copyPlaintext } from "../../../utils/strings";
 import { connectFacts, connectFactsOnPhone, connectWays, scanHelp } from "../../../telemat/connectWays";
 import { MessengerIcon } from "../../../telemat/MessengerIcon";
 import { isPhone } from "../../../telemat/phone";
@@ -236,6 +237,7 @@ function StepView({
                 {(display?.type === "code" || display?.type === "emoji") && (
                     <div className="mx_TelematAccount_code">{display.data}</div>
                 )}
+                {display?.type === "code" && display.data && <CopyCode code={display.data} />}
                 <Spinner size={16} />
             </div>
         );
@@ -288,6 +290,10 @@ function StepView({
             }}
         >
             {instructions && <p>{instructions}</p>}
+            {isPhone() && step.step_id.includes("telegram.login.code") && (
+                // The chat Telegram sends its codes in.
+                <a href="tg://openmessage?user_id=777000">Open Telegram to copy the code</a>
+            )}
             {fields.map((field) => (
                 <label key={field.id} className="mx_TelematAccount_field">
                     <span>{text(field.name)}</span>
@@ -326,6 +332,15 @@ function StepView({
                 {busy ? "…" : "Continue"}
             </Button>
         </form>
+    );
+}
+
+function CopyCode({ code }: { code: string }): JSX.Element {
+    const [isCopied, setIsCopied] = useState(false);
+    return (
+        <Button kind="secondary" size="md" onClick={() => void copyPlaintext(code).then(setIsCopied)}>
+            {isCopied ? "Copied" : "Copy the code"}
+        </Button>
     );
 }
 

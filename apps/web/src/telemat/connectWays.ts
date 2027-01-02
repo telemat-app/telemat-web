@@ -92,8 +92,11 @@ export function connectWays(bridge: string, flows: LoginFlow[], onPhone: boolean
     const ways = Object.entries(known).filter(([id]) => offered.has(id));
     if (onPhone) ways.sort(([, a], [, b]) => Number(a.isScan ?? false) - Number(b.isScan ?? false));
 
-    const main = ways.filter(([, way]) => !way.isOther).map(([id, way]) => toWay(id, way, onPhone));
-    const other = ways.filter(([, way]) => way.isOther).map(([id, way]) => toWay(id, way, onPhone));
+    // On a phone the messenger is most likely there too: its number comes first, and scanning is for another phone.
+    const isOther = (way: KnownWay): boolean =>
+        way.isOther || (onPhone && !!way.isScan && ways.some(([, known]) => !known.isScan && !known.isOther));
+    const main = ways.filter(([, way]) => !isOther(way)).map(([id, way]) => toWay(id, way, onPhone));
+    const other = ways.filter(([, way]) => isOther(way)).map(([id, way]) => toWay(id, way, onPhone));
     // What a newer bridge adds is in its own words.
     const added = flows
         .filter((flow) => !known[flow.id] && !HIDDEN.includes(flow.id))

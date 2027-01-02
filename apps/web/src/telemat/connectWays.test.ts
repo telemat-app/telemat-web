@@ -20,10 +20,12 @@ describe("connectWays", () => {
         expect(other).toEqual([]);
     });
 
-    it("has the code to scan last on a phone, which can't scan its own screen", () => {
-        const { main } = connectWays("whatsapp", flows("qr", "phone"), true);
-        expect(idsOf(main)).toEqual(["phone", "qr"]);
-        expect(main[1].detail).toContain("second screen");
+    it("has the code to scan among the other ways on a phone, which can't scan its own screen", () => {
+        const { main, other } = connectWays("whatsapp", flows("qr", "phone"), true);
+        expect(idsOf(main)).toEqual(["phone"]);
+        expect(idsOf(other)).toEqual(["qr"]);
+        expect(connectWays("signal", flows("qr"), true).main).toHaveLength(1);
+        expect(other[0].detail).toContain("second screen");
     });
 
     it("offers a password first, and cookies as another way", () => {
