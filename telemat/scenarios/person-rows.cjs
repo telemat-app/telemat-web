@@ -35,19 +35,19 @@ const L = require("./lib.cjs");
             await p.waitForTimeout(700);
         }
     };
-    const line = (r) => p.locator(`[role=option] [data-telemat-room="${r}"]`);
+    const line = (r) => p.locator(`[data-telemat-room="${r}"]`);
     await step("list", async () => {
         await p.waitForTimeout(1500);
         console.log((await rows()).join("\n"));
     });
     await step("whatsapp", async () => {
-        await line(R.annaW).click();
+        await line(R.annaW).click({ position: { x: 90, y: 14 } });
         await p.waitForTimeout(1800);
         console.log("W", R.annaW.slice(0, 8), await open());
     });
     await back();
     await step("telegram", async () => {
-        await line(R.annaT).click();
+        await line(R.annaT).click({ position: { x: 90, y: 14 } });
         await p.waitForTimeout(1500);
         console.log("T", R.annaT.slice(0, 8), await open());
     });
@@ -100,7 +100,7 @@ const L = require("./lib.cjs");
         await p.waitForTimeout(1800);
     });
     await step("darkchat", async () => {
-        await line(R.annaT).click();
+        await line(R.annaT).click({ position: { x: 90, y: 14 } });
         await p.waitForTimeout(1800);
     });
     if (L.phone)

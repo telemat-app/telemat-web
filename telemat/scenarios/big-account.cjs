@@ -433,15 +433,17 @@ const NET = ["telegram", "whatsapp", "instagram", "messenger"],
             Math.round(f.at(-1)),
         );
     };
-    for (const w of ["as it is", "no wallpaper"]) {
-        if (w !== "as it is")
-            await p.addStyleTag({
-                content:
-                    "[class*=TelematWallpaper],[class*=mx_TelematOrnament]{display:none!important} .mx_RoomView,.mx_RoomListPanel,.mx_RoomView_timeline,body,#matrixchat *{background-image:none!important;mask-image:none!important;-webkit-mask-image:none!important}",
-            });
-        await frames("list, " + w, ".mx_RoomListPanel [role=listbox], .mx_RoomListPanel");
-        await frames("chat, " + w, ".mx_RoomView_messagePanel");
-    }
+    // A phone is scrolled with a finger, which this can't.
+    if (!phone)
+        for (const w of ["as it is", "no wallpaper"]) {
+            if (w !== "as it is")
+                await p.addStyleTag({
+                    content:
+                        "[class*=TelematWallpaper],[class*=mx_TelematOrnament]{display:none!important} .mx_RoomView,.mx_RoomListPanel,.mx_RoomView_timeline,body,#matrixchat *{background-image:none!important;mask-image:none!important;-webkit-mask-image:none!important}",
+                });
+            await frames("list, " + w, ".mx_RoomListPanel [role=listbox], .mx_RoomListPanel");
+            await frames("chat, " + w, ".mx_RoomView_messagePanel");
+        }
     await p.screenshot({ path: (process.env.OUT || __dirname + "/out") + "/big-account.png" });
     await b.close();
 })().catch((e) => {
