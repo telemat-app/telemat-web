@@ -227,7 +227,7 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Favourite
+            Pin
           </span>
           <div
             class="_container"
@@ -244,6 +244,85 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M15.706 2.637a2 2 0 0 1 2.829 0l2.828 2.828a2 2 0 0 1 0 2.829L9.605 20.052a1 1 0 0 1-.465.263L3.483 21.73a1 1 0 0 1-1.212-1.213l1.414-5.657a1 1 0 0 1 .263-.465zm1.224 7.262L14.102 7.07l-8.544 8.544-.943 3.771 3.771-.943z"
+              fill-rule="evenodd"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Your own name…
+          </span>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M17 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0"
+            />
+            <path
+              d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm14 2v14H5v-3.172l4-4L16.172 19H19l-8.586-8.586a2 2 0 0 0-2.828 0L5 13V5z"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Background…
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -449,7 +528,7 @@ exports[`<RoomSummaryCard /> > has button to edit topic 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Files
+            Media, files and links
           </span>
           <svg
             aria-hidden="true"
@@ -937,7 +1016,7 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Favourite
+            Pin
           </span>
           <div
             class="_container"
@@ -954,6 +1033,85 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M15.706 2.637a2 2 0 0 1 2.829 0l2.828 2.828a2 2 0 0 1 0 2.829L9.605 20.052a1 1 0 0 1-.465.263L3.483 21.73a1 1 0 0 1-1.212-1.213l1.414-5.657a1 1 0 0 1 .263-.465zm1.224 7.262L14.102 7.07l-8.544 8.544-.943 3.771 3.771-.943z"
+              fill-rule="evenodd"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Your own name…
+          </span>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M17 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0"
+            />
+            <path
+              d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm14 2v14H5v-3.172l4-4L16.172 19H19l-8.586-8.586a2 2 0 0 0-2.828 0L5 13V5z"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Background…
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -1159,7 +1317,7 @@ exports[`<RoomSummaryCard /> > renders the room summary 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Files
+            Media, files and links
           </span>
           <svg
             aria-hidden="true"
@@ -1689,7 +1847,7 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Favourite
+            Pin
           </span>
           <div
             class="_container"
@@ -1706,6 +1864,85 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
               class="_ui"
             />
           </div>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              clip-rule="evenodd"
+              d="M15.706 2.637a2 2 0 0 1 2.829 0l2.828 2.828a2 2 0 0 1 0 2.829L9.605 20.052a1 1 0 0 1-.465.263L3.483 21.73a1 1 0 0 1-1.212-1.213l1.414-5.657a1 1 0 0 1 .263-.465zm1.224 7.262L14.102 7.07l-8.544 8.544-.943 3.771 3.771-.943z"
+              fill-rule="evenodd"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Your own name…
+          </span>
+          <svg
+            aria-hidden="true"
+            class="_nav-hint"
+            fill="currentColor"
+            height="24"
+            viewBox="8 0 8 24"
+            width="8"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M8.7 17.3a.95.95 0 0 1-.275-.7q0-.425.275-.7l3.9-3.9-3.9-3.9a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l4.6 4.6q.15.15.213.325.062.175.062.375t-.062.375a.9.9 0 0 1-.213.325l-4.6 4.6a.95.95 0 0 1-.7.275.95.95 0 0 1-.7-.275"
+            />
+          </svg>
+        </button>
+        <button
+          class="_item _interactive"
+          data-kind="primary"
+          role="menuitem"
+        >
+          <svg
+            aria-hidden="true"
+            class="_icon"
+            fill="currentColor"
+            height="24"
+            viewBox="0 0 24 24"
+            width="24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M17 9a2 2 0 1 1-4 0 2 2 0 0 1 4 0"
+            />
+            <path
+              d="M5 3a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm14 2v14H5v-3.172l4-4L16.172 19H19l-8.586-8.586a2 2 0 0 0-2.828 0L5 13V5z"
+            />
+          </svg>
+          <span
+            class="_typography _font-body-md-medium _label"
+          >
+            Background…
+          </span>
           <svg
             aria-hidden="true"
             class="_nav-hint"
@@ -1911,7 +2148,7 @@ exports[`<RoomSummaryCard /> > renders the room topic in the summary 1`] = `
           <span
             class="_typography _font-body-md-medium _label"
           >
-            Files
+            Media, files and links
           </span>
           <svg
             aria-hidden="true"

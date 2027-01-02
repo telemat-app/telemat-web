@@ -4,6 +4,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../views/elements/TelematOptional";
 import React, { type JSX, useState } from "react";
 import { ChatProblemIcon, GroupIcon, LinkIcon, ExploreIcon } from "@vector-im/compound-design-tokens/assets/web/icons";
 import { AutoHideScrollbar } from "@element-hq/web-shared-components";
@@ -27,7 +28,9 @@ export default function TelematHome(): JSX.Element {
 
     return (
         <AutoHideScrollbar className="mx_AutoHideScrollbar mx_HomePage mx_TelematHome" as="main">
-            <TelematWallpaperPatch className="mx_TelematWallpaper_home" />
+            <TelematOptional>
+                <TelematWallpaperPatch className="mx_TelematWallpaper_home" />
+            </TelematOptional>
             <div className="mx_TelematHome_wrapper">
                 <img className="mx_TelematHome_logo" src="/telemat/logo.svg" alt="" />
                 <h1>Telemat</h1>

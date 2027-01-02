@@ -23,8 +23,8 @@ export function isPhone(): boolean {
 /** Calls onChange when the screen enters or leaves the phone layout's width; returns the unsubscribe. */
 export function watchPhone(onChange: () => void): () => void {
     const media = phoneMedia();
-    media?.addEventListener("change", onChange);
-    return () => media?.removeEventListener("change", onChange);
+    media?.addEventListener?.("change", onChange);
+    return () => media?.removeEventListener?.("change", onChange);
 }
 
 /**

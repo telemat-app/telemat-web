@@ -68,7 +68,7 @@ exports[`<ImageView /> > renders correctly 1`] = `
         </div>
         <div
           aria-label="Rotate Left"
-          class="mx_AccessibleButton mx_ImageView_button"
+          class="mx_AccessibleButton mx_ImageView_button mx_ImageView_button_rotate"
           role="button"
           tabindex="0"
         >
@@ -86,7 +86,7 @@ exports[`<ImageView /> > renders correctly 1`] = `
         </div>
         <div
           aria-label="Rotate Right"
-          class="mx_AccessibleButton mx_ImageView_button"
+          class="mx_AccessibleButton mx_ImageView_button mx_ImageView_button_rotate"
           role="button"
           tabindex="0"
         >

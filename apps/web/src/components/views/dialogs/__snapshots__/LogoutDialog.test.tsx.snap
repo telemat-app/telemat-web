@@ -9,7 +9,7 @@ exports[`LogoutDialog > Prompts user to set up recovery if there is a backup on 
   />
   <div
     aria-describedby="mx_Dialog_content"
-    aria-label="Remove this device"
+    aria-label="Sign out"
     class="mx_LogoutDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"
@@ -162,7 +162,7 @@ exports[`LogoutDialog > Prompts user to set up recovery if there is no backup on
   />
   <div
     aria-describedby="mx_Dialog_content"
-    aria-label="Remove this device"
+    aria-label="Sign out"
     class="mx_LogoutDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"
@@ -315,7 +315,7 @@ exports[`LogoutDialog > Prompts user to set up recovery if there is no backup on
   />
   <div
     aria-describedby="mx_Dialog_content"
-    aria-label="Remove this device"
+    aria-label="Sign out"
     class="mx_LogoutDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"
@@ -462,7 +462,7 @@ exports[`LogoutDialog > Prompts user to set up recovery if there is no backup on
 exports[`LogoutDialog > generating a recovery key inline > confirms the new key is active once finished 1`] = `
 <div
   aria-describedby="mx_Dialog_content"
-  aria-label="Remove this device"
+  aria-label="Sign out"
   class="mx_LogoutDialog mx_Dialog_fixedWidth"
   data-focus-lock-disabled="false"
   role="dialog"
@@ -585,7 +585,7 @@ exports[`LogoutDialog > shows a regular dialog when crypto is disabled 1`] = `
           data-testid="dialog-primary-button"
           type="button"
         >
-          Remove this device
+          Sign out
         </button>
       </span>
     </div>
@@ -626,7 +626,7 @@ exports[`LogoutDialog > when this is the only device and backups and recovery ar
   />
   <div
     aria-describedby="mx_Dialog_content"
-    aria-label="Remove this device"
+    aria-label="Sign out"
     class="mx_LogoutDialog mx_Dialog_fixedWidth"
     data-focus-lock-disabled="false"
     role="dialog"

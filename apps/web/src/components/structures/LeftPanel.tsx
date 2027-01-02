@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../views/elements/TelematOptional";
 import React from "react";
 import classNames from "classnames";
 
@@ -58,10 +59,16 @@ export default class LeftPanel extends React.Component<IProps, IState> {
 
         return (
             <div className={containerClasses}>
-                <TelematWallpaperPatch className="mx_TelematWallpaper_list" />
+                <TelematOptional>
+                    <TelematWallpaperPatch className="mx_TelematWallpaper_list" />
+                </TelematOptional>
                 <div className="mx_LeftPanel_roomListContainer">
-                    <TelematUpdateBar />
-                    <TelematInstallBar />
+                    <TelematOptional>
+                        <TelematUpdateBar />
+                    </TelematOptional>
+                    <TelematOptional>
+                        <TelematInstallBar />
+                    </TelematOptional>
                     <RoomListPanel activeSpace={this.state.activeSpace} />
                 </div>
             </div>

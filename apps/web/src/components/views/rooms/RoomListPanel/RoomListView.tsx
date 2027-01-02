@@ -5,6 +5,7 @@
  * Please see LICENSE files in the repository root for full details.
  */
 
+import { TelematOptional } from "../../elements/TelematOptional";
 import React, { useCallback, type JSX, type ReactNode, useContext } from "react";
 import {
     RoomListView as SharedRoomListView,
@@ -94,7 +95,9 @@ export function RoomListView(): JSX.Element {
 
     return (
         <>
-            <FocusBar />
+            <TelematOptional>
+                <FocusBar />
+            </TelematOptional>
             <ArchiveHeader />
             <ChatFilters />
             <AccountChips />

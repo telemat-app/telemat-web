@@ -120,6 +120,7 @@ exports[`<SidebarUserSettingsTab /> > renders sidebar settings with guest spa ur
                     >
                       <input
                         aria-describedby="react-use-id-2"
+                        checked=""
                         class="_input"
                         data-testid="mx_SidebarUserSettingsTab_homeAllRoomsCheckbox"
                         id="checkbox_38QgU2Pomx"
@@ -175,6 +176,7 @@ exports[`<SidebarUserSettingsTab /> > renders sidebar settings with guest spa ur
                     >
                       <input
                         aria-describedby="react-use-id-3"
+                        checked=""
                         class="_input"
                         id="checkbox_wKpa6hpi3Y"
                         type="checkbox"
@@ -410,6 +412,7 @@ exports[`<SidebarUserSettingsTab /> > renders sidebar settings without guest spa
                     >
                       <input
                         aria-describedby="react-use-id-2"
+                        checked=""
                         class="_input"
                         data-testid="mx_SidebarUserSettingsTab_homeAllRoomsCheckbox"
                         id="checkbox_38QgU2Pomx"
@@ -465,6 +468,7 @@ exports[`<SidebarUserSettingsTab /> > renders sidebar settings without guest spa
                     >
                       <input
                         aria-describedby="react-use-id-3"
+                        checked=""
                         class="_input"
                         id="checkbox_wKpa6hpi3Y"
                         type="checkbox"

@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../elements/TelematOptional";
 import React, { type JSX, createRef, type ReactNode, useEffect, useRef } from "react";
 import classNames from "classnames";
 import {
@@ -65,7 +66,7 @@ import { useScopedRoomContext } from "../../../contexts/ScopedRoomContext";
 import PlatformPeg from "../../../PlatformPeg";
 import { TelematScheduledBar } from "./TelematScheduledBar";
 import { TelematAttachments } from "./TelematAttachments";
-import { chatPlace } from "../../../telemat/accountProfiles";
+import { accountLabel, accountProfiles } from "../../../telemat/accountProfiles";
 import { isBridged, networkName } from "../../../telemat/origin";
 import {
     ATTACHMENTS_UPDATE_EVENT,
@@ -467,7 +468,9 @@ export class MessageComposer extends React.Component<IProps, IState> {
         } else {
             // Telemat: where it goes, as the same person can be on several messengers.
             const network = networkName(this.props.room);
-            if (network) return `Message on ${chatPlace(this.props.room)}`;
+            const account = network && accountProfiles.ofChat(this.props.room.roomId);
+            if (account) return `Message as ${accountLabel(account)}`;
+            if (network) return `Message on ${network}`;
             if (this.props.e2eStatus) {
                 return _t("composer|placeholder_encrypted");
             } else {
@@ -856,7 +859,9 @@ export class MessageComposer extends React.Component<IProps, IState> {
                 <div className="mx_MessageComposer_wrapper">
                     <MessageComposerUrlPreviewWrapper urlPreviewVm={this.props.urlPreviewVm} />
                     <UserIdentityWarning room={this.props.room} key={this.props.room.roomId} />
-                    <TelematScheduledBar roomId={this.props.room.roomId} />
+                    <TelematOptional>
+                        <TelematScheduledBar roomId={this.props.room.roomId} />
+                    </TelematOptional>
                     <ReplyPreview
                         replyToEvent={this.props.replyToEvent}
                         permalinkCreator={this.props.permalinkCreator}

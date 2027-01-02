@@ -9,6 +9,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../views/elements/TelematOptional";
 import { shownUserId } from "matrix-js-sdk/src/models/room-member";
 import React, {
     type ComponentProps,
@@ -2738,10 +2739,14 @@ export class RoomView extends React.Component<IRoomProps, IRoomState> {
                         >
                             <Measured sensor={this.roomViewBody} onMeasurement={this.onMeasurement} />
                             {auxPanel}
-                            <TelematAnonymousBanner room={this.state.room} />
+                            <TelematOptional>
+                                <TelematAnonymousBanner room={this.state.room} />
+                            </TelematOptional>
                             {pinnedMessageBanner}
                             <main className={timelineClasses} data-testid="timeline">
-                                <TelematWallpaper roomId={this.state.room.roomId} />
+                                <TelematOptional>
+                                    <TelematWallpaper roomId={this.state.room.roomId} />
+                                </TelematOptional>
                                 <FileDropTarget parent={this.roomView.current} />
                                 {topUnreadMessagesBar}
                                 {jumpToBottom}

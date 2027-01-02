@@ -6,32 +6,20 @@ exports[`<MatrixChat /> > Multi-tab lockout > shows the lockout page when a seco
     class="mx_SessionLockStolenView mx_SplashPage"
   >
     <h1>
-      Test is connected in another tab
+      Paused
     </h1>
     <h2>
-      Switch to the other tab to connect to Test. This tab can now be closed.
+      Another tab is using Test, so this one is paused. It continues by itself when you come back to it.
     </h2>
+    <div
+      class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary"
+      role="button"
+      tabindex="0"
+    >
+      Continue
+    </div>
   </main>
 </div>
-`;
-
-exports[`<MatrixChat /> > Multi-tab lockout > shows the lockout page when a second tab opens > during crypto init 1`] = `
-<body
-  style="--emoji-font-family: Twemoji;"
->
-  <div>
-    <main
-      class="mx_SessionLockStolenView mx_SplashPage"
-    >
-      <h1>
-        Test is connected in another tab
-      </h1>
-      <h2>
-        Switch to the other tab to connect to Test. This tab can now be closed.
-      </h2>
-    </main>
-  </div>
-</body>
 `;
 
 exports[`<MatrixChat /> > Multi-tab lockout > shows the lockout page when a second tab opens > while we are checking the sync store 1`] = `
@@ -40,54 +28,23 @@ exports[`<MatrixChat /> > Multi-tab lockout > shows the lockout page when a seco
     class="mx_SessionLockStolenView mx_SplashPage"
   >
     <h1>
-      Test is connected in another tab
+      Paused
     </h1>
     <h2>
-      Switch to the other tab to connect to Test. This tab can now be closed.
+      Another tab is using Test, so this one is paused. It continues by itself when you come back to it.
     </h2>
-  </main>
-</div>
-`;
-
-exports[`<MatrixChat /> > Multi-tab lockout > shows the lockout page when a second tab opens > while we were waiting for the lock ourselves 1`] = `
-<div>
-  <main
-    class="mx_SessionLockStolenView mx_SplashPage"
-  >
-    <h1>
-      Test is connected in another tab
-    </h1>
-    <h2>
-      Switch to the other tab to connect to Test. This tab can now be closed.
-    </h2>
+    <div
+      class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary"
+      role="button"
+      tabindex="0"
+    >
+      Continue
+    </div>
   </main>
 </div>
 `;
 
 exports[`<MatrixChat /> > Multi-tab lockout > waits for other tab to stop during startup 1`] = `
-<div>
-  <div
-    class="mx_ConfirmSessionLockTheftView"
-  >
-    <div
-      class="mx_ConfirmSessionLockTheftView_body"
-    >
-      <p>
-        Test is open in another window. Select "Continue" to use Test here and disconnect the other window.
-      </p>
-      <div
-        class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_primary"
-        role="button"
-        tabindex="0"
-      >
-        Continue
-      </div>
-    </div>
-  </div>
-</div>
-`;
-
-exports[`<MatrixChat /> > Multi-tab lockout > waits for other tab to stop during startup 2`] = `
 <div>
   <div
     class="mx_MatrixChat_splash"
@@ -114,158 +71,6 @@ exports[`<MatrixChat /> > Multi-tab lockout > waits for other tab to stop during
         />
       </svg>
     </div>
-  </div>
-</div>
-`;
-
-exports[`<MatrixChat /> > Multi-tab lockout > waits for other tab to stop during startup 3`] = `
-<div>
-  <div
-    class="mx_AuthPage"
-    style="background: url("themes/element/img/backgrounds/lake.jpg") center center / cover fixed;"
-  >
-    <div
-      class="mx_AuthPage_modal"
-      style="position: relative; background: ;"
-    >
-      <main
-        aria-live="polite"
-        class="mx_AuthPage_modalContent"
-        style="display: flex; z-index: 1; border-radius: inherit;"
-        tabindex="-1"
-      >
-        <div
-          class="_glass"
-        >
-          <div
-            class="mx_Welcome"
-          >
-            <div
-              class="mx_DefaultWelcome"
-            >
-              <a
-                class="mx_DefaultWelcome_logo"
-                href="https://element.io"
-                rel="noopener"
-                target="_blank"
-              >
-                <img
-                  alt="Test"
-                  src="themes/element/img/logos/element-logo.svg"
-                />
-              </a>
-              <h1
-                class="_typography _font-heading-md-semibold"
-              >
-                Welcome to Test
-              </h1>
-              <div
-                class="mx_DefaultWelcome_buttons"
-              >
-                <a
-                  class="_button"
-                  data-kind="primary"
-                  data-size="md"
-                  href="#/login"
-                  role="link"
-                  tabindex="0"
-                >
-                  Sign in
-                </a>
-                <a
-                  class="_button"
-                  data-kind="secondary"
-                  data-size="md"
-                  href="#/register"
-                  role="link"
-                  tabindex="0"
-                >
-                  Create account
-                </a>
-                <a
-                  class="_button"
-                  data-kind="tertiary"
-                  data-size="md"
-                  href="#/directory"
-                  role="link"
-                  tabindex="0"
-                >
-                  Explore rooms
-                </a>
-              </div>
-            </div>
-            <div
-              class="mx_Dropdown mx_LanguageDropdown mx_AuthBody_language"
-            >
-              <div
-                aria-describedby="mx_LanguageDropdown_value"
-                aria-expanded="false"
-                aria-haspopup="listbox"
-                aria-label="Language Dropdown"
-                aria-owns="mx_LanguageDropdown_input"
-                class="mx_AccessibleButton mx_Dropdown_input mx_no_textinput"
-                role="button"
-                tabindex="0"
-              >
-                <div
-                  class="mx_Dropdown_option"
-                  id="mx_LanguageDropdown_value"
-                >
-                  <div>
-                    English
-                  </div>
-                </div>
-                <svg
-                  class="mx_Dropdown_arrow"
-                  fill="currentColor"
-                  height="1em"
-                  viewBox="0 0 24 24"
-                  width="1em"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  <path
-                    d="M12 14.95q-.2 0-.375-.062a.9.9 0 0 1-.325-.213l-4.6-4.6a.95.95 0 0 1-.275-.7q0-.425.275-.7a.95.95 0 0 1 .7-.275q.425 0 .7.275l3.9 3.9 3.9-3.9a.95.95 0 0 1 .7-.275q.425 0 .7.275a.95.95 0 0 1 .275.7.95.95 0 0 1-.275.7l-4.6 4.6q-.15.15-.325.212a1.1 1.1 0 0 1-.375.063"
-                  />
-                </svg>
-              </div>
-            </div>
-          </div>
-        </div>
-      </main>
-    </div>
-    <footer
-      class="mx_AuthFooter"
-      role="contentinfo"
-    >
-      <a
-        href="https://element.io/blog"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        Blog
-      </a>
-      <a
-        href="https://mastodon.matrix.org/@Element"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        Mastodon
-      </a>
-      <a
-        href="https://github.com/element-hq/element-web"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        GitHub
-      </a>
-      <a
-        href="https://matrix.org"
-        rel="noreferrer noopener"
-        target="_blank"
-      >
-        Powered by Matrix
-      </a>
-    </footer>
   </div>
 </div>
 `;

@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../elements/TelematOptional";
 import { chatPlace } from "../../../telemat/accountProfiles";
 import { isBridged } from "../../../telemat/origin";
 import { isOneToOne } from "../../../telemat/people";
@@ -317,7 +318,9 @@ const NewRoomIntro: React.FC<Props> = ({ as: Element = "li" }) => {
     return (
         <Element className="mx_NewRoomIntro">
             {/* Telemat: a bridged chat's older history, from the messenger, at its start. */}
-            <TelematOlderHistory room={room} />
+            <TelematOptional>
+                <TelematOlderHistory room={room} />
+            </TelematOptional>
             {/* Telemat: a bridged chat can't be end-to-end encrypted, so the warning would always show there. */}
             {!hasExpectedEncryptionSettings(cli, room) && !isBridged(room) && (
                 <EventTileBubble

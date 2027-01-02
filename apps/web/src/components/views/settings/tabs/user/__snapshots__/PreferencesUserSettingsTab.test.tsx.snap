@@ -15,59 +15,28 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
         <div
           class="mx_SettingsSection_subSections"
         >
-          <form
-            class="_root"
+          <div
+            class="mx_SettingsSubsection"
           >
             <div
-              class="mx_SettingsSubsection"
+              class="mx_SettingsSubsection_content mx_SettingsSubsection_noHeading"
             >
               <div
-                class="mx_SettingsSubsectionHeading"
+                class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_link"
+                role="button"
+                tabindex="0"
               >
-                <h2
-                  class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
-                >
-                  Language
-                </h2>
+                Keyboard shortcuts
               </div>
               <div
-                class="mx_SettingsSubsection_content"
+                class="mx_AccessibleButton mx_AccessibleButton_hasKind mx_AccessibleButton_kind_link"
+                role="button"
+                tabindex="0"
               >
-                <div
-                  class="mx_SettingsSubsection_dropdown"
-                >
-                  Application language
-                  <div
-                    class="mx_Spinner"
-                  >
-                    <svg
-                      aria-label="Loading…"
-                      class="_icon"
-                      data-testid="spinner"
-                      fill="currentColor"
-                      height="1em"
-                      role="progressbar"
-                      style="width: 32px; height: 32px;"
-                      viewBox="0 0 24 24"
-                      width="1em"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        clip-rule="evenodd"
-                        d="M12 4.031a8 8 0 1 0 8 8 1 1 0 0 1 2 0c0 5.523-4.477 10-10 10s-10-4.477-10-10 4.477-10 10-10a1 1 0 1 1 0 2"
-                        fill-rule="evenodd"
-                      />
-                    </svg>
-                  </div>
-                  <div
-                    class="mx_PreferencesUserSettingsTab_section_hint"
-                  >
-                    The app will reload after selecting another language
-                  </div>
-                </div>
+                Tabs beside the chats
               </div>
             </div>
-          </form>
+          </div>
           <form
             class="_root"
           >
@@ -97,6 +66,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                     >
                       <input
                         class="_input"
+                        disabled=""
                         id="mx_SettingsFlag_vY7Q4uEh9K38"
                         role="switch"
                         type="checkbox"
@@ -113,7 +83,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_vY7Q4uEh9K38"
                     >
-                      Show message previews
+                      Show sections
                     </label>
                   </div>
                 </div>
@@ -127,7 +97,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_container"
                     >
                       <input
-                        checked=""
                         class="_input"
                         disabled=""
                         id="mx_SettingsFlag_QgU2PomxwKpa"
@@ -145,39 +114,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                     <label
                       class="_label"
                       for="mx_SettingsFlag_QgU2PomxwKpa"
-                    >
-                      Show sections
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_6hpi3YEetmBG"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_6hpi3YEetmBG"
                     >
                       Show People as a section
                     </label>
@@ -214,9 +150,10 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_container"
                     >
                       <input
+                        checked=""
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_4yVCeEefiPqp"
+                        id="mx_SettingsFlag_6hpi3YEetmBG"
                         role="switch"
                         type="checkbox"
                       />
@@ -230,7 +167,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_4yVCeEefiPqp"
+                      for="mx_SettingsFlag_6hpi3YEetmBG"
                     >
                       Show all rooms in Home
                     </label>
@@ -294,7 +231,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_MRMwbPDmfGtm"
+                        id="mx_SettingsFlag_4yVCeEefiPqp"
                         role="switch"
                         type="checkbox"
                       />
@@ -308,7 +245,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_MRMwbPDmfGtm"
+                      for="mx_SettingsFlag_4yVCeEefiPqp"
                     >
                       Use Ctrl + F to search timeline
                     </label>
@@ -385,6 +322,38 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
+                        id="mx_SettingsFlag_MRMwbPDmfGtm"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_MRMwbPDmfGtm"
+                    >
+                      Show timestamps in 12 hour format (e.g. 2:30pm)
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
                         id="mx_SettingsFlag_GQvdMWe954DV"
                         role="switch"
                         type="checkbox"
@@ -401,7 +370,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_GQvdMWe954DV"
                     >
-                      Show timestamps in 12 hour format (e.g. 2:30pm)
+                      Always show message timestamps
                     </label>
                   </div>
                 </div>
@@ -433,38 +402,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_IAu5CsiHRD7n"
                     >
-                      Always show message timestamps
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_yrA2ohjWVJIP"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_yrA2ohjWVJIP"
-                    >
                       Publish timezone on public profile
                     </label>
                     <span
@@ -473,108 +410,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                     >
                       Requires your server to support MSC4133
                     </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          <form
-            class="_root"
-          >
-            <div
-              class="mx_SettingsSubsection"
-            >
-              <div
-                class="mx_SettingsSubsectionHeading"
-              >
-                <h2
-                  class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
-                >
-                  Presence
-                </h2>
-              </div>
-              <div
-                class="mx_SettingsSubsection_description"
-              >
-                <div
-                  class="mx_SettingsSubsection_text"
-                >
-                  Share your activity and status with others.
-                </div>
-              </div>
-              <div
-                class="mx_SettingsSubsection_content"
-              >
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_auy1OmnTidX4"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_auy1OmnTidX4"
-                    >
-                      Send read receipts
-                    </label>
-                    <span
-                      class="_message _help-message"
-                      id="radix-react-use-id-3"
-                    >
-                      Your server doesn't support disabling sending read receipts.
-                    </span>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_ePDS0OpWwAHG"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_ePDS0OpWwAHG"
-                    >
-                      Send typing notifications
-                    </label>
                   </div>
                 </div>
               </div>
@@ -610,7 +445,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_75JNTNkNU64r"
+                        id="mx_SettingsFlag_yrA2ohjWVJIP"
                         role="switch"
                         type="checkbox"
                       />
@@ -624,7 +459,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_75JNTNkNU64r"
+                      for="mx_SettingsFlag_yrA2ohjWVJIP"
                     >
                       Automatically replace plain text Emoji
                     </label>
@@ -643,6 +478,115 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
+                        id="mx_SettingsFlag_auy1OmnTidX4"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_auy1OmnTidX4"
+                    >
+                      Enable Markdown
+                    </label>
+                    <span
+                      class="_message _help-message"
+                      id="radix-react-use-id-3"
+                    >
+                      <span>
+                        Start messages with 
+                        <code>
+                          /plain
+                        </code>
+                         to send without markdown.
+                      </span>
+                    </span>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_ePDS0OpWwAHG"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_ePDS0OpWwAHG"
+                    >
+                      Enable Emoji suggestions while typing
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_75JNTNkNU64r"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_75JNTNkNU64r"
+                    >
+                      Use Ctrl + Enter to send a message
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
                         id="mx_SettingsFlag_aTLcRsQRlYy7"
                         role="switch"
                         type="checkbox"
@@ -659,20 +603,8 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_aTLcRsQRlYy7"
                     >
-                      Enable Markdown
+                      Surround selected text when typing special characters
                     </label>
-                    <span
-                      class="_message _help-message"
-                      id="radix-react-use-id-4"
-                    >
-                      <span>
-                        Start messages with 
-                        <code>
-                          /plain
-                        </code>
-                         to send without markdown.
-                      </span>
-                    </span>
                   </div>
                 </div>
                 <div
@@ -704,103 +636,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_5nfv5bOEPN1s"
                     >
-                      Enable Emoji suggestions while typing
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_u1JYVtOyR5kb"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_u1JYVtOyR5kb"
-                    >
-                      Use Ctrl + Enter to send a message
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_u3pEwuLn9Enn"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_u3pEwuLn9Enn"
-                    >
-                      Surround selected text when typing special characters
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_YuxfFEpOsztW"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_YuxfFEpOsztW"
-                    >
                       Show stickers button
                     </label>
                   </div>
@@ -818,7 +653,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_hQkBerF1ejc4"
+                        id="mx_SettingsFlag_u1JYVtOyR5kb"
                         role="switch"
                         type="checkbox"
                       />
@@ -832,7 +667,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_hQkBerF1ejc4"
+                      for="mx_SettingsFlag_u1JYVtOyR5kb"
                     >
                       Insert a trailing colon after user mentions at the start of a message
                     </label>
@@ -871,7 +706,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_GFes1UFzOK2n"
+                        id="mx_SettingsFlag_u3pEwuLn9Enn"
                         role="switch"
                         type="checkbox"
                       />
@@ -885,7 +720,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_GFes1UFzOK2n"
+                      for="mx_SettingsFlag_u3pEwuLn9Enn"
                     >
                       Enable automatic language detection for syntax highlighting
                     </label>
@@ -903,7 +738,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_vfGFMldL2r2v"
+                        id="mx_SettingsFlag_YuxfFEpOsztW"
                         role="switch"
                         type="checkbox"
                       />
@@ -917,7 +752,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_vfGFMldL2r2v"
+                      for="mx_SettingsFlag_YuxfFEpOsztW"
                     >
                       Expand code blocks by default
                     </label>
@@ -936,7 +771,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_bsSwicmKUiOB"
+                        id="mx_SettingsFlag_hQkBerF1ejc4"
                         role="switch"
                         type="checkbox"
                       />
@@ -950,219 +785,9 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_bsSwicmKUiOB"
+                      for="mx_SettingsFlag_hQkBerF1ejc4"
                     >
                       Show line numbers in code blocks
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          <form
-            class="_root"
-          >
-            <div
-              class="mx_SettingsSubsection"
-            >
-              <div
-                class="mx_SettingsSubsectionHeading"
-              >
-                <h2
-                  class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
-                >
-                  Link previews
-                </h2>
-              </div>
-              <div
-                class="mx_SettingsSubsection_description"
-              >
-                <div
-                  class="mx_SettingsSubsection_text"
-                >
-                  Shows information about links underneath messages
-                </div>
-              </div>
-              <div
-                class="mx_SettingsSubsection_content"
-              >
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        id="mx_SettingsFlag_dvqsxEaZtl3A"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_dvqsxEaZtl3A"
-                    >
-                      Enable previews
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        id="mx_SettingsFlag_NIiWzqsApP1c"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_NIiWzqsApP1c"
-                    >
-                      Enable previews in encrypted rooms
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_q1SIAPqLMVXh"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_q1SIAPqLMVXh"
-                    >
-                      Only show bundled previews in encrypted rooms
-                    </label>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </form>
-          <form
-            class="_root"
-          >
-            <div
-              class="mx_SettingsSubsection"
-            >
-              <div
-                class="mx_SettingsSubsectionHeading"
-              >
-                <h2
-                  class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
-                >
-                  Images, GIFs and videos
-                </h2>
-              </div>
-              <div
-                class="mx_SettingsSubsection_content"
-              >
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_dXFDGgBsKXay"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_dXFDGgBsKXay"
-                    >
-                      Autoplay GIFs
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_7Az0xw4Bs4Tt"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_7Az0xw4Bs4Tt"
-                    >
-                      Autoplay videos
                     </label>
                   </div>
                 </div>
@@ -1200,6 +825,267 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
+                        id="mx_SettingsFlag_GFes1UFzOK2n"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_GFes1UFzOK2n"
+                    >
+                      Show typing notifications
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_vfGFMldL2r2v"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_vfGFMldL2r2v"
+                    >
+                      Show a placeholder for removed messages
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_bsSwicmKUiOB"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_bsSwicmKUiOB"
+                    >
+                      Show read receipts sent by other users
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_dvqsxEaZtl3A"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_dvqsxEaZtl3A"
+                    >
+                      Show join/leave messages (invites/removes/bans unaffected)
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_NIiWzqsApP1c"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_NIiWzqsApP1c"
+                    >
+                      Show display name changes
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_q1SIAPqLMVXh"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_q1SIAPqLMVXh"
+                    >
+                      Show chat effects (animations when receiving e.g. confetti)
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_dXFDGgBsKXay"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_dXFDGgBsKXay"
+                    >
+                      Show profile picture changes
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
+                        id="mx_SettingsFlag_7Az0xw4Bs4Tt"
+                        role="switch"
+                        type="checkbox"
+                      />
+                      <div
+                        class="_ui"
+                      />
+                    </div>
+                  </div>
+                  <div
+                    class="_inline-field-body"
+                  >
+                    <label
+                      class="_label"
+                      for="mx_SettingsFlag_7Az0xw4Bs4Tt"
+                    >
+                      Show avatars in user, room and event mentions
+                    </label>
+                  </div>
+                </div>
+                <div
+                  class="_inline-field"
+                >
+                  <div
+                    class="_inline-field-control"
+                  >
+                    <div
+                      class="_container"
+                    >
+                      <input
+                        checked=""
+                        class="_input"
+                        disabled=""
                         id="mx_SettingsFlag_8jmzPIlPoBCv"
                         role="switch"
                         type="checkbox"
@@ -1216,7 +1102,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_8jmzPIlPoBCv"
                     >
-                      Show typing notifications
+                      Enable big emoji in chat
                     </label>
                   </div>
                 </div>
@@ -1249,7 +1135,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_enFRaTjdsFou"
                     >
-                      Show a placeholder for removed messages
+                      Jump to the bottom of the timeline when you send a message
                     </label>
                   </div>
                 </div>
@@ -1282,270 +1168,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       class="_label"
                       for="mx_SettingsFlag_bfwnd5rz4XNX"
                     >
-                      Show read receipts sent by other users
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_gs5uWEzYzZrS"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_gs5uWEzYzZrS"
-                    >
-                      Show join/leave messages (invites/removes/bans unaffected)
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_qWg7OgID1yRR"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_qWg7OgID1yRR"
-                    >
-                      Show display name changes
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_pOPewl7rtMbV"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_pOPewl7rtMbV"
-                    >
-                      Show chat effects (animations when receiving e.g. confetti)
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_cmt3PZSyNp3v"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_cmt3PZSyNp3v"
-                    >
-                      Show profile picture changes
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_dJJz3lHUv9XX"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_dJJz3lHUv9XX"
-                    >
-                      Show avatars in user, room and event mentions
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_SBSSOZDRlzlA"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_SBSSOZDRlzlA"
-                    >
-                      Enable big emoji in chat
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_FLEpLCb0jpp6"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_FLEpLCb0jpp6"
-                    >
-                      Jump to the bottom of the timeline when you send a message
-                    </label>
-                  </div>
-                </div>
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="mx_SettingsFlag_NQFWldEwbV3q"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="mx_SettingsFlag_NQFWldEwbV3q"
-                    >
                       Show current profile picture and name for users in message history
                     </label>
                   </div>
@@ -1553,217 +1175,6 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
               </div>
             </div>
           </form>
-          <div
-            class="mx_SettingsSubsection mx_SettingsSubsection_newUi"
-          >
-            <div
-              class="mx_SettingsSubsectionHeading"
-            >
-              <h2
-                class="mx_Heading_h4 mx_SettingsSubsectionHeading_heading"
-              >
-                Moderation and safety
-              </h2>
-            </div>
-            <div
-              class="mx_SettingsSubsection_content mx_SettingsSubsection_content_newUi"
-            >
-              <form
-                class="_root mx_MediaPreviewAccountSetting_Form"
-              >
-                <div
-                  class="_inline-field"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        class="_input"
-                        id="react-use-id-5"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="react-use-id-5"
-                    >
-                      Hide avatars of room and inviter
-                    </label>
-                  </div>
-                </div>
-                <div
-                  aria-label="Show media in timeline"
-                  class="_field"
-                  id="mx_media_previews"
-                  role="radiogroup"
-                >
-                  <label
-                    class="_label"
-                    for="radix-react-use-id-6"
-                  >
-                    Show media in timeline
-                  </label>
-                  <span
-                    class="_message _help-message mx_MediaPreviewAccountSetting_RadioHelp"
-                    id="radix-react-use-id-7"
-                  >
-                    Hidden media can always be shown by selecting it
-                  </span>
-                  <div
-                    class="_inline-field mx_MediaPreviewAccountSetting_Radio"
-                  >
-                    <div
-                      class="_inline-field-control"
-                    >
-                      <div
-                        class="_container"
-                      >
-                        <input
-                          class="_input"
-                          id="mx_media_previews_off"
-                          type="radio"
-                        />
-                        <div
-                          class="_ui"
-                        />
-                      </div>
-                    </div>
-                    <div
-                      class="_inline-field-body"
-                    >
-                      <label
-                        class="_label"
-                        for="mx_media_previews_off"
-                      >
-                        Always hide
-                      </label>
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field mx_MediaPreviewAccountSetting_Radio"
-                  >
-                    <div
-                      class="_inline-field-control"
-                    >
-                      <div
-                        class="_container"
-                      >
-                        <input
-                          class="_input"
-                          id="mx_media_previews_private"
-                          type="radio"
-                        />
-                        <div
-                          class="_ui"
-                        />
-                      </div>
-                    </div>
-                    <div
-                      class="_inline-field-body"
-                    >
-                      <label
-                        class="_label"
-                        for="mx_media_previews_private"
-                      >
-                        In private rooms
-                      </label>
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field mx_MediaPreviewAccountSetting_Radio"
-                  >
-                    <div
-                      class="_inline-field-control"
-                    >
-                      <div
-                        class="_container"
-                      >
-                        <input
-                          checked=""
-                          class="_input"
-                          id="mx_media_previews_on"
-                          type="radio"
-                        />
-                        <div
-                          class="_ui"
-                        />
-                      </div>
-                    </div>
-                    <div
-                      class="_inline-field-body"
-                    >
-                      <label
-                        class="_label"
-                        for="mx_media_previews_on"
-                      >
-                        Always show
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </form>
-              <form
-                class="_root mx_MediaPreviewAccountSetting_Form"
-              >
-                <div
-                  class="_inline-field mx_MediaPreviewAccountSetting_ToggleSwitch"
-                >
-                  <div
-                    class="_inline-field-control"
-                  >
-                    <div
-                      class="_container"
-                    >
-                      <input
-                        checked=""
-                        class="_input"
-                        disabled=""
-                        id="react-use-id-8"
-                        role="switch"
-                        type="checkbox"
-                      />
-                      <div
-                        class="_ui"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    class="_inline-field-body"
-                  >
-                    <label
-                      class="_label"
-                      for="react-use-id-8"
-                    >
-                      Allow users to invite you to rooms
-                    </label>
-                    <span
-                      class="_message _help-message"
-                      id="radix-react-use-id-9"
-                    >
-                      Your account provider does not offer this feature.
-                    </span>
-                  </div>
-                </div>
-              </form>
-            </div>
-            <div
-              class="_separator"
-              data-kind="primary"
-              data-orientation="horizontal"
-              role="separator"
-            />
-          </div>
           <form
             class="_root"
           >
@@ -1794,7 +1205,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                       <input
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_5ZjibYJT2HFm"
+                        id="mx_SettingsFlag_gs5uWEzYzZrS"
                         role="switch"
                         type="checkbox"
                       />
@@ -1808,7 +1219,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_5ZjibYJT2HFm"
+                      for="mx_SettingsFlag_gs5uWEzYzZrS"
                     >
                       Show NSFW content
                     </label>
@@ -1848,7 +1259,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                         checked=""
                         class="_input"
                         disabled=""
-                        id="mx_SettingsFlag_mTnTitfNlxc2"
+                        id="mx_SettingsFlag_qWg7OgID1yRR"
                         role="switch"
                         type="checkbox"
                       />
@@ -1862,7 +1273,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                   >
                     <label
                       class="_label"
-                      for="mx_SettingsFlag_mTnTitfNlxc2"
+                      for="mx_SettingsFlag_qWg7OgID1yRR"
                     >
                       Prompt before sending invites to potentially invalid matrix IDs
                     </label>
@@ -1892,7 +1303,7 @@ exports[`PreferencesUserSettingsTab > should render 1`] = `
                     label="Read Marker lifetime (ms)"
                     placeholder="Read Marker lifetime (ms)"
                     type="number"
-                    value="3000"
+                    value="2000"
                   />
                   <label
                     for="mx_Field_2"

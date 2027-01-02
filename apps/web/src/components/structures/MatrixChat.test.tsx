@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 // @vitest-environment happy-dom
 
 import { vi, describe, it, expect, beforeAll, beforeEach, afterEach, type Mocked } from "vitest";
-import React, { type ComponentProps, createRef, type RefObject } from "react";
+import React, { type JSX, type ComponentProps, createRef, type RefObject } from "react";
 import { cleanup, fireEvent, render, type RenderResult, screen, waitFor, within, act } from "test-utils-rtl";
 import {
     ClientEvent,
@@ -83,6 +83,23 @@ import { type QrLoginCredentials } from "../../components/views/auth/LoginWithQR
 import { storeAuthContext } from "../../utils/oauth/persistOAuthSettings.ts";
 import { shouldShowComponent } from "../../customisations/helpers/UIComponents";
 import CreateRoomDialog from "../views/dialogs/CreateRoomDialog.tsx";
+
+// The theme is mocked here, which the ornaments go by.
+vi.mock("../views/elements/TelematWallpaper", () => ({
+    TelematWallpaper: () => null,
+    TelematWallpaperPatch: () => null,
+}));
+
+// Telemat's home page is its own; here it only has to be there, with what Element's is known by.
+vi.mock("./TelematHome", () => {
+    const TelematHome = (): JSX.Element => (
+        <>
+            <h1>Welcome Ernie</h1>
+            <p>Send a Direct Message</p>
+        </>
+    );
+    return { TelematHome, default: TelematHome };
+});
 
 vi.mock("../../customisations/helpers/UIComponents", async (importOriginal) => {
     const original = await importOriginal<typeof import("../../customisations/helpers/UIComponents")>();

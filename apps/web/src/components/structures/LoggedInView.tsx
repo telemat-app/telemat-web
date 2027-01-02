@@ -6,6 +6,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
+import { TelematOptional } from "../views/elements/TelematOptional";
 import React, { type ClipboardEvent } from "react";
 import {
     ClientEvent,
@@ -765,7 +766,9 @@ class LoggedInView extends React.Component<IProps, IState> {
             content = (
                 <>
                     {this.state.isPhone && !phoneChatOpen && !moduleRenderer && (
-                        <TelematWallpaperPatch className="mx_TelematWallpaper_list" />
+                        <TelematOptional>
+                            <TelematWallpaperPatch className="mx_TelematWallpaper_list" />
+                        </TelematOptional>
                     )}
                     <SpacePanel />
                     {leftPanel}
@@ -784,8 +787,12 @@ class LoggedInView extends React.Component<IProps, IState> {
                     aria-hidden={this.props.hideToSRUsers}
                 >
                     <ToastContainer />
-                    <TelematPersonChooser />
-                    <TelematSelectedFilesBar />
+                    <TelematOptional>
+                        <TelematPersonChooser />
+                    </TelematOptional>
+                    <TelematOptional>
+                        <TelematSelectedFilesBar />
+                    </TelematOptional>
                     <TelematSnackbar />
                     <div className={bodyClasses}>{content}</div>
                 </div>
