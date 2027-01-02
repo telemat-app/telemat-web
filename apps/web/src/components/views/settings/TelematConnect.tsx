@@ -5,6 +5,7 @@ Please see LICENSE files in the repository root for full details.
 */
 
 import React, { type JSX, useCallback, useEffect, useState } from "react";
+import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
 import { Button } from "@vector-im/compound-web";
 import {
     ChatIcon,
@@ -34,7 +35,6 @@ import {
     submitStep,
     text,
 } from "../../../telemat/bridgeLogin";
-import { copyPlaintext } from "../../../utils/strings";
 import { connectFacts, connectFactsOnPhone, connectWays, scanHelp } from "../../../telemat/connectWays";
 import { MessengerIcon } from "../../../telemat/MessengerIcon";
 import { isPhone } from "../../../telemat/phone";
@@ -338,7 +338,7 @@ function StepView({
 function CopyCode({ code }: { code: string }): JSX.Element {
     const [isCopied, setIsCopied] = useState(false);
     return (
-        <Button kind="secondary" size="md" onClick={() => void copyPlaintext(code).then(setIsCopied)}>
+        <Button kind="secondary" size="md" onClick={() => void copyPlainTextToClipboard(code).then(setIsCopied)}>
             {isCopied ? "Copied" : "Copy the code"}
         </Button>
     );

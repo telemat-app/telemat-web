@@ -107,6 +107,7 @@ function answer(bridge, path) {
                 bridges: Object.keys(FLOWS),
                 server: { owner: "Vera Example", privacy: "https://example.org/privacy" },
             });
+        if (url.pathname.endsWith("/own_bridges")) return json({ bridges: [], networks: ["telegram"] });
         if (!url.pathname.endsWith("/bridge")) return route.fulfill({ status: 404, headers });
         const path = url.searchParams.get("path");
         // The phone takes its time to scan.
@@ -140,9 +141,19 @@ function answer(bridge, path) {
     // Shown at once, with nothing over it.
     await step("connect", () => button("WhatsApp").click(t));
     await step("who can read", () => p.getByText("Vera Example could read them").waitFor(t));
-    await step("scan", () => button(/scan a code/i).click(t));
+    await step("scan", async () => {
+        // On a phone the messenger is most likely on it too: scanning is for another one.
+        if (phone) await button("Other ways").click(t);
+        await button(/scan a code/i).click(t);
+    });
     await step("connected", () => p.getByText("WhatsApp is connected.").waitFor({ timeout: 10000 }));
     await step("done", () => button("Done").click(t));
+    // One the user can have on their own phone, which comes first then; the server is the other choice.
+    await step("on my phone", () => button("Telegram").click(t));
+    await step("nobody can read", () => p.getByText("Nobody else can read your messages").waitFor(t));
+    await step("on the server instead", () => button(/on the server instead/i).click(t));
+    await step("on the server", () => p.getByText("Vera Example could read them").waitFor(t));
+    await step("not now", () => button("Cancel").click(t));
     await step("instagram", () => button("Instagram").click(t));
     await step("other ways", () => button("Other ways").click(t));
     await step("password", () => button(/^username and password/i).click(t));
