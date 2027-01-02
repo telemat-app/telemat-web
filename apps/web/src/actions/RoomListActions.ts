@@ -7,7 +7,7 @@ SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only OR LicenseRef-Element-Com
 Please see LICENSE files in the repository root for full details.
 */
 
-import { type MatrixClient, type Room } from "matrix-js-sdk/src/matrix";
+import { EventType, type MatrixClient, MatrixEvent, type Room } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
 import { asyncAction } from "./actionCreators";
@@ -64,6 +64,8 @@ export default class RoomListActions {
                 }
 
                 const hasChangedSubLists = oldTag !== newTag;
+                // Telemat: shown at once, as the server's word may come much later; back to how it was if it fails.
+                const undo = hasChangedSubLists ? showTags(room, oldTag, newTag) : undefined;
 
                 // More evilness: We will still be dealing with moving to favourites/low prio,
                 // but we avoid ever doing a request with TAG_DM.
@@ -72,6 +74,7 @@ export default class RoomListActions {
                 if (oldTag && oldTag !== DefaultTagID.DM && hasChangedSubLists) {
                     const promiseToDelete = matrixClient.deleteRoomTag(roomId, oldTag).catch(function (err) {
                         logger.error("Failed to remove tag " + oldTag + " from room: " + err);
+                        undo?.();
                         Modal.createDialog(ErrorDialog, {
                             title: _t("room_list|failed_remove_tag", { tagName: oldTag }),
                             description: err?.message ?? _t("invite|failed_generic"),
@@ -85,6 +88,7 @@ export default class RoomListActions {
                 if (newTag && newTag !== DefaultTagID.DM && hasChangedSubLists) {
                     const promiseToAdd = matrixClient.setRoomTag(roomId, newTag).catch(function (err) {
                         logger.error("Failed to add tag " + newTag + " to room: " + err);
+                        undo?.();
                         Modal.createDialog(ErrorDialog, {
                             title: _t("room_list|failed_add_tag", { tagName: newTag }),
                             description: err?.message ?? _t("invite|failed_generic"),
@@ -108,4 +112,15 @@ export default class RoomListActions {
             },
         );
     }
+}
+
+/** Changes the tags of a room on this device. Returns what undoes it. */
+function showTags(room: Room, oldTag: TagID | null | undefined, newTag: TagID | null | undefined): () => void {
+    const before = room.tags;
+    const { [oldTag ?? ""]: _removed, ...tags } = before;
+    if (newTag && newTag !== DefaultTagID.DM) tags[newTag] = {};
+    const show = (shown: Room["tags"]): void =>
+        room.addTags(new MatrixEvent({ type: EventType.Tag, room_id: room.roomId, content: { tags: shown } }));
+    show(tags);
+    return () => show(before);
 }

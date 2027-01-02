@@ -156,6 +156,8 @@ describe("Notifier", () => {
             fetchRoomEvent: vi.fn(),
             decryptEventIfNeeded: vi.fn(),
             getRoom: vi.fn(),
+            // Telemat: with a chat, before which notifications aren't asked for.
+            getRooms: vi.fn().mockReturnValue([{ isSpaceRoom: () => false }]),
             getPushActionsForEvent: vi.fn(),
             getNotifTimelineSet: vi.fn().mockReturnValue(null),
             // Mock required because TextForEvent now evaluates supportsVoip for RTCNotification to trigger OS popups.

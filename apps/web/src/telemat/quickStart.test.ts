@@ -9,7 +9,7 @@ Please see LICENSE files in the repository root for full details.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ClientEvent, type MatrixClient, SyncState } from "matrix-js-sdk/src/matrix";
 
-import { allChatsLoaded, installQuickStart, lighterFilter, toSavedSync } from "./quickStart";
+import { allChatsLoaded, installQuickStart, lighterFilter, toSavedSync, withRecentChats } from "./quickStart";
 
 const state = (type: string, stateKey = ""): never =>
     ({ type, state_key: stateKey, content: {}, sender: "@a:x", event_id: "$" + type, origin_server_ts: 1 }) as never;
@@ -40,16 +40,17 @@ const RESPONSE = {
 function fakeClient(answer: () => Promise<unknown>, token: string | null = null) {
     const authedRequest = vi.fn().mockImplementation(answer);
     const setSyncToken = vi.fn();
+    const save = vi.fn(async () => {});
     const handlers = new Set<(state: SyncState) => void>();
     const client = {
         isGuest: () => false,
         http: { authedRequest },
-        store: { getSavedSyncToken: async () => token, getSavedSync: async () => null, setSyncToken },
+        store: { getSavedSyncToken: async () => token, getSavedSync: async () => null, setSyncToken, save },
         on: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.add(handler),
         off: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.delete(handler),
     } as unknown as MatrixClient;
     const sync = (syncState: SyncState): void => handlers.forEach((handler) => handler(syncState));
-    return { client, authedRequest, setSyncToken, sync };
+    return { client, authedRequest, setSyncToken, save, sync };
 }
 
 describe("quickStart", () => {
@@ -115,10 +116,101 @@ describe("quickStart", () => {
         await allChatsLoaded();
     });
 
-    it("leaves a device which has its chats alone", async () => {
+    it("leaves a device which was up to date just now alone", async () => {
+        window.localStorage.setItem("telemat_synced_at", String(Date.now() - 1000));
         const { client, authedRequest } = fakeClient(async () => RESPONSE, "token");
         await installQuickStart(client);
         expect(await client.store.getSavedSyncToken()).toBe("token");
         expect(authedRequest).not.toHaveBeenCalled();
+    });
+
+    it("brings what was saved long ago up to date with the recent chats, and saves as soon as it has caught up", async () => {
+        const { client, authedRequest, sync, save } = fakeClient(async () => RESPONSE, "token");
+        const old = { nextBatch: "token", roomsData: { join: {}, invite: {}, leave: {}, knock: {} }, accountData: [] };
+        client.store.getSavedSync = async () => old as never;
+        await installQuickStart(client);
+        const saved = await client.store.getSavedSync();
+        expect(saved!.nextBatch).toBe("token");
+        expect(Object.keys(saved!.roomsData.join)).toEqual(["!chat:x"]);
+        expect(await client.store.getSavedSyncToken()).toBe("token");
+
+        sync(SyncState.Prepared);
+        await client.http.authedRequest("GET" as never, "/sync", { filter: "2", since: "token" }, undefined, {});
+        expect(authedRequest.mock.lastCall![2].filter).toContain('"limit":6');
+        expect(authedRequest.mock.lastCall![4].localTimeoutMs).toBe(600000);
+        expect(save).not.toHaveBeenCalled();
+        sync(SyncState.Syncing);
+        expect(save).toHaveBeenCalledWith(true);
+        expect(window.localStorage.getItem("telemat_synced_at")).not.toBeNull();
+    });
+
+    it("starts with what was saved when the recent chats can't be had", async () => {
+        const { client } = fakeClient(() => Promise.reject(new Error("offline")), "token");
+        const old = { nextBatch: "token", roomsData: { join: {}, invite: {}, leave: {}, knock: {} }, accountData: [] };
+        client.store.getSavedSync = async () => old as never;
+        await installQuickStart(client);
+        expect(await client.store.getSavedSync()).toBe(old);
+    });
+
+    it("puts the recent chats over the saved ones", () => {
+        const name = (body: string): object => ({ type: "m.room.name", state_key: "", content: { name: body } });
+        const member = { type: "m.room.member", state_key: "@bob:x", content: { membership: "join" } };
+        const room = (more: object): object => ({
+            summary: {},
+            state: { events: [] },
+            timeline: { events: [], prev_batch: null },
+            ephemeral: { events: [] },
+            account_data: { events: [] },
+            unread_notifications: {},
+            ...more,
+        });
+        const pinned = { type: "m.tag", content: { tags: { "m.favourite": {} } } };
+        const saved = {
+            nextBatch: "s1",
+            roomsData: {
+                join: {
+                    "!a:x": room({
+                        state: { events: [member, name("Old")] },
+                        timeline: { events: [{ ...name("Older"), event_id: "$1" }], prev_batch: "p" },
+                        account_data: { events: [pinned] },
+                    }),
+                    "!b:x": room({}),
+                },
+                invite: { "!a:x": {} },
+                leave: {},
+                knock: {},
+            },
+            accountData: [
+                { type: "m.direct", content: { old: [] } },
+                { type: "kept", content: {} },
+            ],
+        };
+        const recent = {
+            nextBatch: "quick",
+            roomsData: {
+                join: {
+                    "!a:x": room({
+                        state_after: { events: [name("New")] },
+                        timeline: { events: [{ type: "m.room.message" }], prev_batch: "q" },
+                    }),
+                },
+                invite: { "!c:x": {} },
+                leave: {},
+                knock: {},
+            },
+            accountData: [{ type: "m.direct", content: { new: [] } }],
+        };
+        const merged = withRecentChats(saved as never, recent as never);
+        expect(merged.nextBatch).toBe("s1");
+        expect(Object.keys(merged.roomsData.join)).toEqual(["!a:x", "!b:x"]);
+        expect(Object.keys(merged.roomsData.invite)).toEqual(["!c:x"]);
+        const chat = merged.roomsData.join["!a:x"];
+        expect(chat.state_after!.events).toEqual([member, name("New")]);
+        expect(chat.timeline.events).toEqual([{ type: "m.room.message" }]);
+        expect(chat.account_data.events).toEqual([pinned]);
+        expect(merged.accountData).toEqual([
+            { type: "m.direct", content: { new: [] } },
+            { type: "kept", content: {} },
+        ]);
     });
 });

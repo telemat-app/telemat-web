@@ -386,7 +386,11 @@ export class DeviceListenerCurrentDevice {
 
         this.deviceListener.currentDeviceChangedEmitter.onStateChanged(newState);
 
-        const hiddenByModule = newState === "set_up_recovery" && !shouldShowComponent(UIComponent.OnboardingToasts);
+        // Telemat: not before there's an encrypted chat to lose, as the first thing someone new sees.
+        const hasNothingToLose = (): boolean => !this.client.getRooms().some((room) => room.hasEncryptionStateEvent());
+        const hiddenByModule =
+            newState === "set_up_recovery" &&
+            (!shouldShowComponent(UIComponent.OnboardingToasts) || hasNothingToLose());
         if (newState === "ok" || this.dismissedThisDeviceToast || hiddenByModule) {
             hideSetupEncryptionToast();
         } else if (!isSecretStorageBeingAccessed()) {

@@ -484,7 +484,9 @@ export default class Notifier extends TypedEventEmitter<keyof EmittedEvents, Emi
             this.supportsDesktopNotifications() &&
             !isPushNotifyDisabled() &&
             !this.isEnabled() &&
-            !this.isPromptHidden()
+            !this.isPromptHidden() &&
+            // Telemat: not before there's a chat to be notified about.
+            client.getRooms().some((room) => !room.isSpaceRoom())
         );
     }
 

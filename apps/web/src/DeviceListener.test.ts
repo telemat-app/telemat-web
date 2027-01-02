@@ -139,7 +139,8 @@ describe("DeviceListener", () => {
             isGuest: vi.fn(),
             getUserId: vi.fn().mockReturnValue(userId),
             getSafeUserId: vi.fn().mockReturnValue(userId),
-            getRooms: vi.fn().mockReturnValue([]),
+            // Telemat: with an encrypted chat, before which the key isn't asked for.
+            getRooms: vi.fn().mockReturnValue([{ roomId: "!encrypted", hasEncryptionStateEvent: () => true }]),
             isVersionSupported: vi.fn().mockResolvedValue(true),
             isInitialSyncComplete: vi.fn().mockReturnValue(true),
             isKeyBackupKeyStored: vi.fn(),
@@ -419,7 +420,10 @@ describe("DeviceListener", () => {
         });
 
         describe("set up encryption", () => {
-            const rooms = [{ roomId: "!room1" }, { roomId: "!room2" }] as unknown as Room[];
+            const rooms = [
+                { roomId: "!room1", hasEncryptionStateEvent: () => true },
+                { roomId: "!room2" },
+            ] as unknown as Room[];
 
             beforeEach(() => {
                 mockCrypto!.isCrossSigningReady.mockResolvedValue(false);
@@ -721,7 +725,10 @@ describe("DeviceListener", () => {
         describe("when crypto is in use and set up", () => {
             beforeEach(() => {
                 // Encryption is in use
-                mockClient.getRooms.mockReturnValue([{ roomId: "!room1" }, { roomId: "!room2" }] as unknown as Room[]);
+                mockClient.getRooms.mockReturnValue([
+                    { roomId: "!room1", hasEncryptionStateEvent: () => true },
+                    { roomId: "!room2" },
+                ] as unknown as Room[]);
                 vi.spyOn(mockClient.getCrypto()!, "isEncryptionEnabledInRoom").mockResolvedValue(true);
 
                 // The device is verified
@@ -1339,7 +1346,7 @@ describe("DeviceListener", () => {
         });
 
         describe("set up recovery", () => {
-            const rooms = [{ roomId: "!room1" }] as unknown as Room[];
+            const rooms = [{ roomId: "!room1", hasEncryptionStateEvent: () => true }] as unknown as Room[];
 
             beforeEach(() => {
                 mockCrypto!.getDeviceVerificationStatus.mockResolvedValue(

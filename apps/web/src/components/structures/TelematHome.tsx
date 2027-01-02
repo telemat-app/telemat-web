@@ -14,6 +14,7 @@ import { Action } from "../../dispatcher/actions";
 import { UserTab } from "../views/dialogs/UserTab";
 import AccessibleButton from "../views/elements/AccessibleButton";
 import { NewChat, useConnectedNetworks } from "./TelematNewChat";
+import { ConnectMessengers } from "../views/settings/TelematConnect";
 import { TelematWallpaperPatch } from "../views/elements/TelematWallpaper";
 import Modal from "../../Modal";
 import TelematFeedbackDialog from "../views/dialogs/TelematFeedbackDialog";
@@ -34,15 +35,22 @@ export default function TelematHome(): JSX.Element {
             <div className="mx_TelematHome_wrapper">
                 <img className="mx_TelematHome_logo" src="/telemat/logo.svg" alt="" />
                 <h1>Telemat</h1>
-                <p className="mx_TelematHome_tagline">A Matrix client, with your other chats bridged in</p>
+                <p className="mx_TelematHome_tagline">All your chats in one place</p>
 
+                {connected?.length === 0 && (
+                    <section className="mx_TelematHome_connect">
+                        <h2>Bring your chats here</h2>
+                        <p>Connect the messengers you use, and answer everyone from one app.</p>
+                        <ConnectMessengers />
+                    </section>
+                )}
                 <NewChat group={group} onGroupChange={setGroup} />
 
                 <div className="mx_TelematHome_actions">
                     <HomeAction icon={<GroupIcon />} title="New group" onClick={() => setGroup(true)} />
                     <HomeAction
                         icon={<LinkIcon />}
-                        title={connected?.length ? "Messengers" : "Connect your messengers"}
+                        title="Messengers"
                         onClick={() =>
                             dis.dispatch({
                                 action: Action.ViewUserSettings,

@@ -30,7 +30,16 @@ const QUICK_TOKEN = "telemat_quick_start";
 // The full sync: fewer messages per chat, the rest is fetched when a chat is opened, and as long as it takes.
 const FULL_SYNC_MESSAGES = 6;
 const FULL_SYNC_TIMEOUT_MS = 10 * 60 * 1000;
-const UNUSED_STATE = ["com.beeper.room_features", "com.beeper.disappearing_timer"];
+// The last is the old name of m.bridge, with the same in it.
+const UNUSED_STATE = ["com.beeper.room_features", "com.beeper.disappearing_timer", "uk.half-shot.bridge"];
+
+// Chats saved on this device longer ago than this are brought up to date in the same way. That may have been long ago, or
+// a bridge may have brought in a thousand chats since: then catching up takes minutes, and a phone doesn't get so long.
+const OLD_AFTER_MS = 3 * 60 * 1000;
+// How long the saved chats are kept waiting for the recent ones, which are mostly there before the app is.
+const RECENT_WAIT_MS = 2500;
+const SYNCED_AT_KEY = "telemat_synced_at";
+const SYNCED_AT_EVERY_MS = 30 * 1000;
 
 const ROOM_STATE = [
     ["m.room.member", "$LAZY"],
@@ -135,6 +144,45 @@ export function toSavedSync(response: QuickResponse): ISavedSync {
     };
 }
 
+type StateEvents = NonNullable<IJoinedRoom["state"]>["events"];
+
+/** The state of a saved room after its last message. */
+function lastState(room: IJoinedRoom): StateEvents {
+    const inTimeline = room.timeline.events.filter((event) => "state_key" in event) as StateEvents;
+    return room.state_after?.events ?? [...(room.state?.events ?? []), ...inTimeline];
+}
+
+/** Each event once, the later ones in place of the earlier of the same kind. */
+function latestOfEach<T extends { type: string; state_key?: string }>(events: T[]): T[] {
+    return [...new Map(events.map((event) => [`${event.type}\n${event.state_key ?? ""}`, event])).values()];
+}
+
+/** The chats saved on this device with the recent ones as they are now. */
+export function withRecentChats(saved: ISavedSync, recent: ISavedSync): ISavedSync {
+    const join = { ...saved.roomsData.join };
+    const invite = { ...saved.roomsData.invite, ...recent.roomsData.invite };
+    for (const [roomId, room] of Object.entries(recent.roomsData.join)) {
+        const before = join[roomId];
+        delete invite[roomId];
+        join[roomId] = before
+            ? {
+                  ...before,
+                  ...room,
+                  state: { events: [] },
+                  state_after: { events: latestOfEach([...lastState(before), ...lastState(room)]) },
+                  // Sliding sync says nothing of the kinds that are empty.
+                  account_data: room.account_data.events.length ? room.account_data : before.account_data,
+                  ephemeral: room.ephemeral.events.length ? room.ephemeral : before.ephemeral,
+              }
+            : room;
+    }
+    return {
+        nextBatch: saved.nextBatch,
+        roomsData: { ...saved.roomsData, invite, join },
+        accountData: latestOfEach([...saved.accountData, ...recent.accountData]),
+    };
+}
+
 /** The filter of the full sync made lighter. */
 export function lighterFilter(filter: unknown): string {
     const definition = typeof filter === "string" && filter.startsWith("{") ? JSON.parse(filter) : {};
@@ -231,41 +279,78 @@ function roomToOpen(): string | undefined {
     return inAddress ?? window.localStorage.getItem("mx_last_room_id") ?? undefined;
 }
 
-/** To be called before the client is started; does nothing when the chats are already saved on this device. */
-export async function installQuickStart(client: MatrixClient): Promise<void> {
-    setLoading(false);
-    const store = client.store;
-    if (client.isGuest() || (await store.getSavedSyncToken())) return;
+/** Notes that this device is up to date, every now and then. */
+function rememberSynced(client: MatrixClient): void {
+    let notedAt = 0;
+    client.on(ClientEvent.Sync, (state) => {
+        if (state !== SyncState.Syncing || Date.now() - notedAt < SYNCED_AT_EVERY_MS) return;
+        notedAt = Date.now();
+        window.localStorage.setItem(SYNCED_AT_KEY, String(notedAt));
+    });
+}
 
+const isSavedLongAgo = (): boolean =>
+    Date.now() - Number(window.localStorage.getItem(SYNCED_AT_KEY) ?? 0) > OLD_AFTER_MS;
+
+/** The full sync, or the first one after a long while, asks for less and may take its time. */
+function lightenFirstSync(client: MatrixClient): void {
+    let isFirst = true;
     const authedRequest = client.http.authedRequest.bind(client.http);
     client.http.authedRequest = ((method, path, queryParams, body, opts) => {
-        if (path === "/sync" && method === Method.Get && !queryParams?.since) {
+        if (path === "/sync" && method === Method.Get && (isFirst || !queryParams?.since)) {
             queryParams = { ...queryParams, filter: lighterFilter(queryParams?.filter) };
             opts = { ...opts, localTimeoutMs: FULL_SYNC_TIMEOUT_MS };
         }
         return authedRequest(method, path, queryParams, body, opts);
     }) as typeof client.http.authedRequest;
 
-    const recentChats = fetchRecentChats(client, roomToOpen()).then((savedSync) => {
+    const onSync = (state: SyncState): void => {
+        // "Syncing" is said only after a real sync, "Prepared" also after what was saved or the quick part.
+        if (state !== SyncState.Syncing && state !== SyncState.Stopped) return;
+        isFirst = false;
+        client.off(ClientEvent.Sync, onSync);
+        setLoading(false);
+        // Otherwise it's saved within five minutes, before which a phone may have closed the app, to start all over.
+        if (state === SyncState.Syncing) void client.store.save(true);
+    };
+    client.on(ClientEvent.Sync, onSync);
+}
+
+/** To be called before the client is started; does nothing when the chats saved on this device are from just now. */
+export async function installQuickStart(client: MatrixClient): Promise<void> {
+    setLoading(false);
+    const store = client.store;
+    if (client.isGuest()) return;
+    rememberSynced(client);
+    const isSaved = Boolean(await store.getSavedSyncToken());
+    if (isSaved && !isSavedLongAgo()) return;
+
+    lightenFirstSync(client);
+    const recentChats = fetchRecentChats(client, roomToOpen());
+    if (isSaved) {
+        const getSavedSync = store.getSavedSync.bind(store);
+        store.getSavedSync = async () => {
+            const [saved, recent] = await Promise.all([
+                getSavedSync(),
+                Promise.race([recentChats, new Promise<null>((resolve) => setTimeout(resolve, RECENT_WAIT_MS, null))]),
+            ]);
+            return saved && recent ? withRecentChats(saved, recent) : saved;
+        };
+        return;
+    }
+
+    const loaded = recentChats.then((savedSync) => {
         if (savedSync) setLoading(true);
         return savedSync;
     });
-    store.getSavedSync = () => recentChats;
+    store.getSavedSync = () => loaded;
     // The full sync is asked for once this is answered: the recent chats go first.
     store.getSavedSyncToken = async () => {
-        await recentChats;
+        await loaded;
         return null;
     };
     const setSyncToken = store.setSyncToken.bind(store);
     store.setSyncToken = (token) => {
         if (token !== QUICK_TOKEN) setSyncToken(token);
     };
-
-    const onSync = (state: SyncState): void => {
-        // "Syncing" is said only after a real sync, "Prepared" also after the quick part.
-        if (state !== SyncState.Syncing && state !== SyncState.Stopped) return;
-        client.off(ClientEvent.Sync, onSync);
-        setLoading(false);
-    };
-    client.on(ClientEvent.Sync, onSync);
 }

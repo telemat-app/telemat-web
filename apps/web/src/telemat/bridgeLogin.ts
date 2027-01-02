@@ -92,6 +92,22 @@ async function call<T>(bridge: string, path: string, body?: object): Promise<T> 
     return result as T;
 }
 
+/** Who runs the server the bridges are on, and could read what goes through them, as the server says it. */
+export interface ServerInfo {
+    owner?: string;
+    /** The address of the privacy policy. */
+    privacy?: string;
+}
+
+export async function getServerInfo(): Promise<ServerInfo> {
+    const client = MatrixClientPeg.safeGet();
+    const url = new URL(`${client.getHomeserverUrl().replace(/\/$/, "")}/_synapse/client/telemat/bridges`);
+    const response = await authedFetch(client, url, {});
+    const { server } = await response.json();
+    // It becomes a link: only to a page.
+    return { owner: server?.owner, privacy: /^https:/.test(server?.privacy) ? server.privacy : undefined };
+}
+
 export async function getLogins(bridge: string): Promise<BridgeLogin[]> {
     const whoami = await call<{ logins?: BridgeLogin[] }>(bridge, "/v3/whoami");
     return whoami.logins ?? [];

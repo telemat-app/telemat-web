@@ -329,6 +329,8 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
             }
 
             case "RoomListActions.tagRoom.success": {
+                // Telemat: what the user did is shown without waiting for the list's turn.
+                this.emitUpdate.settle();
                 // Tag change initiated by the local user, so surface the "chat moved" toast.
                 if (payload.result?.showToast) this.emit(ROOM_TAGGED_EVENT);
                 break;

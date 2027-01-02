@@ -12,6 +12,7 @@ import {
     TypedEventEmitter,
 } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
+import { secureRandomString } from "matrix-js-sdk/src/randomstring";
 
 import { type RoomMessageEventContent } from "../../@types/url-preview";
 import ContentMessages from "../ContentMessages";
@@ -128,6 +129,8 @@ export async function sendAttached({
     const uploaded = files.map(() => false);
     const failures: string[] = [];
     const contents: RoomMessageEventContent[] = [];
+    // Known once all are uploaded.
+    let album: OutgoingAlbum | null | undefined;
 
     await doMaybeLocalRoomAction(
         roomId,
@@ -156,6 +159,8 @@ export async function sendAttached({
                             uploads[i].resolve();
                         },
                         finish: (content) => {
+                            album ??= albumOf(files.filter((_, i) => uploaded[i]));
+                            if (album && isInAlbum(file)) Object.assign(content, { [ALBUM_KEY]: album });
                             if (i !== uploaded.lastIndexOf(true)) return;
                             if (replyToEvent) {
                                 attachMentions(client.getSafeUserId(), content, null, replyToEvent);
@@ -194,6 +199,23 @@ export async function sendAttached({
         });
     }
     return unsent.length < files.length;
+}
+
+/** Photos and videos sent together, for the bridges to make an album of on the messenger (docs/FORMAT.md). */
+const ALBUM_KEY = "app.telemat.album";
+interface OutgoingAlbum {
+    id: string;
+    images: number;
+    videos: number;
+}
+
+const isInAlbum = ({ type }: File): boolean => /^(image|video)\//.test(type) && type !== "image/gif";
+
+function albumOf(files: File[]): OutgoingAlbum | null {
+    const items = files.filter(isInAlbum);
+    if (items.length < 2) return null;
+    const images = items.filter(({ type }) => type.startsWith("image/")).length;
+    return { id: secureRandomString(16), images, videos: items.length - images };
 }
 
 /** Makes the text the caption of a file, whose name moves to `filename` (MSC2530). */

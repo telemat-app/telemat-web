@@ -12,7 +12,7 @@ import Modal from "../../../../Modal";
 import { connections, CONNECTIONS_UPDATE_EVENT, type Disconnected } from "../../../../telemat/connections";
 import { useShowArchived } from "../../../../telemat/offered";
 import BaseDialog from "../../dialogs/BaseDialog";
-import { LoginFlowView } from "../../settings/tabs/user/AccountsUserSettingsTab";
+import { LoginFlowView } from "../../settings/TelematConnect";
 
 /** Telemat's word above the chats that a messenger isn't connected, so nothing comes in or goes out, with the way back. */
 export function DisconnectedRow(): JSX.Element | null {

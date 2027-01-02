@@ -29,6 +29,8 @@ describe("RoomListActions", () => {
     beforeEach(() => {
         client = createTestClient();
         room = mkRoom(client, ROOM_ID);
+        room.tags = { [DefaultTagID.Favourite]: {} };
+        room.addTags = vi.fn((event) => void (room.tags = event.getContent().tags));
         vi.mocked(Rooms.guessAndSetDMRoom).mockResolvedValue(undefined);
     });
 
@@ -52,6 +54,16 @@ describe("RoomListActions", () => {
             // Flush all microtasks / pending promises.
             await flushPromises();
         }
+
+        it("shows the change at once, and takes it back when the server refuses", async () => {
+            const answer = Promise.withResolvers<object>();
+            vi.mocked(client.deleteRoomTag).mockReturnValue(answer.promise as never);
+            RoomListActions.tagRoom(client, room, DefaultTagID.Favourite, null).fn(dispatch);
+            expect(room.tags).toEqual({});
+            answer.reject(new Error("no"));
+            await flushPromises();
+            expect(room.tags).toEqual({ [DefaultTagID.Favourite]: {} });
+        });
 
         it("dispatches a pending action immediately with the optimistic update data", () => {
             const payload = RoomListActions.tagRoom(client, room, DefaultTagID.Favourite, DefaultTagID.LowPriority);

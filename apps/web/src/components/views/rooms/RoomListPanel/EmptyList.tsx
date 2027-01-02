@@ -6,13 +6,19 @@ Please see LICENSE files in the repository root for full details.
 
 import React, { type JSX, useContext } from "react";
 import { Button } from "@vector-im/compound-web";
+import { KnownMembership } from "matrix-js-sdk/src/matrix";
 
 import { SDKContext } from "../../../../contexts/SDKContext.ts";
 import { useEventEmitterState } from "../../../../hooks/useEventEmitter";
 import { FilterEnum } from "../../../../stores/room-list-v3/skip-list/filters";
 import { calm, CALM_UPDATE_EVENT } from "../../../../telemat/calm";
 import { CHAT_FILTERS_UPDATE_EVENT, chatFilters } from "../../../../telemat/chatFilters";
+import { useLoadingChats } from "../../../../telemat/quickStart";
 import { endFocus } from "./FocusBar";
+import { FirstChats } from "./FirstChats";
+
+const isLeft = (membership: string): boolean =>
+    membership === KnownMembership.Leave || membership === KnownMembership.Ban;
 
 const NOTHING: Partial<Record<FilterEnum, string>> = {
     [FilterEnum.UnreadFilter]: "You're all caught up 🍵",
@@ -35,8 +41,12 @@ export function useEmptyList(): JSX.Element | undefined {
         showArchived: chatFilters.showArchived,
     }));
     const { isFocused } = useEventEmitterState(calm, CALM_UPDATE_EVENT, () => calm.state);
+    const isLoading = useLoadingChats();
+    const hasNoChats =
+        !isLoading && !client?.getVisibleRooms().some((room) => !room.isSpaceRoom() && !isLeft(room.getMyMembership()));
     const isFiltering = filter !== undefined || communityId !== undefined;
     if (!isFiltering && !showArchived) {
+        if (hasNoChats) return <FirstChats />;
         if (!isFocused) return undefined;
         return (
             <div className="mx_TelematEmptyList" data-testid="empty-room-list">

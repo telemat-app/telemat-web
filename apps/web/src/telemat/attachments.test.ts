@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, type MockedObject, vi } fr
 import { mkEvent, stubClient } from "test-utils";
 
 import { attachmentsKey, composerAttachments, sendAttached } from "./attachments";
+import ContentMessages from "../ContentMessages";
 import Modal from "../Modal";
 import { scheduledMessages } from "./scheduled";
 
@@ -99,6 +100,35 @@ describe("attachments", () => {
         expect(sent[0]).toMatchObject({ body: "hi", filename: "1" });
         expect(names()).toEqual(["2"]);
         expect(Modal.createDialog).toHaveBeenCalledTimes(1);
+    });
+
+    it("marks the photos and videos sent together as one album, without the other files", async () => {
+        // Photos can't be drawn in a test: only what's added to each message is looked at.
+        vi.spyOn(ContentMessages.prototype, "sendContentToRoom").mockImplementation((async (
+            ...args: Parameters<ContentMessages["sendContentToRoom"]>
+        ) => {
+            const [previous, hooks] = [args[5], args[8]!];
+            hooks.onUploaded();
+            await previous;
+            const content = {} as Parameters<typeof hooks.finish>[0];
+            hooks.finish(content);
+            sent.push(content);
+        }) as any);
+        const albums = async (...types: string[]): Promise<unknown[]> => {
+            sent.length = 0;
+            composerAttachments.add(
+                ROOM,
+                types.map((type) => new File(["x"], "x", { type })),
+            );
+            await sendAttached({ client, roomId: ROOM });
+            return sent.map((content) => content["app.telemat.album"]);
+        };
+
+        const album = { id: expect.any(String), images: 1, videos: 1 };
+        const found = await albums("image/jpeg", "application/pdf", "image/gif", "video/mp4");
+        expect(found).toEqual([album, undefined, undefined, album]);
+        expect(found[0]).toEqual(found[3]);
+        expect(await albums("image/jpeg", "application/pdf")).toEqual([undefined, undefined]);
     });
 
     it("says when nothing was sent", async () => {
