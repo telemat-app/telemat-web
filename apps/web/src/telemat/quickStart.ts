@@ -9,6 +9,7 @@ import {
     ClientEvent,
     type IJoinedRoom,
     type IRooms,
+    type ISyncResponse,
     type MatrixClient,
     Method,
     SyncState,
@@ -38,6 +39,11 @@ const UNUSED_STATE = ["com.beeper.room_features", "com.beeper.disappearing_timer
 const OLD_AFTER_MS = 3 * 60 * 1000;
 // How long the saved chats are kept waiting for the recent ones, which are mostly there before the app is.
 const RECENT_WAIT_MS = 2500;
+// How many chats the app takes in at once, and how long it then leaves for the user, next to how long that took.
+const ROOMS_AT_ONCE = 15;
+const PAUSE_SHARE = 0.5;
+const MIN_PAUSE_MS = 20;
+const MAX_PAUSE_MS = 300;
 const SYNCED_AT_KEY = "telemat_synced_at";
 const SYNCED_AT_EVERY_MS = 30 * 1000;
 
@@ -279,11 +285,13 @@ function roomToOpen(): string | undefined {
     return inAddress ?? window.localStorage.getItem("mx_last_room_id") ?? undefined;
 }
 
+let isCatchingUp = false;
+
 /** Notes that this device is up to date, every now and then. */
 function rememberSynced(client: MatrixClient): void {
     let notedAt = 0;
     client.on(ClientEvent.Sync, (state) => {
-        if (state !== SyncState.Syncing || Date.now() - notedAt < SYNCED_AT_EVERY_MS) return;
+        if (state !== SyncState.Syncing || isCatchingUp || Date.now() - notedAt < SYNCED_AT_EVERY_MS) return;
         notedAt = Date.now();
         window.localStorage.setItem(SYNCED_AT_KEY, String(notedAt));
     });
@@ -292,22 +300,72 @@ function rememberSynced(client: MatrixClient): void {
 const isSavedLongAgo = (): boolean =>
     Date.now() - Number(window.localStorage.getItem(SYNCED_AT_KEY) ?? 0) > OLD_AFTER_MS;
 
-/** The full sync, or the first one after a long while, asks for less and may take its time. */
+const lastMessageAt = (room: IJoinedRoom): number => room.timeline?.events.at(-1)?.origin_server_ts ?? 0;
+
+/**
+ * An answer with many chats as several with a few each, the newest chats first, for the app to stay usable while it takes
+ * them in. Only the last one says how far that is: until then, it's as if nothing had come.
+ */
+export function inPortions(response: ISyncResponse, since: string): ISyncResponse[] {
+    const { join = {}, leave = {}, ...rest } = response.rooms ?? {};
+    const joined = Object.entries(join).sort(([, a], [, b]) => lastMessageAt(b) - lastMessageAt(a));
+    const left = Object.entries(leave);
+    const count = Math.ceil(Math.max(joined.length, left.length) / ROOMS_AT_ONCE);
+    if (count <= 1) return [response];
+    return Array.from({ length: count }, (_, i): ISyncResponse => {
+        const portion = <T>(rooms: [string, T][]): Record<string, T> =>
+            Object.fromEntries(rooms.slice(i * ROOMS_AT_ONCE, (i + 1) * ROOMS_AT_ONCE));
+        const rooms = { join: portion(joined), leave: portion(left) };
+        // What isn't about one chat comes first: who's who, the keys.
+        return {
+            ...(i === 0 ? response : {}),
+            next_batch: i === count - 1 ? response.next_batch : since,
+            rooms: (i === 0 ? { ...rest, ...rooms } : { invite: {}, knock: {}, ...rooms }) as IRooms,
+            // For the js-sdk (see its patch) not to pause on top of ours.
+            telemat_portion: i,
+        } as unknown as ISyncResponse;
+    });
+}
+
+/** The full sync, or the first one after a long while, asks for less, may take its time, and is taken in by portions. */
 function lightenFirstSync(client: MatrixClient): void {
     let isFirst = true;
+    isCatchingUp = true;
+    let portions: ISyncResponse[] = [];
+    let givenAt = 0;
     const authedRequest = client.http.authedRequest.bind(client.http);
-    client.http.authedRequest = ((method, path, queryParams, body, opts) => {
-        if (path === "/sync" && method === Method.Get && (isFirst || !queryParams?.since)) {
-            queryParams = { ...queryParams, filter: lighterFilter(queryParams?.filter) };
-            opts = { ...opts, localTimeoutMs: FULL_SYNC_TIMEOUT_MS };
+    client.http.authedRequest = (async (method, path, queryParams, body, opts) => {
+        if (path !== "/sync" || method !== Method.Get) return authedRequest(method, path, queryParams, body, opts);
+        const next = portions.shift();
+        if (next) {
+            const took = performance.now() - givenAt;
+            const pause = Math.min(Math.max(took * PAUSE_SHARE, MIN_PAUSE_MS), MAX_PAUSE_MS);
+            await new Promise((resolve) => setTimeout(resolve, pause));
+            givenAt = performance.now();
+            return next;
         }
-        return authedRequest(method, path, queryParams, body, opts);
+        if (!isFirst && queryParams?.since) return authedRequest(method, path, queryParams, body, opts);
+        const response = await authedRequest<ISyncResponse>(
+            method,
+            path,
+            { ...queryParams, filter: lighterFilter(queryParams?.filter) },
+            body,
+            { ...opts, localTimeoutMs: FULL_SYNC_TIMEOUT_MS },
+        );
+        const [first, ...others] = inPortions(response, (queryParams?.since as string) ?? QUICK_TOKEN);
+        portions = others;
+        givenAt = performance.now();
+        return first;
     }) as typeof client.http.authedRequest;
+
+    // Halfway there's nothing to save: it goes on from where it was before.
+    const wantsSave = client.store.wantsSave.bind(client.store);
+    client.store.wantsSave = () => portions.length === 0 && wantsSave();
 
     const onSync = (state: SyncState): void => {
         // "Syncing" is said only after a real sync, "Prepared" also after what was saved or the quick part.
-        if (state !== SyncState.Syncing && state !== SyncState.Stopped) return;
-        isFirst = false;
+        if (state === SyncState.Syncing ? portions.length > 0 : state !== SyncState.Stopped) return;
+        isFirst = isCatchingUp = false;
         client.off(ClientEvent.Sync, onSync);
         setLoading(false);
         // Otherwise it's saved within five minutes, before which a phone may have closed the app, to start all over.

@@ -97,7 +97,7 @@ diff --git a/src/sync.ts b/src/sync.ts
 +            // Telemat: when there's much to work through, such as a bridge bringing in old chats, leave time for the
 +            // user, while the server puts what comes next together.
 +            const took = Date.now() - processingSince;
-+            if (took > 60 && !this.catchingUp) await new Promise((resolve) => setTimeout(resolve, Math.min(took * 2, 2000)));
++            if (took > 60 && !this.catchingUp && !("telemat_portion" in data)) await new Promise((resolve) => setTimeout(resolve, Math.min(took * 2, 2000)));
          }
  
          if (!this.running) {

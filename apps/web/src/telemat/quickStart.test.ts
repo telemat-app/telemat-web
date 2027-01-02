@@ -9,7 +9,14 @@ Please see LICENSE files in the repository root for full details.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ClientEvent, type MatrixClient, SyncState } from "matrix-js-sdk/src/matrix";
 
-import { allChatsLoaded, installQuickStart, lighterFilter, toSavedSync, withRecentChats } from "./quickStart";
+import {
+    allChatsLoaded,
+    inPortions,
+    installQuickStart,
+    lighterFilter,
+    toSavedSync,
+    withRecentChats,
+} from "./quickStart";
 
 const state = (type: string, stateKey = ""): never =>
     ({ type, state_key: stateKey, content: {}, sender: "@a:x", event_id: "$" + type, origin_server_ts: 1 }) as never;
@@ -45,7 +52,13 @@ function fakeClient(answer: () => Promise<unknown>, token: string | null = null)
     const client = {
         isGuest: () => false,
         http: { authedRequest },
-        store: { getSavedSyncToken: async () => token, getSavedSync: async () => null, setSyncToken, save },
+        store: {
+            getSavedSyncToken: async () => token,
+            getSavedSync: async () => null,
+            setSyncToken,
+            save,
+            wantsSave: () => true,
+        },
         on: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.add(handler),
         off: (_: ClientEvent, handler: (state: SyncState) => void) => handlers.delete(handler),
     } as unknown as MatrixClient;
@@ -141,7 +154,39 @@ describe("quickStart", () => {
         expect(save).not.toHaveBeenCalled();
         sync(SyncState.Syncing);
         expect(save).toHaveBeenCalledWith(true);
+        sync(SyncState.Syncing);
         expect(window.localStorage.getItem("telemat_synced_at")).not.toBeNull();
+    });
+
+    it("takes in many chats by portions, the newest first, and only the last says how far it is", () => {
+        const room = (ts: number): object => ({ timeline: { events: [{ origin_server_ts: ts }] } });
+        const join = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`!${i}:x`, room(i)]));
+        const response = { next_batch: "new", to_device: { events: [] }, rooms: { join, invite: { "!i:x": {} } } };
+        const portions = inPortions(response as never, "old");
+        expect(portions.map((p) => p.next_batch)).toEqual(["old", "old", "new"]);
+        expect(portions.map((p) => Object.keys(p.rooms.join).length)).toEqual([15, 15, 10]);
+        expect(Object.keys(portions[0].rooms.join)[0]).toBe("!39:x");
+        expect(portions.map((p) => "to_device" in p)).toEqual([true, false, false]);
+        expect(portions.map((p) => Object.keys(p.rooms.invite).length)).toEqual([1, 0, 0]);
+        expect(inPortions({ next_batch: "new" } as never, "old")).toEqual([{ next_batch: "new" }]);
+    });
+
+    it("saves only once all portions are in", async () => {
+        const join = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`!${i}:x`, {}]));
+        const answer = async (...args: unknown[]): Promise<unknown> =>
+            args[0] === "GET" ? { next_batch: "new", rooms: { join } } : RESPONSE;
+        const { client, authedRequest, sync, save } = fakeClient(answer as never, "token");
+        await installQuickStart(client);
+        authedRequest.mockClear();
+        const request = (): Promise<any> => client.http.authedRequest("GET" as never, "/sync", { since: "token" });
+        expect((await request()).next_batch).toBe("token");
+        sync(SyncState.Syncing);
+        expect(client.store.wantsSave()).toBe(false);
+        expect(save).not.toHaveBeenCalled();
+        expect((await request()).next_batch).toBe("new");
+        sync(SyncState.Syncing);
+        expect(save).toHaveBeenCalledWith(true);
+        expect(authedRequest).toHaveBeenCalledTimes(1);
     });
 
     it("starts with what was saved when the recent chats can't be had", async () => {
