@@ -233,6 +233,7 @@ interface IState {
     isMobileRegistration?: boolean;
     // Telemat: signing up with an invite link
     isInvited?: boolean;
+    isDirectLogin?: boolean;
     // When showing Modal dialogs we need to set aria-hidden on the root app element
     // and disable it when there are no dialogs
     hideToSRUsers: boolean;
@@ -858,7 +859,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 if (payload.screenAfterLogin) {
                     this.screenAfterLogin = payload.screenAfterLogin;
                 }
-                this.viewLogin();
+                this.viewLogin({ isDirectLogin: payload.params?.direct === "1" });
                 break;
             case "start_password_recovery":
                 if (SettingsStore.getValue(UIFeature.PasswordReset)) {
@@ -2499,6 +2500,7 @@ export default class MatrixChat extends React.PureComponent<IProps, IState> {
                 return (
                     <Login
                         isSyncing={this.state.pendingInitialSync}
+                        isDirect={this.state.isDirectLogin}
                         onLoggedIn={this.onUserCompletedLoginFlow}
                         onRegisterClick={this.onRegisterClick}
                         fallbackHsUrl={this.getFallbackHsUrl()}

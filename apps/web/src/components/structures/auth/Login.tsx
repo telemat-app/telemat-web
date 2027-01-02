@@ -35,6 +35,8 @@ import { startOAuthLogin } from "../../../utils/oauth/authorize";
 import { ModuleApi } from "../../../modules/Api.ts";
 
 interface IProps {
+    // Telemat: goes on to the server's sign-in at once, from the welcome page.
+    isDirect?: boolean;
     serverConfig: ValidatedServerConfig;
     // If true, the component will consider itself busy.
     busy?: boolean;
@@ -358,7 +360,8 @@ class LoginComponent extends React.PureComponent<IProps, IState> {
         loginLogic
             .getFlows()
             .then(
-                (flows) => {
+                async (flows) => {
+                    if (await this.startAtOnce(flows)) return;
                     // look for a flow where we understand all of the steps.
                     const supportedFlows = flows.filter(this.isSupportedFlow);
 
@@ -384,6 +387,25 @@ class LoginComponent extends React.PureComponent<IProps, IState> {
                     busy: false,
                 });
             });
+    }
+
+    /**
+     * Telemat: from the welcome page straight on to the server's own sign-in, as the server is known. Coming back from
+     * there shows this page, where another one can be entered.
+     */
+    private async startAtOnce(flows: ClientLoginFlow[]): Promise<boolean> {
+        const { isDirect, serverConfig } = this.props;
+        const flow = flows.find((flow) => flow.type === "oauthNativeFlow") as OAuthNativeFlow | undefined;
+        if (!isDirect || !flow || !serverConfig.delegatedAuthentication) return false;
+        window.history.replaceState(window.history.state, "", "#/login");
+        try {
+            const { delegatedAuthentication, hsUrl, isUrl } = serverConfig;
+            await startOAuthLogin(delegatedAuthentication, flow.clientId, hsUrl, isUrl);
+            return true;
+        } catch (e) {
+            logger.error("Couldn't go on to the sign-in", e);
+            return false;
+        }
     }
 
     private isSupportedFlow = (flow: ClientLoginFlow): boolean => {
