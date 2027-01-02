@@ -47,6 +47,8 @@ import {
 import { TextualBodyFactory } from "./TextualBodyFactory";
 import { TelematNoticeBody, TelematTextBody } from "./TelematNoticeBody";
 import { TelematNotDelivered } from "./TelematNotDelivered";
+import { TelematOptional } from "../elements/TelematOptional";
+import { TelematLinkedThings } from "./TelematLinkedThings";
 import { TelematTranslation } from "./TelematTranslation";
 import { TelematUndoSend } from "./TelematUndoSend";
 import { TelematAlbum } from "./TelematAlbum";
@@ -363,6 +365,9 @@ export default class MessageEvent extends React.Component<IProps> implements IMe
         const addenda = !this.props.forExport && !this.props.overrideBodyTypes && !this.props.telematInAlbum && (
             <>
                 <TelematTranslation mxEvent={this.props.mxEvent} />
+                <TelematOptional>
+                    <TelematLinkedThings mxEvent={this.props.mxEvent} />
+                </TelematOptional>
                 <TelematNotDelivered mxEvent={this.props.mxEvent} />
                 <TelematUndoSend mxEvent={this.props.mxEvent} />
             </>

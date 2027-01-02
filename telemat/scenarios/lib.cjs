@@ -182,7 +182,11 @@ exports.start = async () => {
     for (const g of BROWSER === "chromium" ? ["local-network-access", "loopback-network", "notifications"] : [])
         await c.grantPermissions([g]).catch(() => {});
     const p = await c.newPage();
-    p.on("pageerror", (e) => console.log("PE", e.message.slice(0, 250)));
+    // Not those of other services' pages, shown in a chat.
+    p.on(
+        "pageerror",
+        (e) => /docs\.google|DOCS_/.test(`${e.message}${e.stack}`) || console.log("PE", e.message.slice(0, 250)),
+    );
     const cors = {
         "access-control-allow-origin": "*",
         "access-control-allow-headers": "*",

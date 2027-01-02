@@ -3032,7 +3032,7 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
 }
 
 /* What's under a message is under it also where the bubble lays its contents out in a row. */
-.mx_EventTile_line:has(.mx_TelematTranslation, .mx_TelematNotDelivered) {
+.mx_EventTile_line:has(.mx_TelematTranslation, .mx_TelematNotDelivered, .mx_TelematLinked) {
     flex-direction: column;
 }
 
@@ -3584,4 +3584,95 @@ body:has(.mx_TelematSelectedFilesBar) [data-testid="event-tile-slot-actionBar"] 
     padding: 0;
     opacity: 0.7;
     font: var(--cpd-font-body-sm-regular);
+}
+
+/* What the links of a message lead to, shown in the chat on a click. */
+.mx_TelematLinked {
+    display: grid;
+    gap: var(--cpd-space-2x);
+    width: min(480px, 100%);
+    /* The time is below, in the corner. */
+    margin: var(--cpd-space-2x) 0 var(--cpd-space-5x);
+}
+
+/* As wide as the chat lets it once something is shown in it. */
+.mx_EventTile_line:has(.mx_TelematLinked iframe) {
+    width: 100%;
+}
+
+.mx_TelematLinked_card {
+    display: grid;
+    gap: var(--cpd-space-2x);
+    padding: var(--cpd-space-1x) var(--cpd-space-2x) var(--cpd-space-1x) var(--cpd-space-3x);
+    border-radius: var(--cpd-space-2x);
+    background: var(--cpd-color-bg-canvas-default);
+    border: 1px solid var(--cpd-color-border-interactive-secondary);
+
+    iframe {
+        width: 100%;
+        min-height: 120px;
+        border: none;
+        border-radius: var(--cpd-space-1x);
+        background: #fff;
+    }
+}
+
+.mx_TelematLinked_bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--cpd-space-2x);
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: var(--cpd-space-1x);
+        min-width: 0;
+        color: var(--cpd-color-text-primary);
+        font: var(--cpd-font-body-md-medium);
+
+        svg {
+            flex: none;
+            width: 14px;
+            height: 14px;
+            color: var(--cpd-color-icon-secondary);
+        }
+    }
+
+    button {
+        flex: none;
+    }
+}
+
+.mx_TelematLinked_hint {
+    color: var(--cpd-color-text-secondary);
+    font: var(--cpd-font-body-sm-regular);
+
+    button {
+        padding: 0;
+        border: none;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}
+
+.mx_TelematLinked_github {
+    display: grid;
+    padding-bottom: var(--cpd-space-1x);
+
+    span {
+        color: var(--cpd-color-text-secondary);
+        font: var(--cpd-font-body-sm-regular);
+    }
+
+    p {
+        max-height: 140px;
+        margin: var(--cpd-space-2x) 0 0;
+        overflow: auto;
+        white-space: pre-wrap;
+        font: var(--cpd-font-body-sm-regular);
+    }
 }
