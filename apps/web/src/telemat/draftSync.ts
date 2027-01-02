@@ -12,6 +12,8 @@ import {
 } from "matrix-js-sdk/src/matrix";
 import { logger } from "matrix-js-sdk/src/logger";
 
+import { drafts } from "./drafts";
+
 /**
  * The drafts of the user's devices kept the same, the web's tabs and Telemat for Android alike: a changed draft goes,
  * end-to-end encrypted, to the user's other devices as a to-device message, and the newest one wins. The homeserver
@@ -133,6 +135,7 @@ class DraftSync extends TypedEventEmitter<typeof DRAFT_UPDATE_EVENT, DraftSyncEv
         } catch (e) {
             logger.warn("Couldn't keep a draft", e);
         }
+        drafts.settle(roomId, ts);
         this.emit(DRAFT_UPDATE_EVENT, { roomId, previousText, text });
     };
 }

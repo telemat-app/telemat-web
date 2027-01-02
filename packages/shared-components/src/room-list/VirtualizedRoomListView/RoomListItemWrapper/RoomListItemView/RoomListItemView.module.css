@@ -84,6 +84,10 @@
     height: 24px;
 }
 
+.draft {
+    color: var(--cpd-color-text-critical-primary);
+}
+
 .preview {
     flex: 1;
     min-width: 0;

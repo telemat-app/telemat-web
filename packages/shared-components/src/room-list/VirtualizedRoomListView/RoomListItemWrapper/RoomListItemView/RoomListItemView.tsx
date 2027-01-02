@@ -113,6 +113,8 @@ export interface RoomListItemViewSnapshot {
      * how many chats it has and how many of them are unread, and when its newest chat was active.
      */
     telematCommunity?: { expanded: boolean; chats: number; unreadChats: number; timestamp?: string };
+    /** Telemat: the preview is what the user has written and not sent. */
+    telematDraft?: boolean;
     /** Telemat: a chat under an unfolded community, indented. */
     telematNested?: boolean;
     /** Telemat: the row of a person with several chats, whose actions are for all of them. */

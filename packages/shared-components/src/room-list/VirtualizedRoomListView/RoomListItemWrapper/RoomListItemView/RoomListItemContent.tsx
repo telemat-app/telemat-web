@@ -126,6 +126,7 @@ export const RoomListItemContent = memo(function RoomListItemContent({
                 </div>
                 <div className={styles.line}>
                     <Text as="div" size="sm" className={styles.preview} title={preview}>
+                        {item.telematDraft && !community && preview && <span className={styles.draft}>Draft: </span>}
                         {preview}
                     </Text>
                     {hoverMenu}

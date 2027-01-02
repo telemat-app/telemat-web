@@ -53,6 +53,7 @@ import { getCustomSectionData, isDefaultSectionTag } from "../../stores/room-lis
 import { _t } from "../../languageHandler";
 import { fetchUserStatus } from "../../utils/userStatus";
 import { type Community } from "../../telemat/communities";
+import { drafts, DRAFTS_UPDATE_EVENT } from "../../telemat/drafts";
 import { lastActivityTime } from "../../telemat/lastActivity";
 import { calm, CALM_UPDATE_EVENT } from "../../telemat/calm";
 import { isBirthdayToday } from "../../telemat/birthdays";
@@ -156,6 +157,12 @@ export class RoomListItemViewModel
             MessagePreviewStore.getPreviewChangedEventName(props.room),
             this.onMessagePreviewChanged,
         );
+
+        // Telemat: an unsent message is shown instead of the last one.
+        this.disposables.trackListener(drafts, DRAFTS_UPDATE_EVENT, (...args: unknown[]) => {
+            const chats = this.personChats ?? [this.props.room];
+            if (chats.some((chat) => chat.roomId === args[0])) void this.loadAndSetMessagePreview();
+        });
 
         // Subscribe to settings changes for message preview toggle
         const settingsWatchRef = SettingsStore.watchSetting(
@@ -318,6 +325,7 @@ export class RoomListItemViewModel
             sections: keepIfSame(this.snapshot.current.sections, newItem.sections),
             // Preserve message preview - it's managed separately by loadAndSetMessagePreview
             messagePreview: this.personChats ? newItem.messagePreview : this.snapshot.current.messagePreview,
+            telematDraft: this.snapshot.current.telematDraft,
         });
     }
 
@@ -335,6 +343,8 @@ export class RoomListItemViewModel
         if (typing) return typing;
         if (calm.state.hidePreviews) return undefined;
 
+        const draft = drafts.textOf(room.roomId);
+        if (draft) return draft;
         const isDm = Boolean(DMRoomMap.shared().getUserIdForRoomId(room.roomId)) || isOneToOne(room);
         const messagePreviewTag = isDm ? DefaultTagID.DM : DefaultTagID.Untagged;
         const preview = await MessagePreviewStore.instance.getPreviewForRoom(room, messagePreviewTag);
@@ -347,7 +357,11 @@ export class RoomListItemViewModel
     private async loadAndSetMessagePreview(): Promise<void> {
         if (this.personChats) return this.loadPersonPreviews(this.personChats);
         const messagePreview = await this.loadMessagePreview();
-        this.snapshot.merge({ messagePreview, timestamp: lastActivityTime(this.props.room) });
+        this.snapshot.merge({
+            messagePreview,
+            telematDraft: !!messagePreview && messagePreview === drafts.textOf(this.props.room.roomId),
+            timestamp: lastActivityTime(this.props.room),
+        });
     }
 
     /**
@@ -552,8 +566,14 @@ export class RoomListItemViewModel
         );
         if (this.disposables.isDisposed || !this.personChats) return;
         const [newest] = this.personChats;
+        // Someone who's typing is shown instead.
+        const isDraft = (chat: Room): boolean => {
+            const draft = drafts.textOf(chat.roomId);
+            return !!draft && draft === this.personPreviews.get(chat.roomId);
+        };
         this.snapshot.merge({
             messagePreview: this.personPreviews.get(newest.roomId),
+            telematDraft: isDraft(newest),
             timestamp: lastActivityTime(newest),
             telematChats: this.otherChats(this.personChats),
         });

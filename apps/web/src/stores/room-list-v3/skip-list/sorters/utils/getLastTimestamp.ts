@@ -16,6 +16,7 @@ import {
 
 import { EffectiveMembership, getEffectiveMembership } from "../../../../../utils/membership";
 import shouldHideEvent from "../../../../../shouldHideEvent";
+import { drafts } from "../../../../../telemat/drafts";
 
 /** Telemat: the events that move a chat up, like Telegram: messages, not reactions, edits or membership changes. */
 const MESSAGE_TYPES = new Set<string>([
@@ -82,5 +83,6 @@ export const getLastTimestamp = (r: Room, userId: string): number => {
         return event?.getTs() ?? 0;
     });
 
-    return Math.max(mainTimelineLastTs, ...threadLastEventTimestamps);
+    // Telemat: an unsent message moves a chat up too.
+    return Math.max(mainTimelineLastTs, drafts.timeOf(r.roomId), ...threadLastEventTimestamps);
 };

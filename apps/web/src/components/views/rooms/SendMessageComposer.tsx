@@ -50,6 +50,7 @@ import { containsEmoji } from "../../../effects/utils";
 import { CHAT_EFFECTS } from "../../../effects";
 import { MatrixClientPeg } from "../../../MatrixClientPeg";
 import { DRAFT_UPDATE_EVENT, draftParts, draftSync, type RemoteDraft } from "../../../telemat/draftSync";
+import { drafts } from "../../../telemat/drafts";
 import { getKeyBindingsManager } from "../../../KeyBindingsManager";
 import SettingsStore from "../../../settings/SettingsStore";
 import { type ActionPayload } from "../../../dispatcher/payloads";
@@ -674,6 +675,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
 
     private clearStoredEditorState(): void {
         localStorage.removeItem(this.editorStateKey);
+        if (!this.isThreadComposer) drafts.settle(this.props.room.roomId);
     }
 
     private restoreStoredEditorState(partCreator: PartCreator): Part[] | null {
@@ -712,6 +714,7 @@ export class SendMessageComposer extends React.Component<ISendMessageComposerPro
         if (this.shouldSaveStoredEditorState()) {
             const item = SendHistoryManager.createItem(this.model, this.props.replyToEvent);
             localStorage.setItem(this.editorStateKey, JSON.stringify(item));
+            if (!this.isThreadComposer) drafts.settle(this.props.room.roomId);
         } else {
             this.clearStoredEditorState();
         }

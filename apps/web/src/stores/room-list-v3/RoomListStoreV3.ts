@@ -45,6 +45,7 @@ import { CHATS_TAG, createSection, deleteSection, editSection, getOrderedSection
 import { DefaultTagID, type TagID } from "./skip-list/tag";
 import { type SDKContextClass } from "../../contexts/SDKContextClass.ts";
 import { RoomListStoreV3Event } from "./RoomListStoreV3Event";
+import { drafts, DRAFTS_UPDATE_EVENT } from "../../telemat/drafts";
 import { BridgeInboxes, NotArchivedFilter } from "../../telemat/inboxes";
 
 export { RoomListStoreV3Event };
@@ -120,6 +121,11 @@ export default class RoomListStoreV3 extends AsyncStoreWithClient<EmptyObject> {
         super(dispatcher);
         this.inboxes = new BridgeInboxes(() => this.matrixClient, this.sdkContext.spaceStore);
         this.buildFilters();
+        // Telemat: an unsent message moves its chat.
+        drafts.on(DRAFTS_UPDATE_EVENT, (roomId) => {
+            const room = this.matrixClient?.getRoom(roomId);
+            if (room && this.roomSkipList?.initialized) this.addRoomAndEmit(room);
+        });
 
         this.sdkContext.spaceStore.on(UPDATE_SELECTED_SPACE, this.onSpaceStoreUpdate);
         this.sdkContext.spaceStore.on(UPDATE_HOME_BEHAVIOUR, this.onSpaceStoreUpdate);
