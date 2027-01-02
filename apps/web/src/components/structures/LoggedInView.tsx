@@ -73,6 +73,7 @@ import { TelematSnackbar } from "../views/elements/TelematSnackbar";
 import { fitAboveKeyboard, isPhone, sendLongPressOnIos, watchPhone } from "../../telemat/phone";
 import { closeWithPhoneBack } from "../../telemat/phoneBack";
 import { keepLastScreen } from "../../telemat/lastScreen";
+import { doubleTapToReact } from "../../telemat/doubleTapReact";
 import { swipeToReply } from "../../telemat/swipeReply";
 import { pullToRefresh } from "../../telemat/pullToRefresh";
 import { swipeBetweenTabs } from "../../telemat/swipeTabs";
@@ -175,6 +176,7 @@ class LoggedInView extends React.Component<IProps, IState> {
             pullToRefresh(),
             keepLastScreen(),
             swipeToReply(),
+            doubleTapToReact(),
         ];
         this.unwatchPhone = watchPhone(() => this.setState({ isPhone: isPhone() }));
         document.addEventListener("keydown", this.onNativeKeyDown, false);

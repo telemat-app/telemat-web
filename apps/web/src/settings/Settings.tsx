@@ -556,7 +556,8 @@ export const SETTINGS: Settings = {
         displayName: _td("labs|jump_to_date"),
         supportedLevels: LEVELS_DEVICE_ONLY_SETTINGS_WITH_CONFIG_PRIORITISED,
         supportedLevelsAreOrdered: true,
-        default: false,
+        // Telemat: as on Android, a click on a day goes to another one.
+        default: true,
         controller: new ServerSupportUnstableFeatureController(
             "feature_jump_to_date",
             defaultWatchManager,

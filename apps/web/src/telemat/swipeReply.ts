@@ -20,7 +20,7 @@ const MAX_PX = 80;
 const BACK_MS = 160;
 
 /** The message of a tile in the open chat, if it can be replied to. */
-function replyableEvent(tile: HTMLElement): MatrixEvent | undefined {
+export function replyableEvent(tile: HTMLElement): MatrixEvent | undefined {
     const roomId = SDKContextClass.instance.roomViewStore.getRoomId();
     const room = roomId ? MatrixClientPeg.get()?.getRoom(roomId) : undefined;
     const event = room?.findEventById(tile.dataset.eventId ?? "");

@@ -233,6 +233,9 @@ function StepView({
         return (
             <div className="mx_TelematAccount_display">
                 <p>{(display?.type === "qr" && scanHelp(bridge.replace("own-", ""))) || instructions}</p>
+                {isPhone() && display?.data?.startsWith("sgnl://linkdevice") && (
+                    <a href={display.data}>Open Signal on this phone to link it</a>
+                )}
                 {display?.type === "qr" && display.data && <QRCode data={display.data} width={220} />}
                 {(display?.type === "code" || display?.type === "emoji") && (
                     <div className="mx_TelematAccount_code">{display.data}</div>
